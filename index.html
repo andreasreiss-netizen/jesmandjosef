@@ -58,6 +58,15 @@ ul.rev{padding:0;margin:8px 0 0;list-style:none}
 ul.rev li{padding:10px 0;border-top:1px solid var(--line)}
 ul.rev b{display:block}
 .note{color:var(--soft);font-size:14px;margin-top:22px}
+.pick{font-size:23px;font-weight:800;margin:22px 0 0}
+.mcard h3{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;font-size:22px;line-height:1.1;margin:0;display:flex;align-items:center;gap:8px}
+.mcard p{margin:6px 0 2px;color:var(--soft);font-size:15px}
+.mcard .btn{margin-top:10px}
+a.btn{text-decoration:none}
+.new{font:700 12px/1 system-ui,sans-serif;background:var(--red);color:#fff;border-radius:99px;padding:4px 8px}
+.mcard details{margin-top:12px;border-top:2px solid var(--line);padding-top:8px;font-size:15px}
+.mcard summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--blue)}
+.mcard ol,.mcard ul{padding-left:20px;margin:6px 0}.mcard li{margin-bottom:5px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -74,8 +83,27 @@ ul.rev b{display:block}
       <h2>Wie gut kennst du den mittelbadischen Dialekt?</h2>
     </div>
   </div>
-  <button class="btn primary" id="mA">Dialekt → Hochdeutsch<small id="bA" style="color:inherit;opacity:.85"></small></button>
-  <button class="btn primary" id="mB">Hochdeutsch → Dialekt<small id="bB" style="color:inherit;opacity:.85"></small></button>
+  <h2 class="pick">Was möchtest du spielen?</h2>
+  <div class="card mcard">
+    <h3>Quiz</h3>
+    <p>10 Fragen mit je 4 Antworten. Dein Bestwert wird gespeichert.</p>
+    <button class="btn primary" id="mA">Dialekt → Hochdeutsch<small id="bA" style="color:inherit;opacity:.85"></small></button>
+    <button class="btn primary" id="mB">Hochdeutsch → Dialekt<small id="bB" style="color:inherit;opacity:.85"></small></button>
+  </div>
+  <div class="card mcard">
+    <h3>Badisch würfle <span class="new">Neu</span></h3>
+    <p>Das Handy wird zum Würfel fürs Brettspiel: Erst das Dialektwort wissen, dann ziehen. Für 1 bis 4 Spieler.</p>
+    <a class="btn primary" href="wuerfle.html">Badisch würfle starten</a>
+    <details>
+      <summary>Wie funktioniert das?</summary>
+      <ol>
+        <li>Ihr spielt auf eurem eigenen Spielbrett. Statt mit dem Würfel würfelt ihr mit dem Handy.</li>
+        <li>Zur gewürfelten Zahl erscheint eine Wortkarte. Je höher die Zahl, desto schwerer das Wort – bei der 6 wird sogar umgekehrt gefragt: Hochdeutsch → Badisch.</li>
+        <li>Richtig beantwortet: Die Zahl gilt und du ziehst. Falsch: Der Zug verfällt.</li>
+      </ol>
+      <p>Entwickelt wurde Badisch würfle für <b>Mensch ärgere dich nicht</b> – mit Sechser-Regel und drei Versuchen, wenn keine Figur draußen ist. Es funktioniert aber als Würfel für jedes Würfelspiel, zum Beispiel Leiterspiel, Fang den Hut oder Malefiz.</p>
+    </details>
+  </div>
   <p class="note">Das Quiz beinhaltet weit über 1.600 Dialektbegriffe aus dem Mittelbadischen.</p>
   <p class="note">Ein herzliches Dankeschön an die freiwilligen Helfer/innen, die dabei mitgeholfen haben!</p>
   <p class="note">Speichere Dir diese Seite als Link auf Deinem Homebildschirm (teilen), und Du hast eine kostenfreie App - ganz ohne Datenklau!</p>
