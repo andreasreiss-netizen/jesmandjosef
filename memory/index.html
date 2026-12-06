@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baden-Memory – JesmandJosef</title>
+<link rel="icon" href="../assets/badischquiz-v2-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/badischquiz-v2-180.png">
+<meta name="theme-color" content="#2B3A9E">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#FFF8DC;--ink:#1B1F4B;--soft:#5A5F8A;--card:#FFFFFF;--line:#EBDDA3;--blue:#2B3A9E;--red:#D83A2B;--gold:#F6D845;--ok:#1F8A4C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12163A;--ink:#FFF3C4;--soft:#AEB4E6;--card:#1D2352;--line:#343C7A;--blue:#8F9CFF;--red:#FF7A6B;--ok:#5FD08C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12163A;--ink:#FFF3C4;--soft:#AEB4E6;--card:#1D2352;--line:#343C7A;--blue:#8F9CFF;--red:#FF7A6B;--ok:#5FD08C;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 40px}
+h1,h2,.big{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.1;margin:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:0 4px}
+.top img{width:52px;height:52px;border-radius:14px;border:2px solid var(--ink);background:#fff}
+.top h1{font-size:28px;font-weight:800;flex:1}
+.top a{color:var(--blue);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;min-height:52px;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img alt="" src="../assets/josef-icon.png"><h1>Baden-Memory</h1><a href="../">← badischquiz.de</a></div>
+
+<style>
+.hero{background:var(--gold);color:#1B1F4B;border:2px solid #1B1F4B;border-radius:22px;overflow:hidden}
+.strip{display:grid;grid-template-columns:repeat(6,1fr)}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.hero p{margin:0;padding:12px 16px;font-weight:700;border-top:2px solid #1B1F4B}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:50px;cursor:pointer;padding:4px 6px;line-height:1.15}
+.seg button small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lbl{font-weight:800;margin:16px 0 0}.lbl:first-child{margin-top:0}
+.prow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #1B1F4B}
+.prow input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.best{margin:12px 0 0}
+</style>
+<section id="setup">
+  <div class="hero"><div class="strip" id="strip"></div><p>50 Sehenswürdigkeiten aus Baden – finde die Paare!</p></div>
+  <div class="card">
+    <p class="lbl">Schwierigkeit</p>
+    <div class="seg" id="level">
+      <button data-l="0">Leicht<small>6 Paare</small></button><button data-l="1" aria-pressed="true">Mittel<small>10 Paare</small></button><button data-l="2">Schwer<small>15 Paare</small></button>
+    </div>
+    <p class="lbl">Spieler</p>
+    <div class="seg" id="count"><button data-n="1" aria-pressed="true">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    <div id="names"></div>
+    <button class="btn primary" id="start" style="margin-top:16px">Los geht's</button>
+    <p class="note best" id="best"></p>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.pl{flex:1 1 0;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 8px;opacity:.65;font-weight:700;font-size:14px}
+.pl.on{opacity:1;border-color:var(--ink)}
+.pl .dot{width:18px;height:18px}
+.pl span:not(.dot){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.pl em{font-style:normal;color:var(--soft);font-size:13px;white-space:nowrap}
+.solo{flex:1;display:flex;justify-content:space-around;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.solo b{font-size:20px;display:block;text-align:center}
+.solo span{color:var(--soft);font-size:12px;display:block;text-align:center}
+.grid{display:grid;gap:8px;margin:0 auto}
+.tile{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:700px;border-radius:12px}
+.tile .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.tile.up .in,.tile.done .in{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:2px solid #1B1F4B}
+.back{background:linear-gradient(180deg,#F6D845 0 30%,#D83A2B 30% 70%,#F6D845 70%);display:grid;place-items:center;box-shadow:0 3px 0 #1B1F4B}
+.back img{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 2px 0 #1B1F4B)}
+.back i{font-style:normal;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-weight:800;color:#fff;font-size:min(9vw,40px);text-shadow:0 2px 0 #1B1F4B}
+.face{transform:rotateY(180deg);background:#fff}
+.face img{width:100%;height:100%;display:block;object-fit:cover}
+.tile.done .face{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.tile.done{cursor:default}
+.found{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);width:min(92vw,380px);background:var(--card);border:2px solid #1B1F4B;border-radius:18px;padding:10px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px #0004;transition:transform .3s;z-index:5}
+.found.show{transform:translate(-50%,0)}
+.found img{width:96px;height:96px;border-radius:10px;flex:none}
+.found small{color:var(--ok);font-weight:800;display:block}
+.found b{font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-size:21px;line-height:1.1;display:block}
+</style>
+<section id="game" hidden>
+  <div class="bar" id="bar"></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn" id="quit" style="margin-top:18px">Neues Spiel</button>
+</section>
+<div class="found" id="found" role="status" aria-live="polite"><img alt="" id="fImg"><div><small>Paar gefunden!</small><b id="fName"></b></div></div>
+
+<style>
+.score{font-size:52px;font-weight:800;text-align:center;line-height:1}
+.center{text-align:center}
+.rank{list-style:none;padding:0;margin:10px 0 0;text-align:left}
+.rank li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-weight:700}
+.rank li span:not(.dot){flex:1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.gal img{width:100%;border-radius:10px;display:block;border:2px solid var(--line)}
+</style>
+<section id="end" hidden>
+  <div class="card center">
+    <div class="score" id="es"></div>
+    <h2 id="em" style="font-size:22px;margin-top:8px"></h2>
+    <p class="note" id="eb"></p>
+    <ul class="rank" id="rank"></ul>
+    <button class="btn primary" id="again">Nochmal spielen</button>
+    <button class="btn" id="back">Andere Einstellung</button>
+  </div>
+  <div class="card"><h2 style="font-size:22px">Diese Orte hast du aufgedeckt</h2><div class="gal" id="gal"></div></div>
+</section>
+</main>
+
+<script>
+const BILDER=[{"id": 1, "f": "01.webp", "n": "Heidelberger Schloss"}, {"id": 2, "f": "02.webp", "n": "Karlsruher Pyramide"}, {"id": 3, "f": "03.webp", "n": "Kuckucksuhr"}, {"id": 4, "f": "04.webp", "n": "Freiburger Krokodil"}, {"id": 5, "f": "05.webp", "n": "Triberger Wasserfälle"}, {"id": 6, "f": "06.webp", "n": "Storchenturm Tiengen"}, {"id": 7, "f": "07.webp", "n": "Alte Brücke Heidelberg"}, {"id": 8, "f": "08.webp", "n": "Großes Heidelberger Fass"}, {"id": 9, "f": "09.webp", "n": "Mannheimer Wasserturm"}, {"id": 10, "f": "10.webp", "n": "Mannheimer Schloss"}, {"id": 11, "f": "11.webp", "n": "Moschee Schwetzingen"}, {"id": 12, "f": "12.webp", "n": "Schlossgarten Schwetzingen"}, {"id": 13, "f": "13.webp", "n": "Melanchthonhaus Bretten"}, {"id": 14, "f": "14.webp", "n": "Burg Steinsberg"}, {"id": 15, "f": "15.webp", "n": "Karlsruher Schloss"}, {"id": 16, "f": "16.webp", "n": "Turmberg Durlach"}, {"id": 17, "f": "17.webp", "n": "Schloss Favorite"}, {"id": 18, "f": "18.webp", "n": "Kurhaus Baden-Baden"}, {"id": 19, "f": "19.webp", "n": "Trinkhalle Baden-Baden"}, {"id": 20, "f": "20.webp", "n": "Friedrichsbad Baden-Baden"}, {"id": 21, "f": "21.webp", "n": "Altes Schloss Hohenbaden"}, {"id": 22, "f": "22.webp", "n": "Merkurbergbahn"}, {"id": 23, "f": "23.webp", "n": "Fettquelle"}, {"id": 24, "f": "24.webp", "n": "Schloss Staufenberg"}, {"id": 25, "f": "25.webp", "n": "Rathaus Gengenbach"}, {"id": 26, "f": "26.webp", "n": "Niggelturm Gengenbach"}, {"id": 27, "f": "27.webp", "n": "Marktplatz Schiltach"}, {"id": 28, "f": "28.webp", "n": "Bollenhut Gutach"}, {"id": 29, "f": "29.webp", "n": "Burg Husen"}, {"id": 30, "f": "30.webp", "n": "Hornberger Schießen"}, {"id": 31, "f": "31.webp", "n": "Freiburger Münster"}, {"id": 32, "f": "32.webp", "n": "Schwabentor"}, {"id": 33, "f": "33.webp", "n": "Freiburger Bächle"}, {"id": 34, "f": "34.webp", "n": "Schauinslandbahn"}, {"id": 35, "f": "35.webp", "n": "Breisacher Münster"}, {"id": 36, "f": "36.webp", "n": "Titisee"}, {"id": 37, "f": "37.webp", "n": "Feldberg"}, {"id": 38, "f": "38.webp", "n": "Dom St. Blasien"}, {"id": 39, "f": "39.webp", "n": "Hexenlochmühle"}, {"id": 40, "f": "40.webp", "n": "Burg Rötteln"}, {"id": 41, "f": "41.webp", "n": "Vitra Design Museum"}, {"id": 42, "f": "42.webp", "n": "Burgruine Badenweiler"}, {"id": 43, "f": "43.webp", "n": "Holzbrücke Bad Säckingen"}, {"id": 44, "f": "44.webp", "n": "Trompeterbrunnen"}, {"id": 45, "f": "45.webp", "n": "Storchenturm Tiengen"}, {"id": 46, "f": "46.webp", "n": "Imperia Konstanz"}, {"id": 47, "f": "47.webp", "n": "Insel Mainau"}, {"id": 48, "f": "48.webp", "n": "Kappedeschle Brunnen"}, {"id": 49, "f": "49.webp", "n": "Pfahlbauten Unteruhldingen"}, {"id": 50, "f": "50.webp", "n": "Balzer Herrgott Gütenbach"}];
+{
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const PAIRS=[6,10,15],COLS=[3,4,5],LNAME=["Leicht","Mittel","Schwer"];
+const COLORS=[["Rot","#D83A2B"],["Gelb","#F6D845"],["Grün","#1F8A4C"],["Blau","#2B3A9E"]];
+/* Bilder mit gleichem Namen (z. B. zwei Storchentürme) nie in derselben Runde */
+const src=b=>"bilder/"+b.f;
+
+let cfg={level:1,n:1,names:["","","",""]},best={};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem("jj-memory-cfg")||"{}"));best=JSON.parse(localStorage.getItem("jj-memory-best")||"{}")}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem("jj-memory-cfg",JSON.stringify(cfg))}catch(e){}};
+const saveBest=()=>{try{localStorage.setItem("jj-memory-best",JSON.stringify(best))}catch(e){}};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+/* Startbild-Leiste */
+shuffle(BILDER.slice()).slice(0,6).forEach(b=>{const i=el("img");i.src=src(b);i.alt=b.n;$("#strip").appendChild(i)});
+
+function renderSetup(){
+  document.querySelectorAll("#level button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===cfg.level));
+  document.querySelectorAll("#count button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===cfg.n));
+  const box=$("#names");box.textContent="";
+  if(cfg.n>1)COLORS.slice(0,cfg.n).forEach((c,i)=>{const l=el("label","prow"),d=el("span","dot"),inp=el("input");d.style.background=c[1];
+    inp.id="nm"+i;inp.maxLength=16;inp.placeholder=c[0];inp.value=cfg.names[i]||"";l.append(d,inp);box.appendChild(l)});
+  const b=best[cfg.level];$("#best").textContent=b?"Dein Bestwert ("+LNAME[cfg.level]+", allein): "+b.m+" Züge in "+fmt(b.t):"";
+}
+const readNames=()=>COLORS.forEach((c,i)=>{const e=$("#nm"+i);if(e)cfg.names[i]=e.value.trim()});
+$("#level").onclick=e=>{const b=e.target.closest("button");if(!b)return;readNames();cfg.level=+b.dataset.l;renderSetup()};
+$("#count").onclick=e=>{const b=e.target.closest("button");if(!b)return;readNames();cfg.n=+b.dataset.n;renderSetup()};
+
+let G=null,timer=null;
+function pickImages(k){
+  const out=[],names=new Set();
+  for(const b of shuffle(BILDER.slice())){if(names.has(b.n))continue;names.add(b.n);out.push(b);if(out.length===k)break}
+  return out;
+}
+function start(){
+  readNames();saveCfg();
+  const k=PAIRS[cfg.level],imgs=pickImages(k);
+  imgs.forEach(b=>{const i=new Image();i.src=src(b)});
+  G={imgs,deck:shuffle(imgs.flatMap((b,i)=>[i,i])),open:[],done:new Set(),moves:0,t0:Date.now(),secs:0,lock:false,cur:0,
+     players:COLORS.slice(0,cfg.n).map((c,i)=>({name:cfg.names[i]||c[0],color:c[1],pairs:0}))};
+  $("#setup").hidden=true;$("#end").hidden=true;$("#game").hidden=false;window.scrollTo(0,0);
+  const grid=$("#grid");grid.textContent="";grid.style.gridTemplateColumns="repeat("+COLS[cfg.level]+",minmax(0,1fr))";
+  G.deck.forEach((v,pos)=>{
+    const t=el("button","tile");t.setAttribute("aria-label","Verdeckte Karte "+(pos+1));
+    const inn=el("div","in"),back=el("div","back"),face=el("div","face"),logo=el("img"),q=el("i","","?"),im=el("img");
+    logo.src="../assets/badischquiz-v2-192.png";logo.alt="";logo.onerror=()=>{logo.replaceWith(q)};
+    im.alt="";
+    back.appendChild(logo);face.appendChild(im);inn.append(back,face);t.appendChild(inn);
+    t.onclick=()=>flip(t,pos);grid.appendChild(t);
+  });
+  clearInterval(timer);timer=setInterval(()=>{if(G&&cfg.n===1){G.secs=Math.floor((Date.now()-G.t0)/1000);bar()}},1000);
+  bar();
+}
+function bar(){
+  const B=$("#bar");B.textContent="";
+  if(cfg.n===1){const s=el("div","solo");
+    [[G.moves,"Züge"],[G.done.size+"/"+G.imgs.length,"Paare"],[fmt(G.secs),"Zeit"]].forEach(([v,l])=>{const d=el("div");d.append(el("b","",v),el("span","",l));s.appendChild(d)});
+    B.appendChild(s);return}
+  G.players.forEach((p,i)=>{const d=el("div","pl"+(i===G.cur?" on":"")),dot=el("span","dot");dot.style.background=p.color;d.append(dot,el("span","",p.name),el("em","",p.pairs+" P."));B.appendChild(d)});
+}
+function flip(t,pos){
+  if(G.lock||t.classList.contains("up")||t.classList.contains("done"))return;
+  const im=t.querySelector(".face img");if(!im.getAttribute("src")){im.src=src(G.imgs[G.deck[pos]]);im.alt=G.imgs[G.deck[pos]].n}
+  t.classList.add("up");t.setAttribute("aria-label",G.imgs[G.deck[pos]].n);G.open.push([t,pos]);
+  if(G.open.length<2)return;
+  G.moves++;const[[a,pa],[b,pb]]=G.open;G.open=[];
+  if(G.deck[pa]===G.deck[pb]){
+    const v=G.deck[pa];G.done.add(v);a.classList.add("done");b.classList.add("done");a.classList.remove("up");b.classList.remove("up");
+    if(cfg.n>1)G.players[G.cur].pairs++;
+    showFound(G.imgs[v]);bar();
+    if(G.done.size===G.imgs.length)setTimeout(finish,1200);
+  }else{
+    G.lock=true;bar();
+    setTimeout(()=>{a.classList.remove("up");b.classList.remove("up");a.setAttribute("aria-label","Verdeckte Karte");b.setAttribute("aria-label","Verdeckte Karte");
+      if(cfg.n>1)G.cur=(G.cur+1)%G.players.length;G.lock=false;bar()},950);
+  }
+}
+let ft=null;
+function showFound(b){$("#fImg").src=src(b);$("#fName").textContent=b.n;const f=$("#found");f.classList.add("show");clearTimeout(ft);ft=setTimeout(()=>f.classList.remove("show"),1700)}
+$("#found").onclick=()=>$("#found").classList.remove("show");
+
+function finish(){
+  clearInterval(timer);G.secs=Math.floor((Date.now()-G.t0)/1000);
+  $("#game").hidden=true;$("#end").hidden=false;window.scrollTo(0,0);
+  const rank=$("#rank");rank.textContent="";$("#eb").textContent="";
+  if(cfg.n===1){
+    $("#es").textContent=G.moves+" Züge";
+    const perfect=G.imgs.length,r=G.moves/perfect;
+    $("#em").textContent=r<=1.4?"Wahnsinn – du kennsch dich aus!":r<=2?"Stark gemacht!":r<=2.6?"Gut gemacht!":"Geschafft – nochmal?";
+    const b=best[cfg.level],isBest=!b||G.moves<b.m||(G.moves===b.m&&G.secs<b.t);
+    $("#eb").textContent="Zeit: "+fmt(G.secs)+" · "+LNAME[cfg.level]+(isBest?" · Neuer Bestwert!":" · Bestwert: "+b.m+" Züge");
+    if(isBest){best[cfg.level]={m:G.moves,t:G.secs};saveBest()}
+  }else{
+    const sorted=G.players.slice().sort((a,b)=>b.pairs-a.pairs),top=sorted[0].pairs,win=sorted.filter(p=>p.pairs===top);
+    $("#es").textContent=win.length>1?"Unentschieden":win[0].name;
+    $("#em").textContent=win.length>1?"Gleich viele Paare: "+win.map(p=>p.name).join(" & "):"hat gewonnen!";
+    sorted.forEach(p=>{const li=el("li"),d=el("span","dot");d.style.background=p.color;li.append(d,el("span","",p.name),el("em","",p.pairs+" Paare"));rank.appendChild(li)});
+  }
+  const gal=$("#gal");gal.textContent="";G.imgs.forEach(b=>{const i=el("img");i.src=src(b);i.alt=b.n;gal.appendChild(i)});
+}
+$("#start").onclick=start;$("#again").onclick=start;
+$("#back").onclick=()=>{$("#end").hidden=true;$("#setup").hidden=false;renderSetup();window.scrollTo(0,0)};
+$("#quit").onclick=()=>{clearInterval(timer);G=null;$("#game").hidden=true;$("#setup").hidden=false;renderSetup();window.scrollTo(0,0)};
+renderSetup();
+}
+</script>
+</body>
+</html>
