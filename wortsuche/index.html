@@ -52,6 +52,8 @@
   #fertig h2{margin:0 0 6px}
   #fertig .bar{margin:10px 0 0}
   #fertig .btn{background:#fff}
+  #fertig .duell{margin:10px 0 0}
+  #fertig .duell span{color:#fff;text-align:left}
   footer{text-align:center;font-size:13px;color:var(--grau);padding:10px}
   footer a{color:var(--blau)}
   @media print{
@@ -102,7 +104,8 @@
   <div id="fertig">
     <h2>Alle g'funge!</h2>
     <div id="fertigText"></div>
-    <div class="bar"><button class="btn" id="neu2">Noch eins</button><button class="btn" id="teilen2">Teilen</button></div>
+    <div class="bar"><button class="btn" id="neu2">Noch eins</button></div>
+    <div class="duell"><button class="btn" id="teilen2">Teilen</button><span>Forder iiemes mit genau däm Rätsel zum Duell ruus!</span></div>
   </div>
   <ul id="liste"></ul>
 </main>
@@ -199,7 +202,7 @@ function zeichne(){
     : `<li id="w${i}"><b>${esc(w.hd)}</b><small>${w.g.length} Buchstabe</small><small class="neu">${esc(w.anzeige)}</small></li>`
   ).join('');
   $('hinweisText').textContent = modus==='d'
-    ? 'Wort mit dingem Finger nochfahre – oder erschter und letschter Buchstabe o\'tippe. Gfunde? Dann kommt die Übersetzung.'
+    ? 'Wort mit dingem Finger nochfahre – oder erschter und letschter Buchstabe o\'tippe. G\'funge? Dann kommt die Übersetzung.'
     : 'Profi-Modus: Do stehn nur die hochdeutsche Bedeutunge. Fing s badische Wort dezue!';
   $('fertig').style.display='none';
   document.querySelectorAll('#stufen button').forEach(b=>b.classList.toggle('on',+b.dataset.l===stufe));
