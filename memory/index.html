@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Baden-Memory – JesmandJosef</title>
-<link rel="icon" href="../assets/badischquiz-v2-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../assets/badischquiz-v2-180.png">
+<link rel="icon" href="/assets/badischquiz-v2-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/badischquiz-v2-180.png">
 <meta name="theme-color" content="#2B3A9E">
+<meta name="apple-mobile-web-app-title" content="Baden-Memory">
 <meta name="robots" content="noindex">
 <style>
 :root{--bg:#FFF8DC;--ink:#1B1F4B;--soft:#5A5F8A;--card:#FFFFFF;--line:#EBDDA3;--blue:#2B3A9E;--red:#D83A2B;--gold:#F6D845;--ok:#1F8A4C;color-scheme:light}
@@ -33,7 +34,7 @@ h1,h2,.big{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;li
 </head>
 <body>
 <main>
-<div class="top"><img alt="" src="../assets/josef-icon.png"><h1>Baden-Memory</h1><a href="../">← badischquiz.de</a></div>
+<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Baden-Memory</h1><a href="../">← badischquiz.de</a></div>
 
 <style>
 .hero{background:var(--gold);color:#1B1F4B;border:2px solid #1B1F4B;border-radius:22px;overflow:hidden}
@@ -122,7 +123,7 @@ h1,h2,.big{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;li
 </main>
 
 <script>
-const BILDER=[{"id": 1, "f": "01.webp", "n": "Heidelberger Schloss"}, {"id": 2, "f": "02.webp", "n": "Karlsruher Pyramide"}, {"id": 3, "f": "03.webp", "n": "Kuckucksuhr"}, {"id": 4, "f": "04.webp", "n": "Freiburger Krokodil"}, {"id": 5, "f": "05.webp", "n": "Triberger Wasserfälle"}, {"id": 6, "f": "06.webp", "n": "Storchenturm Tiengen"}, {"id": 7, "f": "07.webp", "n": "Alte Brücke Heidelberg"}, {"id": 8, "f": "08.webp", "n": "Großes Heidelberger Fass"}, {"id": 9, "f": "09.webp", "n": "Mannheimer Wasserturm"}, {"id": 10, "f": "10.webp", "n": "Mannheimer Schloss"}, {"id": 11, "f": "11.webp", "n": "Moschee Schwetzingen"}, {"id": 12, "f": "12.webp", "n": "Schlossgarten Schwetzingen"}, {"id": 13, "f": "13.webp", "n": "Melanchthonhaus Bretten"}, {"id": 14, "f": "14.webp", "n": "Burg Steinsberg"}, {"id": 15, "f": "15.webp", "n": "Karlsruher Schloss"}, {"id": 16, "f": "16.webp", "n": "Turmberg Durlach"}, {"id": 17, "f": "17.webp", "n": "Schloss Favorite"}, {"id": 18, "f": "18.webp", "n": "Kurhaus Baden-Baden"}, {"id": 19, "f": "19.webp", "n": "Trinkhalle Baden-Baden"}, {"id": 20, "f": "20.webp", "n": "Friedrichsbad Baden-Baden"}, {"id": 21, "f": "21.webp", "n": "Altes Schloss Hohenbaden"}, {"id": 22, "f": "22.webp", "n": "Merkurbergbahn"}, {"id": 23, "f": "23.webp", "n": "Fettquelle"}, {"id": 24, "f": "24.webp", "n": "Schloss Staufenberg"}, {"id": 25, "f": "25.webp", "n": "Rathaus Gengenbach"}, {"id": 26, "f": "26.webp", "n": "Niggelturm Gengenbach"}, {"id": 27, "f": "27.webp", "n": "Marktplatz Schiltach"}, {"id": 28, "f": "28.webp", "n": "Bollenhut Gutach"}, {"id": 29, "f": "29.webp", "n": "Burg Husen"}, {"id": 30, "f": "30.webp", "n": "Hornberger Schießen"}, {"id": 31, "f": "31.webp", "n": "Freiburger Münster"}, {"id": 32, "f": "32.webp", "n": "Schwabentor"}, {"id": 33, "f": "33.webp", "n": "Freiburger Bächle"}, {"id": 34, "f": "34.webp", "n": "Schauinslandbahn"}, {"id": 35, "f": "35.webp", "n": "Breisacher Münster"}, {"id": 36, "f": "36.webp", "n": "Titisee"}, {"id": 37, "f": "37.webp", "n": "Feldberg"}, {"id": 38, "f": "38.webp", "n": "Dom St. Blasien"}, {"id": 39, "f": "39.webp", "n": "Hexenlochmühle"}, {"id": 40, "f": "40.webp", "n": "Burg Rötteln"}, {"id": 41, "f": "41.webp", "n": "Vitra Design Museum"}, {"id": 42, "f": "42.webp", "n": "Burgruine Badenweiler"}, {"id": 43, "f": "43.webp", "n": "Holzbrücke Bad Säckingen"}, {"id": 44, "f": "44.webp", "n": "Trompeterbrunnen"}, {"id": 45, "f": "45.webp", "n": "Storchenturm Tiengen"}, {"id": 46, "f": "46.webp", "n": "Imperia Konstanz"}, {"id": 47, "f": "47.webp", "n": "Insel Mainau"}, {"id": 48, "f": "48.webp", "n": "Kappedeschle Brunnen"}, {"id": 49, "f": "49.webp", "n": "Pfahlbauten Unteruhldingen"}, {"id": 50, "f": "50.webp", "n": "Balzer Herrgott Gütenbach"}];
+const BILDER=[{"id": 1, "f": "01.webp", "n": "Heidelberger Schloss"}, {"id": 2, "f": "02.webp", "n": "Karlsruher Pyramide"}, {"id": 3, "f": "03.webp", "n": "Kuckucksuhr"}, {"id": 4, "f": "04.webp", "n": "Freiburger Krokodil"}, {"id": 5, "f": "05.webp", "n": "Triberger Wasserfälle"}, {"id": 6, "f": "06.webp", "n": "Storchenturm Tiengen"}, {"id": 7, "f": "07.webp", "n": "Alte Brücke Heidelberg"}, {"id": 8, "f": "08.webp", "n": "Großes Heidelberger Fass"}, {"id": 9, "f": "09.webp", "n": "Mannheimer Wasserturm"}, {"id": 10, "f": "10.webp", "n": "Mannheimer Schloss"}, {"id": 11, "f": "11.webp", "n": "Moschee Schwetzingen"}, {"id": 12, "f": "12.webp", "n": "Schlossgarten Schwetzingen"}, {"id": 13, "f": "13.webp", "n": "Melanchthonhaus Bretten"}, {"id": 14, "f": "14.webp", "n": "Burg Steinsberg"}, {"id": 15, "f": "15.webp", "n": "Karlsruher Schloss"}, {"id": 16, "f": "16.webp", "n": "Turmberg Durlach"}, {"id": 17, "f": "17.webp", "n": "Schloss Favorite"}, {"id": 18, "f": "18.webp", "n": "Kurhaus Baden-Baden"}, {"id": 19, "f": "19.webp", "n": "Trinkhalle Baden-Baden"}, {"id": 20, "f": "20.webp", "n": "Friedrichsbad Baden-Baden"}, {"id": 21, "f": "21.webp", "n": "Altes Schloss Hohenbaden"}, {"id": 22, "f": "22.webp", "n": "Merkurbergbahn"}, {"id": 23, "f": "23.webp", "n": "Mummelsee"}, {"id": 24, "f": "24.webp", "n": "Schloss Staufenberg"}, {"id": 25, "f": "25.webp", "n": "Rathaus Gengenbach"}, {"id": 26, "f": "26.webp", "n": "Niggelturm Gengenbach"}, {"id": 27, "f": "27.webp", "n": "Marktplatz Schiltach"}, {"id": 28, "f": "28.webp", "n": "Bollenhut Gutach"}, {"id": 29, "f": "29.webp", "n": "Burg Husen"}, {"id": 30, "f": "30.webp", "n": "Hornberger Schießen"}, {"id": 31, "f": "31.webp", "n": "Freiburger Münster"}, {"id": 32, "f": "32.webp", "n": "Schwabentor"}, {"id": 33, "f": "33.webp", "n": "Freiburger Bächle"}, {"id": 34, "f": "34.webp", "n": "Schauinslandbahn"}, {"id": 35, "f": "35.webp", "n": "Breisacher Münster"}, {"id": 36, "f": "36.webp", "n": "Titisee"}, {"id": 37, "f": "37.webp", "n": "Feldberg"}, {"id": 38, "f": "38.webp", "n": "Dom St. Blasien"}, {"id": 39, "f": "39.webp", "n": "Hexenlochmühle"}, {"id": 40, "f": "40.webp", "n": "Burg Rötteln"}, {"id": 41, "f": "41.webp", "n": "Vitra Design Museum"}, {"id": 42, "f": "42.webp", "n": "Burgruine Badenweiler"}, {"id": 43, "f": "43.webp", "n": "Holzbrücke Bad Säckingen"}, {"id": 44, "f": "44.webp", "n": "Trompeterbrunnen"}, {"id": 45, "f": "45.webp", "n": "Storchenturm Tiengen"}, {"id": 46, "f": "46.webp", "n": "Imperia Konstanz"}, {"id": 47, "f": "47.webp", "n": "Insel Mainau"}, {"id": 48, "f": "48.webp", "n": "Kappedeschle Brunnen"}, {"id": 49, "f": "49.webp", "n": "Pfahlbauten Unteruhldingen"}, {"id": 50, "f": "50.webp", "n": "Balzer Herrgott Gütenbach"}];
 {
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
@@ -171,7 +172,7 @@ function start(){
   G.deck.forEach((v,pos)=>{
     const t=el("button","tile");t.setAttribute("aria-label","Verdeckte Karte "+(pos+1));
     const inn=el("div","in"),back=el("div","back"),face=el("div","face"),logo=el("img"),q=el("i","","?"),im=el("img");
-    logo.src="../assets/badischquiz-v2-192.png";logo.alt="";logo.onerror=()=>{logo.replaceWith(q)};
+    logo.src="/assets/badischquiz-v2-192.png";logo.alt="";logo.onerror=()=>{logo.replaceWith(q)};
     im.alt="";
     back.appendChild(logo);face.appendChild(im);inn.append(back,face);t.appendChild(inn);
     t.onclick=()=>flip(t,pos);grid.appendChild(t);
