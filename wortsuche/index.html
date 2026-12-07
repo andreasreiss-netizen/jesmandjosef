@@ -123,13 +123,20 @@ function lesUrl(){
   const p = new URLSearchParams(location.search);
   const l = +p.get('l'); if (STUFEN[l]) stufe = l;
   if (p.get('m')==='h') modus='h';
-  const r = parseInt(p.get('r'),36);
+  const r = p.has('r') ? parseInt(p.get('r'),36) : NaN;
   return isNaN(r) ? null : r;
 }
+// Normale Adresse ohne Rätsel-Nummer: beim Neuladen kommt immer eine neue Zufallsauswahl.
 function schreibUrl(){
+  const p = new URLSearchParams({l:stufe});
+  if (modus==='h') p.set('m','h');
+  history.replaceState(null,'',location.pathname+'?'+p.toString());
+}
+// Nur der Teilen-Link enthält die Rätsel-Nummer, damit Freunde dasselbe Rätsel bekommen.
+function teilLink(){
   const p = new URLSearchParams({r:seed.toString(36), l:stufe});
   if (modus==='h') p.set('m','h');
-  history.replaceState(null,'','?'+p.toString());
+  return location.origin+location.pathname+'?'+p.toString();
 }
 
 function baue(s){
@@ -270,11 +277,10 @@ function fertig(){
   $('fertig').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function teile(){
-  schreibUrl();
   const text = geloest || gefunden.size<woerter.length
     ? 'Badischi Wortsuche – fingsch alle Wörter?'
     : `Ich hab alle ${woerter.length} badische Wörter in ${$('zeit').textContent} g'funge – schaffsch du's schneller?`;
-  const url = location.href;
+  const url = teilLink();
   try{
     if (navigator.share) await navigator.share({title:'Badischi Wortsuche',text,url});
     else { await navigator.clipboard.writeText(text+' '+url); alert('Link kopiert!'); }
