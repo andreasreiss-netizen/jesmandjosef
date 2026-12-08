@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Baden-Puzzle</title>
-<meta name="claude:search" content="Ein Puzzlespiel mit 50 gezeichneten Sehenswürdigkeiten aus Baden, vom Heidelberger Schloss bis zur Insel Mainau. Man wählt ein Bild und 9 bis 64 Teile und zieht echte Puzzleteile mit Nasen auf das Brett, wo sie einrasten. Mit Zeit, Zügen, Bestzeiten, Vorschau und einem Teilen-Link zum Duell. Ähnlich einem klassischen Jigsaw-Puzzle.">
+<meta name="claude:search" content="Ein Puzzlespiel mit 54 gezeichneten Sehenswürdigkeiten aus Baden, vom Heidelberger Schloss bis zur Insel Mainau. Man wählt ein Bild und 9 bis 64 Teile und zieht echte Puzzleteile mit Nasen auf das Brett, wo sie einrasten. Mit Zeit, Zügen, Bestzeiten, Vorschau und einem Teilen-Link zum Duell. Ähnlich einem klassischen Jigsaw-Puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 .btn.main{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--gold)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
-<header class="top"><h1 id="ttl">PUZZLE DURCH BADEN</h1><p id="sub">50 Sehenswürdigkeiten – such dir eins aus.</p></header>
+<header class="top"><h1 id="ttl">PUZZLE DURCH BADEN</h1><p id="sub">54 Sehenswürdigkeiten – such dir eins aus.</p></header>
 
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,12px) 40px}
@@ -74,9 +74,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #play canvas{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 2px 3px rgba(20,20,40,.45));cursor:grab}
 #play canvas.ok{filter:none;cursor:default}
 #play canvas.drag{filter:drop-shadow(0 10px 12px rgba(20,20,40,.5));cursor:grabbing}
-#win{position:absolute;inset:0;display:none;place-items:center;background:rgba(35,38,79,.55);border-radius:4px;z-index:9999}
-#win.on{display:grid;animation:pop .5s ease}
-#win>div{background:var(--navy);color:#fff;border-top:5px solid var(--gold);padding:22px 24px;border-radius:10px;text-align:center;max-width:92%}
+#board.done #ghost{opacity:1;transition:opacity .9s}
+#play.fin canvas{opacity:0;transition:opacity .9s}
+#win{display:none;margin-top:22px}
+#win.on{display:block;animation:pop .5s ease}
+#win>div{background:var(--navy);color:#fff;border-top:5px solid var(--gold);padding:22px 24px;border-radius:10px;text-align:center;max-width:560px;margin:0 auto}
 #win h2{margin:0 0 6px;font-size:30px;font-weight:900}
 #win p{margin:0 0 14px;color:#d8d4e6}
 #win .acts{justify-content:center}
@@ -97,24 +99,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   <div class="duel" id="duel" hidden></div>
   <div id="play">
     <div id="tray"><em>Ablage</em></div>
-    <div id="board"><div id="ghost"></div><div id="load">Lädt …</div>
-      <div id="win"><div><h2>Gschafft!</h2><p id="wt"></p>
-        <div class="acts"><button class="btn g" id="share">Duell teilen</button><button class="btn" id="next">Nächstes Bild</button></div>
-        <input id="lnk" readonly hidden aria-label="Link zum Teilen"></div></div>
-    </div>
+    <div id="board"><div id="ghost"></div><div id="load">Lädt …</div></div>
   </div>
+  <div id="win"><div><h2>Gschafft!</h2><p id="wt"></p>
+    <div class="acts"><button class="btn g" id="share">Duell teilen</button><button class="btn" id="nw2">Nochmal</button><button class="btn" id="next">Nächstes Bild</button></div>
+    <input id="lnk" readonly hidden aria-label="Link zum Teilen"></div></div>
   <p class="msg" id="msg"></p>
 </main>
 
 <script>
 {
-const L=[["01","Heidelberger Schloss"],["02","Karlsruher Pyramide"],["03","Kuckucksuhr"],["04","Freiburger Krokodil"],["05","Triberger Wasserfälle"],["06","Storchenturm Tiengen"],["07","Alte Brücke Heidelberg"],["08","Großes Heidelberger Fass"],["09","Mannheimer Wasserturm"],["10","Mannheimer Schloss"],["11","Moschee Schwetzingen"],["12","Schlossgarten Schwetzingen"],["13","Melanchthonhaus Bretten"],["14","Burg Steinsberg"],["15","Karlsruher Schloss"],["16","Turmberg Durlach"],["17","Schloss Favorite"],["18","Kurhaus Baden-Baden"],["19","Trinkhalle Baden-Baden"],["20","Friedrichsbad Baden-Baden"],["21","Altes Schloss Hohenbaden"],["22","Merkurbergbahn"],["23","Fettquelle"],["24","Schloss Staufenberg"],["25","Rathaus Gengenbach"],["26","Niggelturm Gengenbach"],["27","Marktplatz Schiltach"],["28","Bollenhut Gutach"],["29","Burg Husen"],["30","Hornberger Schießen"],["31","Freiburger Münster"],["32","Schwabentor"],["33","Freiburger Bächle"],["34","Schauinslandbahn"],["35","Breisacher Münster"],["36","Titisee"],["37","Feldberg"],["38","Dom St. Blasien"],["39","Hexenlochmühle"],["40","Burg Rötteln"],["41","Vitra Design Museum"],["42","Burgruine Badenweiler"],["43","Holzbrücke Bad Säckingen"],["44","Trompeterbrunnen"],["45","Storchenturm Tiengen"],["46","Imperia Konstanz"],["47","Insel Mainau"],["48","Kappedeschle Brunnen"],["49","Pfahlbauten Unteruhldingen"],["50","Balzer Herrgott Gütenbach"]];
+const L=[["01","Heidelberger Schloss"],["02","Karlsruher Pyramide"],["03","Kuckucksuhr"],["04","Freiburger Krokodil"],["05","Triberger Wasserfälle"],["06","Storchenturm Tiengen"],["07","Alte Brücke Heidelberg"],["08","Großes Heidelberger Fass"],["09","Mannheimer Wasserturm"],["10","Mannheimer Schloss"],["11","Moschee Schwetzingen"],["12","Schlossgarten Schwetzingen"],["13","Melanchthonhaus Bretten"],["14","Burg Steinsberg"],["15","Karlsruher Schloss"],["16","Turmberg Durlach"],["17","Schloss Favorite"],["18","Kurhaus Baden-Baden"],["19","Trinkhalle Baden-Baden"],["20","Friedrichsbad Baden-Baden"],["21","Altes Schloss Hohenbaden"],["22","Merkurbergbahn"],["23","Fettquelle"],["24","Schloss Staufenberg"],["25","Rathaus Gengenbach"],["26","Niggelturm Gengenbach"],["27","Marktplatz Schiltach"],["28","Bollenhut Gutach"],["29","Burg Husen"],["30","Hornberger Schießen"],["31","Freiburger Münster"],["32","Schwabentor"],["33","Freiburger Bächle"],["34","Schauinslandbahn"],["35","Breisacher Münster"],["36","Titisee"],["37","Feldberg"],["38","Dom St. Blasien"],["39","Hexenlochmühle"],["40","Burg Rötteln"],["41","Vitra Design Museum"],["42","Burgruine Badenweiler"],["43","Holzbrücke Bad Säckingen"],["44","Trompeterbrunnen"],["45","Storchenturm Tiengen"],["46","Imperia Konstanz"],["47","Insel Mainau"],["48","Kappedeschle Brunnen"],["49","Pfahlbauten Unteruhldingen"],["50","Balzer Herrgott Gütenbach"],["51","Battertfelsen"],["52","Bühler Zwetschge"],["53","Kaiserstuhl"],["54","Mummelsee"]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const play=$('#play'),board=$('#board'),tray=$('#tray');
-let img=null,cur=-1,N=+store.get('bpz-n')||4,pieces=[],W=0,B=0,S=0,T=0,bx=0,by=0,z=10,moves=0,placed=0,t0=0,timer=null,done=false,lastT=0,duelT=0;
+let winT=0,img=null,cur=-1,N=+store.get('bpz-n')||4,pieces=[],W=0,B=0,S=0,T=0,bx=0,by=0,z=10,moves=0,placed=0,t0=0,timer=null,done=false,lastT=0,duelT=0;
 if(![3,4,6,8].includes(N))N=4;
 
 function bestOf(i){let m=null;for(const n of [3,4,6,8]){const v=+store.get(`bpz-${L[i][0]}-${n}`);if(v)m=m||n*n}return m}
@@ -125,7 +126,7 @@ function gallery(){
 }
 function showGallery(){
   stopTimer();$('#game').hidden=true;$('#gal').hidden=false;
-  $('#ttl').textContent='PUZZLE DURCH BADEN';$('#sub').textContent='50 Sehenswürdigkeiten – such dir eins aus.';
+  $('#ttl').textContent='PUZZLE DURCH BADEN';$('#sub').textContent=L.length+' Sehenswürdigkeiten – such dir eins aus.';
   gallery();
 }
 function open(i,n,dt){
@@ -137,7 +138,8 @@ function open(i,n,dt){
   if(duelT)$('#duel').textContent=`Duell: Jemand het des mit ${N*N} Teile in ${fmt(duelT)} gschafft. Schaffsch du's schneller?`;
   $('#msg').textContent='';$('#load').hidden=false;
   $('#ghost').style.backgroundImage=`url(bilder/${L[i][0]}.jpg)`;
-  pieces.forEach(p=>p.el.remove());pieces=[];
+  pieces.forEach(p=>p.el.remove());pieces=[];done=false;clearTimeout(winT);
+  play.classList.remove('fin');board.classList.remove('done');$('#win').classList.remove('on');
   const im=new Image();img=im;
   im.onload=()=>{if(img===im){$('#load').hidden=true;build()}};
   im.onerror=()=>{$('#load').textContent='Bild konnte nicht geladen werden.'};
@@ -167,6 +169,7 @@ function layout(){
   let th;
   if(wide){th=B+28;board.style.cssText=`left:${Math.round((W*0.6-B)/2)+8}px;top:14px;width:${B}px;height:${B}px`;tray.style.cssText=`top:0;left:${W*0.6+12}px;right:0;height:${th}px`;play.style.height=th+'px'}
   else{const tt=B+40;th=Math.max(B*.85,S*2.6);board.style.cssText=`left:${Math.round((W-B)/2)}px;top:14px;width:${B}px;height:${B}px`;tray.style.cssText=`top:${tt}px;height:${th}px`;play.style.height=(tt+th)+'px'}
+  tray.hidden=done;if(done)play.style.height=(B+28)+'px';
   bx=board.offsetLeft;by=board.offsetTop;
 }
 function trayBox(){return {x:tray.offsetLeft+4,y:tray.offsetTop+24,w:tray.offsetWidth-8,h:tray.offsetHeight-28}}
@@ -193,6 +196,7 @@ function build(){
   }
   pieces.slice().sort(()=>Math.random()-.5).forEach((p,i)=>p.el.style.zIndex=10+i);
   z=10+pieces.length;moves=0;placed=0;done=false;t0=0;stopTimer();
+  play.classList.remove('fin');board.classList.remove('done');clearTimeout(winT);
   $('#win').classList.remove('on');$('#lnk').hidden=true;render();stats();
 }
 function render(){
@@ -250,7 +254,9 @@ function win(){
   let m=`${N*N} Teile in ${fmt(s)} und ${moves} Zügen.`;
   if(!best||s<best){store.set(key,s);if(best)m+=' Neue Bestzeit!'}else m+=` Bestzeit: ${fmt(best)}.`;
   if(duelT)m+=s<duelT?' Duell gwunne!':s===duelT?' Gleichstand!':' Duell verlore – nochmal?';
-  $('#wt').textContent=m;$('#win').classList.add('on');
+  $('#wt').textContent=m;
+  play.classList.add('fin');board.classList.add('done');layout();
+  winT=setTimeout(()=>$('#win').classList.add('on'),1200);
 }
 async function share(){
   const url=location.href.split('#')[0]+`#b${L[cur][0]}-n${N}-t${lastT}`;
@@ -265,7 +271,7 @@ $('#back').onclick=()=>{history.replaceState(null,'',location.pathname+location.
 $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;N=+b.dataset.n;store.set('bpz-n',N);duelT=0;$('#duel').hidden=true;for(const x of $('#lvl').children)x.setAttribute('aria-pressed',x===b);if(img&&img.complete)build()});
 $('#nw').onclick=()=>{if(img&&img.complete)build()};
 $('#next').onclick=()=>{location.hash='b'+L[(cur+1)%L.length][0]+'-n'+N};
-$('#share').onclick=share;
+$('#share').onclick=share;$('#nw2').onclick=()=>{if(img&&img.complete)build()};
 $('#pv').onclick=()=>{const on=board.classList.toggle('show');$('#pv').setAttribute('aria-pressed',on)};
 let lastW=0;
 const ro=new ResizeObserver(()=>{if(play.clientWidth&&play.clientWidth!==lastW){lastW=play.clientWidth;render()}});ro.observe(play);
