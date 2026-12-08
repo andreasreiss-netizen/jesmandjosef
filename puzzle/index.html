@@ -73,6 +73,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #tray em{position:absolute;left:14px;top:6px;font-size:13px;opacity:.6;font-style:normal}
 #play canvas{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 2px 3px rgba(20,20,40,.45));cursor:grab}
 #play canvas.ok{filter:none;cursor:default}
+#play canvas.snap{animation:snap .3s ease}
+@keyframes snap{50%{filter:drop-shadow(0 0 6px var(--gold))}}
 #play canvas.drag{filter:drop-shadow(0 10px 12px rgba(20,20,40,.5));cursor:grabbing}
 #board.done #ghost{opacity:1;transition:opacity .9s}
 #play.fin canvas{opacity:0;transition:opacity .9s}
@@ -132,7 +134,7 @@ function showGallery(){
 function open(i,n,dt){
   cur=i;if(n)N=n;duelT=dt||0;
   $('#gal').hidden=true;$('#game').hidden=false;scrollTo(0,0);
-  $('#ttl').textContent=L[i][1].toUpperCase();$('#sub').textContent='Zieh die Teile aufs Brett – sie rasten von selbst ein.';
+  $('#ttl').textContent=L[i][1].toUpperCase();$('#sub').textContent='Zieh die Teile aufs Brett – passende Teile halten auch daneben schon zusammen.';
   for(const x of $('#lvl').children)x.setAttribute('aria-pressed',+x.dataset.n===N);
   $('#duel').hidden=!duelT;
   if(duelT)$('#duel').textContent=`Duell: Jemand het des mit ${N*N} Teile in ${fmt(duelT)} gschafft. Schaffsch du's schneller?`;
@@ -184,30 +186,46 @@ function draw(pc){
 const put=pc=>pc.el.style.transform=`translate(${pc.x-T}px,${pc.y-T}px)`;
 function stopTimer(){clearInterval(timer);timer=null}
 
+let grid=[],prevS=0;
+const grp=g=>pieces.filter(p=>p.g===g);
 function build(){
-  pieces.forEach(p=>p.el.remove());pieces=[];
+  pieces.forEach(p=>p.el.remove());pieces=[];grid=[];
   const h=[],v=[],rnd=()=>Math.random()<.5?1:-1;
   for(let r=0;r<N;r++){h[r]=[];v[r]=[];for(let c=0;c<N;c++){h[r][c]=rnd();v[r][c]=rnd()}}
-  layout();
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  z=10+N*N;moves=0;placed=0;done=false;t0=0;stopTimer();
+  play.classList.remove('fin');board.classList.remove('done');clearTimeout(winT);
+  $('#win').classList.remove('on');$('#lnk').hidden=true;
+  layout();prevS=S;const tb=trayBox();
+  for(let r=0;r<N;r++){grid[r]=[];for(let c=0;c<N;c++){
     const e=[r?-h[r][c]:0,c<N-1?v[r][c+1]:0,r<N-1?h[r+1][c]:0,c?-v[r][c]:0];
     const el=document.createElement('canvas');
-    pieces.push({r,c,e,el,ok:false,x:0,y:0,fx:Math.random(),fy:Math.random()});play.appendChild(el);
-  }
+    const pc={r,c,e,el,g:r*N+c,ok:false,x:tb.x+T+Math.random()*Math.max(0,tb.w-S-2*T),y:tb.y+T+Math.random()*Math.max(0,tb.h-S-2*T)};
+    grid[r][c]=pc;pieces.push(pc);play.appendChild(el);draw(pc);put(pc);
+  }}
   pieces.slice().sort(()=>Math.random()-.5).forEach((p,i)=>p.el.style.zIndex=10+i);
-  z=10+pieces.length;moves=0;placed=0;done=false;t0=0;stopTimer();
-  play.classList.remove('fin');board.classList.remove('done');clearTimeout(winT);
-  $('#win').classList.remove('on');$('#lnk').hidden=true;render();stats();
+  stats();
+}
+function clampAll(){
+  const H=play.offsetHeight,seen=new Set();
+  for(const p of pieces){
+    if(p.ok||seen.has(p.g))continue;seen.add(p.g);
+    const m=grp(p.g);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const q of m){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+    let dx=0,dy=0;
+    if(x1>W-S*.7)dx=W-S*.7-x1;if(x0+dx<-S*.3)dx=-S*.3-x0;
+    if(y1>H-S*.7)dy=H-S*.7-y1;if(y0+dy<-S*.3)dy=-S*.3-y0;
+    if(dx||dy)for(const q of m){q.x+=dx;q.y+=dy;put(q)}
+  }
 }
 function render(){
   if(!pieces.length)return;
-  layout();const tb=trayBox();
+  layout();const k=S/(prevS||S);prevS=S;
   for(const pc of pieces){
     draw(pc);
-    if(pc.ok){pc.x=bx+pc.c*S;pc.y=by+pc.r*S}
-    else{pc.x=tb.x+T+pc.fx*Math.max(0,tb.w-S-2*T);pc.y=tb.y+T+pc.fy*Math.max(0,tb.h-S-2*T)}
+    if(pc.ok){pc.x=bx+pc.c*S;pc.y=by+pc.r*S}else{pc.x*=k;pc.y*=k}
     pc.el.classList.toggle('ok',pc.ok);put(pc);
   }
+  clampAll();
 }
 function stats(){
   $('#mv').textContent=moves;$('#lf').textContent=placed+'/'+N*N;
@@ -228,23 +246,48 @@ play.addEventListener('pointerdown',ev=>{
   const q=play.getBoundingClientRect(),px=ev.clientX-q.left,py=ev.clientY-q.top,pc=pick(px,py);
   if(!pc)return;ev.preventDefault();
   if(!t0){t0=Date.now();timer=setInterval(stats,1000)}
-  drag={pc,ox:px-pc.x,oy:py-pc.y,id:ev.pointerId};
-  pc.el.style.zIndex=++z;pc.el.classList.add('drag');
+  const m=grp(pc.g);
+  drag={pc,m:m.map(o=>({o,dx:o.x-pc.x,dy:o.y-pc.y})),ox:px-pc.x,oy:py-pc.y,id:ev.pointerId};
+  m.sort((a,b)=>+a.el.style.zIndex-+b.el.style.zIndex).forEach(o=>{o.el.style.zIndex=++z;o.el.classList.add('drag')});
   try{play.setPointerCapture(ev.pointerId)}catch(e){}
 });
 play.addEventListener('pointermove',ev=>{
   if(!drag||ev.pointerId!==drag.id)return;
   const q=play.getBoundingClientRect(),pc=drag.pc;
-  pc.x=Math.min(Math.max(ev.clientX-q.left-drag.ox,-S*.4),W-S*.6);
-  pc.y=Math.max(ev.clientY-q.top-drag.oy,-S*.4);put(pc);
+  const x=Math.min(Math.max(ev.clientX-q.left-drag.ox,-S*.4),W-S*.6),y=Math.max(ev.clientY-q.top-drag.oy,-S*.4);
+  for(const d of drag.m){d.o.x=x+d.dx;d.o.y=y+d.dy;put(d.o)}
 });
+function shift(m,dx,dy){for(const o of m){o.x+=dx;o.y+=dy}}
 function drop(ev){
   if(!drag||ev.pointerId!==drag.id)return;
-  const pc=drag.pc;drag=null;pc.el.classList.remove('drag');moves++;
-  const tx=bx+pc.c*S,ty=by+pc.r*S;
-  if(Math.hypot(pc.x-tx,pc.y-ty)<S*.28){pc.ok=true;pc.x=tx;pc.y=ty;pc.el.classList.add('ok');pc.el.style.zIndex=2;placed++}
-  else{const tb=trayBox();pc.fx=(pc.x-tb.x-T)/Math.max(1,tb.w-S-2*T);pc.fy=(pc.y-tb.y-T)/Math.max(1,tb.h-S-2*T)}
-  put(pc);stats();if(placed===N*N)win();
+  const g=drag.pc.g;drag.m.forEach(d=>d.o.el.classList.remove('drag'));drag=null;moves++;
+  let m=grp(g),joined=false,hit=true;
+  while(hit){
+    hit=false;
+    for(const o of m){
+      for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
+        const nb=grid[o.r+dr]&&grid[o.r+dr][o.c+dc];
+        if(!nb||nb.g===g)continue;
+        const ex=o.x+dc*S,ey=o.y+dr*S;
+        if(Math.hypot(nb.x-ex,nb.y-ey)<S*.22){
+          shift(m,nb.x-ex,nb.y-ey);
+          const ok=nb.ok;for(const p of grp(nb.g))p.g=g;
+          m=grp(g);if(ok)m.forEach(p=>p.ok=true);
+          joined=hit=true;break;
+        }
+      }
+      if(hit)break;
+    }
+  }
+  const a=m[0];
+  if(!a.ok&&(m.length===N*N||Math.hypot(a.x-(bx+a.c*S),a.y-(by+a.r*S))<S*.28))m.forEach(p=>p.ok=true);
+  for(const o of m){
+    if(o.ok){o.x=bx+o.c*S;o.y=by+o.r*S;o.el.classList.add('ok');o.el.style.zIndex=2}
+    put(o);
+  }
+  if(joined&&!a.ok)m.forEach(o=>{o.el.classList.remove('snap');void o.el.offsetWidth;o.el.classList.add('snap')});
+  placed=pieces.filter(p=>p.ok).length;
+  stats();if(placed===N*N)win();
 }
 play.addEventListener('pointerup',drop);play.addEventListener('pointercancel',drop);
 
