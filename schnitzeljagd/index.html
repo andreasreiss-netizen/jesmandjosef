@@ -197,7 +197,7 @@ function hupeSynth(){if(!sound)return;try{actx=actx||new (window.AudioContext||w
 /* alte Hupe als Tondatei (hupe.mp3); falls die nicht lädt, die eingebaute Ersatz-Hupe */
 const BUF={},RAW={};let motorSrc=null;
 function audioInit(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
-  ["hupe","motor"].forEach(k=>{if(!RAW[k])RAW[k]=fetch(k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>BUF[k]=x).catch(()=>{})})}catch(e){}}
+  ["hupe","motor"].forEach(k=>{if(!RAW[k])RAW[k]=fetch(k+".mp3?v=4").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>BUF[k]=x).catch(()=>{})})}catch(e){}}
 function playBuf(k,vol){const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=BUF[k];s.connect(g).connect(actx.destination);s.start();return s}
 function hupe(){if(!sound)return;try{if(!BUF.hupe){hupeSynth();setTimeout(hupeSynth,850);return}playBuf("hupe",.9)}catch(e){}}
 /* Motor springt an (bei richtiger, grüner Strecke) */
@@ -267,13 +267,62 @@ function auto(){
     '<circle cx="56" cy="-19" r="6" fill="#FFF7C2" stroke="#1B1F4B" stroke-width="3"/><circle cx="56" cy="19" r="6" fill="#FFF7C2" stroke="#1B1F4B" stroke-width="3"/>';
   return g;
 }
-/* kurvige Strecke: S-Kurve (kubische Bézierkurve) zwischen zwei Stationen */
+/* Landmaske der goldenen Karte (Raster 14 px): Strecken dürfen sie nie verlassen */
+const MASK=(()=>{const[c,w,h,b]="14,126,177,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAH/gAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAD//8AAAAAAAAAAAAAAAAAD//+AAAAAAAAAAAAAAAAAH//+AAAAAAAAAAAAAAAAAP//+AAAAAAAAAAAAAAAAB////AAAAAAAAAAAAAAAAD////gAAAAAAAAAAAAAAAD////gAAAAAAAAAAAAAAAD////gAAAAAAAAAAYAAAAH////AAAAAAAAAAAcAAAAP////AAAAAAAAACAcAAAH////+AAAAAAAAADAcAAAH////gAAAAAAAAADA+AAAH////AAAAAAAAAAD/+AAAH////AAAAAAAAAAD//gAAP////AAAAAAAAAAD//+AB/////AAAAAAAAAAB//8AP////+AAAAAAAAAAB//4A/////+AAAAAAAAAAA//4A/////+AAAAAAAAAAAf/4B/////+AAAAAAAAAAAf/4D//////AAAAAAAAAAAf/4H/////+AAAAAAAAAAAf/4P////w8AAAAAAAAAAAf/4f//+HAAAAAAAAAAAAAf/////+DAAAAAAAAAAAAA//////8DAAAAAAAAAAAAA//////8BAAAAAAAAAAAAA//////8AAAAAAAAAAAAAA//////8AAAAAAAAAAAAAA/////8MAAAAAAAAAAAAAA/////8EAAAAAAAAAAAAAA/////4AAAAAAAAAAAAAAA/////4AAAAAAAAAAAAAAB/////wAAAAAAAAAAAAAAD////+AAAAAAAAAAAAAAAH////4AAAAAAAAAAAAAAAP////4AAAAAAAAAAAAAAAP////wAAAAAAAAAAAAAAAf////wAAAAAAAAAAAAAAAf////wAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////AAAAAAAAAAAAAAAAf///+AAAAAAAAAAAAAAAA////8AAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAA///4AAAAAAAAAAAAAAAAB///wAAAAAAAAAAAAAAAAB///wAAAAAAAAAAAAAAAAB///gAAAAAAAAAAAAAAAAD///gAAAAAAAAAAAAAAAAD///AAAAAAAAAAAAAAAAAD///AAAAAAAAAAAAAAAAAH///AAAAAAAAAAAAAAAAAH///AAAAAAAAAAAAAAAAAH///AAAAAAAAAAAAAAAAAP///AAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAB////gAAAAAAAAAAAAAAAD////wAAAAAAAAAAAAAAAD////wAAAAAAAAAAAAAAAH//wfgAAAAAAAAAAAAAAAH//gPgAAAAAAAAAAAAAAAP/xADgAAAAAAAAAAAAAAAf/AABgAAAAAAAAAAAAAAA/+AAAgAAAAAAAAAAAAAAA/+AAAAAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAAAAAB//AAAAAAAAAAAAAAAAAAD//AAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAf//AAAAAAAAAAAAAAAAAA///gAAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAD///wAAAAAAAAAAAAAAAAH///wAAAAAAAAAAAAAAAAH///gAAAAAAAAAAAAAAAAP///AAAAAAAAAAAAAAAAAf///AAAAAAAAAAAAAAAAB///+AAAAAAAAAAAAAAAAD///8AAAAAAAAAAAAAAAAH//4IAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAAAAAP//4AAAAAAAAAAAAAAAAAP//4AAAAAAAAAAAAAAAAAP//4AAAAAAAAAAAAAAAAAP//4AAAAAAAAAAAAAAAAAP//8AAAAAAAAAAAAAAAAAf//8AAAAAAAAAAAAAAAAAf//8AAAAAAAAAAAAAAAAA///+AAAAAAAAAAAAAAAAA///+AAAAAAAAAAAAAAAAA////gAAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAB////4AAAAAAAAAAAAAAAB////4AAAAAAAAAAAAAAAD////4AAAAAAAAAAAAAAAD////4AAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAD////+AAAAAAAAAAAAAAAH////+AAAAAAAAAAAAAAAP////+AAAAAAAAAAAAAAAP////gAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////gAAAAAAAAAAAAAAAf////wAAAAAAAAAAAAAAA/////+AAAAAAAAAAAAAAB//////AAAAAAAAAAAAAAD//////AAAAAAAAAAAAAAH//////+AAAAAAAAAAAAAH///////AAAAAAAAAAAAAH///////AAABwAAAAAAAAP//////+AAAB8AAAAAAAAP//////+AAAA+AAAAAAAAP//////+AAAAfAAAAAAAAP//////+AAAAfAAAAAAAAP///////AAAAfAAAAAAAAH///////AAAAfAAAAAAAAH///////wAAAfgAAAAAAAH///////4AAA/gAAAAAAAD///////8AAA/wAAAAAAAD////////8AA/wAAAAAAAD/////////gAfwAAAAAAAD/////////wAfwAAAAAAAD//////////wfwAAAAAAAH//////////4fgAAAAAAAH////////////AYAAAAAAH///////////+AeAAAAAAP///////////+AfgAAAAAP///////////+A/wAAAAAf////////////A/wAAAAAf////////////B/wAAAAAf////////////j/4AAAAAf///////////4P/4AAAAAf///////////wD/8AAAAAf///////////wB/+AAAAAf///////////wA/+AAAAA////////////4Af+AAAAA////////////4AP+AAAAA///////////+AAP+AAAAA///////////8AAH+AAAAA///////////8AAD/AAAAA///////////8AAB/AAAAA/////////4f8AAA8AAAAA/////////gH+AAAAAAAAAf////////AB8AAAAAAAAAf////////AAAAAAAAAAAAf////g//8AAAAAAAAAAAAf///+AP/4AAAAAAAAAAAAf///8AP/wAAAAAAAAAAAAP///8AD/gAAAAAAAAAAAAP+A/4AAAAAAAAAAAAAAAAH8AfgAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==".split(","),raw=atob(b),bits=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)bits[i]=(raw.charCodeAt(i>>3)>>(7-(i&7)))&1;return{c:+c,w:+w,h:+h,bits}})();
+const cellOf=(x,y)=>[Math.floor(x/MASK.c),Math.floor(y/MASK.c)];
+function landAt(x,y,a,b){const[i,j]=cellOf(x,y);if(i<0||j<0||i>=MASK.w||j>=MASK.h)return false;if(MASK.bits[j*MASK.w+i])return true;
+  /* direkt an den Stationen darf's knapp am Rand sein */
+  return[a,b].some(p=>p&&Math.hypot(x-p[2],y-p[3])<MASK.c*3.5)}
+function onLand(P,a,b){return P.every(q=>landAt(q[0],q[1],a,b))}
+function bez(P0,P1,P2,P3,N){const out=[];for(let i=0;i<=N;i++){const t=i/N,u=1-t;out.push([0,1].map(k=>u*u*u*P0[k]+3*u*u*t*P1[k]+3*u*t*t*P2[k]+t*t*t*P3[k]))}return out}
+function catmull(Q,N){if(Q.length<3)return Q;const out=[];for(let i=0;i<Q.length-1;i++){const p0=Q[Math.max(0,i-1)],p1=Q[i],p2=Q[i+1],p3=Q[Math.min(Q.length-1,i+2)];
+  const n=Math.max(4,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/12));
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push([0,1].map(d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)))}}
+  out.push(Q[Q.length-1]);return out}
+function segFree(p,q,a,b){const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6);for(let i=0;i<=n;i++){const t=i/n;if(!landAt(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,a,b))return false}return true}
+/* Weg über Land suchen (A*), dann glätten */
+function landRoute(a,b){
+  const{w,h,c}=MASK,s=cellOf(a[2],a[3]),g=cellOf(b[2],b[3]),id=(i,j)=>j*w+i,ok=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&landAt(i*c+c/2,j*c+c/2,a,b);
+  const N=w*h,G=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),okc=new Int8Array(N).fill(-1);
+  const okId=k=>{if(okc[k]<0){const i=k%w;okc[k]=ok(i,(k-i)/w)?1:0}return okc[k]===1};
+  /* binärer Heap */
+  const hk=[],hv=[];const push=(f,v)=>{hk.push(f);hv.push(v);let i=hk.length-1;while(i){const p=(i-1)>>1;if(hk[p]<=hk[i])break;[hk[p],hk[i]]=[hk[i],hk[p]];[hv[p],hv[i]]=[hv[i],hv[p]];i=p}};
+  const pop=()=>{const v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;[hk[m],hk[i]]=[hk[i],hk[m]];[hv[m],hv[i]]=[hv[i],hv[m]];i=m}}return v};
+  const start=id(...s),goal=id(...g);G[start]=0;push(0,start);
+  const H=(i,j)=>Math.hypot(i-g[0],j-g[1]);
+  while(hk.length){const cur=pop();if(done[cur])continue;done[cur]=1;if(cur===goal)break;const ci=cur%w,cj=(cur-ci)/w;
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=w||nj>=h)continue;const nid=id(ni,nj);
+      if(done[nid]||!okId(nid))continue;if(di&&dj&&(!okId(id(ci+di,cj))||!okId(id(ci,cj+dj))))continue;const ng=G[cur]+(di&&dj?1.4142:1);if(ng<G[nid]){G[nid]=ng;from[nid]=cur;push(ng+H(ni,nj),nid)}}}
+  if(from[id(...g)]<0)return null;
+  const cells=[];for(let k=id(...g);k>=0;k=from[k]){const i=k%w;cells.unshift([i*c+c/2,(k-i)/w*c+c/2])}
+  cells[0]=[a[2],a[3]];cells[cells.length-1]=[b[2],b[3]];
+  /* Ecken abschneiden, wo die Sicht frei ist */
+  const Q=[cells[0]];let i=0;while(i<cells.length-1){let j=cells.length-1;while(j>i+1&&!segFree(cells[i],cells[j],a,b))j--;Q.push(cells[j]);i=j}
+  const sm=catmull(Q,0);if(onLand(sm,a,b))return sm;
+  const out=[];for(let k=0;k<Q.length-1;k++){const n=Math.max(2,Math.ceil(Math.hypot(Q[k+1][0]-Q[k][0],Q[k+1][1]-Q[k][1])/12));for(let t=0;t<n;t++)out.push([Q[k][0]+(Q[k+1][0]-Q[k][0])*t/n,Q[k][1]+(Q[k+1][1]-Q[k][1])*t/n])}
+  out.push(Q[Q.length-1]);return out;
+}
+/* kurvige Strecke zwischen zwei Stationen, die immer auf der Karte bleibt */
+const ROUTES={};
 function curve(a,b,side,U){
-  const dx=b[2]-a[2],dy=b[3]-a[3],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,o=Math.min(L*.28,200*U+40)*side;
-  const P=[[a[2],a[3]],[a[2]+dx*.3+nx*o,a[3]+dy*.3+ny*o],[a[2]+dx*.7-nx*o*.8,a[3]+dy*.7-ny*o*.8],[b[2],b[3]]];
-  const pt=t=>{const u=1-t;return[0,1].map(i=>u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i])};
-  const tan=t=>{const u=1-t;const v=[0,1].map(i=>3*u*u*(P[1][i]-P[0][i])+6*u*t*(P[2][i]-P[1][i])+3*t*t*(P[3][i]-P[2][i]));return Math.atan2(v[1],v[0])*180/Math.PI};
-  return{pt,tan};
+  const key=a[0]+"-"+b[0]+"-"+side+"-"+U;
+  if(!ROUTES[key]){
+    const dx=b[2]-a[2],dy=b[3]-a[3],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;let P=null;
+    for(const sd of[side,-side])for(const f of[1,.75,.55,.38,.22]){if(P)break;
+      const o=Math.min(L*.28,200*U+40)*sd*f,c1=[a[2]+dx*.3+nx*o,a[3]+dy*.3+ny*o],c2=[a[2]+dx*.7-nx*o*.8,a[3]+dy*.7-ny*o*.8];
+      const cand=bez([a[2],a[3]],c1,c2,[b[2],b[3]],90);if(onLand(cand,a,b))P=cand}
+    if(!P)P=landRoute(a,b);
+    if(!P)P=bez([a[2],a[3]],[a[2],a[3]],[b[2],b[3]],[b[2],b[3]],60);
+    /* nach Weglänge gleichmäßig machen */
+    const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    ROUTES[key]={P,cum,len:cum[cum.length-1]||1};
+  }
+  const{P,cum,len}=ROUTES[key];
+  const at=t=>{const d=Math.max(0,Math.min(1,t))*len;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}
+    const seg=cum[hi]-cum[lo]||1,u=(d-cum[lo])/seg;return[P[lo][0]+(P[hi][0]-P[lo][0])*u,P[lo][1]+(P[hi][1]-P[lo][1])*u]};
+  const tan=t=>{const e=Math.min(.02,30/len),p=at(Math.max(0,t-e)),q=at(Math.min(1,t+e));return Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI};
+  return{pt:at,tan};
 }
 const angDiff=(a,b)=>((b-a+540)%360)-180;
 function marker(b,nr,color){
