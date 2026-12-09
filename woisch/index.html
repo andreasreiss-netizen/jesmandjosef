@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wo isch'n des? – JesmandJosef</title>
+<link rel="icon" href="/assets/badischquiz-v2-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/badischquiz-v2-180.png">
+<meta name="theme-color" content="#2B3A9E">
+<meta name="apple-mobile-web-app-title" content="Wo isch'n des?">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#FFF8DC;--ink:#1B1F4B;--soft:#5A5F8A;--card:#FFFFFF;--line:#EBDDA3;--blue:#2B3A9E;--red:#D83A2B;--gold:#F6D845;--ok:#1F8A4C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12163A;--ink:#FFF3C4;--soft:#AEB4E6;--card:#1D2352;--line:#343C7A;--blue:#8F9CFF;--red:#FF7A6B;--ok:#5FD08C;color-scheme:dark}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 110px}
+h1,h2,.big{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.1;margin:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:0 4px}
+.top img{width:52px;height:52px;border-radius:14px;border:2px solid var(--ink);background:#fff}
+.top h1{font-size:28px;font-weight:800;flex:1}
+.top a{color:var(--blue);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;min-height:52px;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+.hero{background:var(--gold);color:#1B1F4B;border:2px solid #1B1F4B;border-radius:22px;overflow:hidden}
+.strip{display:grid;grid-template-columns:repeat(6,1fr)}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.hero p{margin:0;padding:12px 16px;font-weight:700;border-top:2px solid #1B1F4B}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:50px;cursor:pointer;padding:4px 6px;line-height:1.15}
+.seg button small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lbl{font-weight:800;margin:16px 0 0}.lbl:first-child{margin-top:0}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
+.duel{background:#D83A2B;color:#fff;border-radius:18px;padding:14px 16px;font-weight:700;margin-top:16px;border:2px solid #1B1F4B}
+.duel small{display:block;font-weight:500;opacity:.9}
+
+/* Spiel */
+.hud{display:flex;justify-content:space-between;font-weight:700;font-size:15px;color:var(--soft);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.ask{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px}
+.ask img{width:96px;height:96px;border-radius:12px;object-fit:cover;border:2px solid #1B1F4B;flex:none;cursor:zoom-in}
+.ask small{color:var(--soft);font-weight:700;display:block}
+.ask b{font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-size:22px;line-height:1.1;display:block}
+.mapwrap{position:relative;margin-top:10px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mapwrap img{width:100%;height:auto;display:block;pointer-events:none}
+.mapwrap .lab{position:absolute;inset:0;height:100%}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);z-index:4;pointer-events:none}
+.dock>div>*{pointer-events:auto}
+.dock>div{max-width:620px;margin:0 auto}
+.dock .btn{margin-top:0;box-shadow:0 4px 14px #0003}
+.res{display:flex;gap:16px;align-items:center;background:var(--card);border:2px solid #1B1F4B;border-radius:18px;padding:10px 12px;margin-bottom:8px;box-shadow:0 6px 20px #0003}
+.res .km{flex:none;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-size:30px;font-weight:800;line-height:1;white-space:nowrap}
+.res .km small{font-size:14px;display:block;color:var(--soft);font-weight:700}
+.res p{margin:0;font-weight:700;line-height:1.25}
+.res p small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+.zoom{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:9;padding:20px}
+.zoom img{max-width:100%;max-height:80vh;border-radius:16px;border:3px solid #fff}
+
+/* Ende */
+.score{font-size:56px;font-weight:800;text-align:center;line-height:1;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif}
+.center{text-align:center}
+.list{list-style:none;padding:0;margin:10px 0 0}
+.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.list img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}
+.list span{flex:1;font-weight:700;line-height:1.2}
+.list em{font-style:normal;color:var(--soft);font-size:14px;text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Wo isch'n des?</h1><a href="../">← badischquiz.de</a></div>
+
+<section id="setup">
+  <div class="hero"><div class="strip" id="strip"></div><p>Du siehsch ä Sehenswürdigkeit – tipp uf d'r Badenkarte, wo die steht!</p></div>
+  <div class="duel" id="duelInfo" hidden></div>
+  <div class="card">
+    <div id="roundBox">
+      <p class="lbl">Runde</p>
+      <div class="seg" id="rounds"><button data-r="5">5<small>Bilder</small></button><button data-r="10" aria-pressed="true">10<small>Bilder</small></button><button data-r="15">15<small>Bilder</small></button></div>
+    </div>
+    <p class="lbl">Karte</p>
+    <div class="seg" id="labels"><button data-k="1" aria-pressed="true">Mit Kürzel<small>KA, FR, KN …</small></button><button data-k="0">Ohne Kürzel<small>für Profis</small></button></div>
+    <p class="lbl">Dein Name <span class="note">(fürs Duell)</span></p>
+    <input type="text" id="name" maxlength="16" placeholder="z. B. Josef" autocomplete="off">
+    <button class="btn primary" id="start" style="margin-top:16px">Los geht's</button>
+    <p class="note" id="best" style="margin:12px 0 0"></p>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="hud"><span id="hRound"></span><span id="hPts"></span></div>
+  <div class="ask"><img alt="" id="qImg"><div><small>Wo isch'n des?</small><b id="qName"></b></div></div>
+  <div class="mapwrap" id="map">
+    <img src="karte.webp" alt="Karte von Baden" width="1000" height="1409">
+    <img src="kuerzel.webp" alt="" class="lab" id="labImg" width="1000" height="1409">
+    <svg viewBox="0 0 1756 2475" id="svg" aria-label="Tipp auf die Karte"></svg>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="card center">
+    <div class="score" id="eScore"></div>
+    <p class="note" style="margin:4px 0 0">Punkt vun <span id="eMax"></span></p>
+    <h2 id="eMsg" style="font-size:22px;margin-top:12px"></h2>
+    <p class="note" id="eAvg"></p>
+    <div class="duel" id="eDuel" hidden style="text-align:center"></div>
+    <button class="btn primary" id="share">Zum Duell herausfordern</button>
+    <button class="btn" id="again">Nochmal spielen</button>
+  </div>
+  <div class="card"><h2 style="font-size:22px">So weit warsch danebe</h2><ul class="list" id="eList"></ul></div>
+</section>
+</main>
+
+<div class="dock" id="dock" hidden><div>
+  <div class="res" id="res" hidden><div class="km" id="rKm"></div><p id="rTxt"></p></div>
+  <button class="btn primary" id="go" disabled>Do isch's!</button>
+</div></div>
+<div class="zoom" id="zoom" hidden><img alt="" id="zImg"></div>
+
+<script>
+const BILDER=[[1,"Heidelberger Schloss",954,427],[2,"Karlsruher Pyramide",732,900],[3,"Kuckucksuhr",539,1804],[4,"Freiburger Krokodil",298,1948],[5,"Triberger Wasserfälle",540,1811],[6,"Storchenturm Tiengen",545,2257],[7,"Alte Brücke Heidelberg",951,425],[8,"Großes Heidelberger Fass",954,428],[9,"Mannheimer Wasserturm",795,354],[10,"Mannheimer Schloss",786,356],[11,"Moschee Schwetzingen",853,465],[12,"Schlossgarten Schwetzingen",854,465],[13,"Melanchthonhaus Bretten",933,853],[14,"Burg Steinsberg",1044,627],[15,"Karlsruher Schloss",733,896],[16,"Turmberg Durlach",790,909],[17,"Schloss Favorite",610,1085],[18,"Kurhaus Baden-Baden",591,1160],[19,"Trinkhalle Baden-Baden",592,1159],[20,"Friedrichsbad Baden-Baden",594,1161],[21,"Altes Schloss Hohenbaden",603,1148],[22,"Merkurbergbahn",612,1159],[23,"Mummelsee",549,1329],[24,"Schloss Staufenberg",421,1432],[25,"Rathaus Gengenbach",415,1532],[26,"Niggelturm Gengenbach",415,1531],[27,"Marktplatz Schiltach",621,1644],[28,"Bollenhut Gutach",537,1668],[29,"Burg Husen",518,1652],[30,"Hornberger Schießen",546,1727],[31,"Freiburger Münster",299,1947],[32,"Schwabentor",302,1951],[33,"Freiburger Bächle",298,1948],[34,"Schauinslandbahn",327,2015],[35,"Breisacher Münster",130,1907],[36,"Titisee",486,2031],[37,"Feldberg",392,2051],[38,"Dom St. Blasien",468,2144],[39,"Hexenlochmühle",485,1914],[40,"Burg Rötteln",189,2234],[41,"Vitra Design Museum",154,2262],[42,"Burgruine Badenweiler",189,2102],[43,"Holzbrücke Bad Säckingen",352,2315],[44,"Trompeterbrunnen",353,2314],[45,"Storchenturm Tiengen",545,2257],[46,"Imperia Konstanz",1112,2210],[47,"Insel Mainau",1125,2166],[48,"Kappedeschle Brunnen",1104,2209],[49,"Pfahlbauten Unteruhldingen",1147,2149],[50,"Balzer Herrgott Gütenbach",491,1894],[51,"Kaiserstuhl",195,1849],[52,"Bühler Zwetschge",515,1230],[53,"Battertfelsen",611,1150]];
+/* Umrechnung Kartenpixel -> km (Thin-Plate-Spline über die Städte-Kürzel) */
+const TS=[[16.02,1.33],[7.81,3.44],[7.47,9.19],[9.14,10.09],[5.82,11.58],[3.7,14.49],[2.91,19.72],[1.86,22.33],[11.07,22.09]];
+const TC=[[-0.023733,-0.010735],[0.089902,-0.067657],[-0.326204,0.312241],[0.090055,-0.150393],[0.190923,-0.065812],[-0.02412,-0.187932],[0.044131,0.545633],[-0.064574,-0.36788],[0.023618,-0.007465],[-77.543891,211.739795],[11.473705,-0.088058],[0.518736,-11.318585]];
+function toKm(x,y){x/=100;y/=100;let a=TC[9][0]+TC[10][0]*x+TC[11][0]*y,b=TC[9][1]+TC[10][1]*x+TC[11][1]*y;
+  TS.forEach((s,i)=>{const r=Math.hypot(x-s[0],y-s[1]);if(r>0){const u=r*r*Math.log(r);a+=TC[i][0]*u;b+=TC[i][1]*u}});return[a,b]}
+const kmBetween=(p,q)=>{const a=toKm(p[0],p[1]),b=toKm(q[0],q[1]);return Math.hypot(a[0]-b[0],a[1]-b[1])};
+const points=km=>Math.max(0,Math.round(100*Math.exp(-Math.max(0,km-2)/18)));
+function spruch(km){
+  if(km<3)return["Volltreffer!","Du kennsch di aus in Bade."];
+  if(km<10)return["Bombe!","Des isch fascht genau."];
+  if(km<25)return["Gar nit schlecht!","Isch scho in d'r Näh."];
+  if(km<50)return["Joo, so ungefähr …","Do bisch ä weng danebe."];
+  if(km<90)return["Oh je!","Do bisch ä ganz Stück danebe."];
+  return["Ui, ui, ui!","Do bisch jo fascht im Schwobeland."];
+}
+
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const src=b=>"../memory/bilder/"+String(b[0]).padStart(2,"0")+".webp";
+const NS="http://www.w3.org/2000/svg";
+const svgEl=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(seed,k){const r=rng(seed),a=BILDER.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const out=[],seen=new Set();for(const b of a){if(seen.has(b[1]))continue;seen.add(b[1]);out.push(b);if(out.length===k)break}return out}
+const store={get(k,d){try{const v=localStorage.getItem("woisch_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("woisch_"+k,JSON.stringify(v))}catch(e){}}};
+
+let cfg={r:10,k:1,name:store.get("name","")},G=null,duel=null;
+const qs=new URLSearchParams(location.search);
+if(qs.get("d")){const r=+qs.get("r");duel={seed:+qs.get("d")>>>0,r:[5,10,15].includes(r)?r:10,name:(qs.get("n")||"Ebber").slice(0,16),p:+qs.get("p")||0};cfg.r=duel.r}
+
+function seg(id,attr,val){document.querySelectorAll(id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]==String(val)))}
+function renderSetup(){
+  seg("#rounds","r",cfg.r);seg("#labels","k",cfg.k);$("#name").value=cfg.name;
+  if(duel){$("#duelInfo").hidden=false;$("#roundBox").hidden=true;
+    $("#duelInfo").innerHTML="";$("#duelInfo").append(el("span","",duel.name+" fordert di raus: "+duel.p+" vun "+duel.r*100+" Punkt!"),el("small","","Ihr kriegt die gleiche "+duel.r+" Bilder. Kannsch du's besser?"))}
+  const b=store.get("best"+cfg.r,null);$("#best").textContent=b!=null&&!duel?"Dein Bestwert bei "+cfg.r+" Bilder: "+b+" Punkt":"";
+}
+$("#rounds").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.r=+b.dataset.r;renderSetup()};
+$("#labels").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.k=+b.dataset.k;renderSetup()};
+(function(){const s=$("#strip");pick(Date.now()>>>0,6).forEach(b=>{const i=el("img");i.src=src(b);i.alt="";s.appendChild(i)})})();
+
+function start(){
+  cfg.name=$("#name").value.trim();store.set("name",cfg.name);
+  const seed=duel?duel.seed:(Math.random()*4294967296)>>>0;
+  G={seed,list:pick(seed,cfg.r),i:0,res:[],guess:null,shown:false};
+  $("#labImg").hidden=!cfg.k;
+  $("#setup").hidden=true;$("#end").hidden=true;$("#game").hidden=false;$("#dock").hidden=false;
+  round();
+}
+function round(){
+  const b=G.list[G.i];G.guess=null;G.shown=false;
+  $("#qImg").src=src(b);$("#qName").textContent=b[1];
+  $("#hRound").textContent="Bild "+(G.i+1)+" vun "+G.list.length;
+  $("#hPts").textContent=G.res.reduce((s,r)=>s+r.p,0)+" Punkt";
+  $("#svg").textContent="";$("#res").hidden=true;
+  $("#go").textContent="Do isch's!";$("#go").disabled=true;
+  window.scrollTo({top:0});
+}
+function pin(x,y,color,ring){
+  const g=svgEl("g",{transform:"translate("+x+","+y+") scale(1.7)"});
+  g.append(svgEl("path",{d:"M0 0 C-10 -24 -30 -34 -30 -56 A30 30 0 1 1 30 -56 C30 -34 10 -24 0 0Z",fill:color,stroke:"#1B1F4B","stroke-width":6}),
+           svgEl("circle",{cx:0,cy:-56,r:ring?11:12,fill:"#fff"}));
+  return g;
+}
+$("#svg").addEventListener("click",e=>{
+  if(!G||G.shown)return;
+  const s=$("#svg"),r=s.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*1756,y=(e.clientY-r.top)/r.height*2475;
+  G.guess=[x,y];s.textContent="";s.append(pin(x,y,"#2B3A9E"));
+  $("#go").disabled=false;
+});
+$("#go").onclick=()=>{
+  if(!G.shown){
+    const b=G.list[G.i],t=[b[2],b[3]],km=kmBetween(G.guess,t),p=points(km);
+    G.res.push({b,km,p});G.shown=true;
+    const s=$("#svg");
+    s.prepend(svgEl("line",{x1:G.guess[0],y1:G.guess[1],x2:t[0],y2:t[1],stroke:"#1B1F4B","stroke-width":10,"stroke-dasharray":"26 18","stroke-linecap":"round"}));
+    s.append(svgEl("circle",{cx:t[0],cy:t[1],r:40,fill:"none",stroke:"#1F8A4C","stroke-width":10}),pin(t[0],t[1],"#1F8A4C",true));
+    const [a,c]=spruch(km);
+    $("#rKm").innerHTML="";$("#rKm").append(document.createTextNode(km<1?"<1 km":Math.round(km)+" km"),el("small","","+"+p+" Punkt"));
+    $("#rTxt").innerHTML="";$("#rTxt").append(document.createTextNode(a),el("small","",b[1]+" – "+c));
+    $("#res").hidden=false;$("#hPts").textContent=G.res.reduce((s,r)=>s+r.p,0)+" Punkt";
+    $("#go").textContent=G.i+1<G.list.length?"Weiter":"Ergebnis";
+    const m=$("#svg").getBoundingClientRect(),py=m.top+window.scrollY+(Math.min(G.guess[1],t[1])+Math.max(G.guess[1],t[1]))/2/2475*m.height;
+    window.scrollTo({top:Math.max(0,py-window.innerHeight*.4),behavior:"smooth"});
+  }else{G.i++;if(G.i<G.list.length)round();else end()}
+};
+$("#qImg").onclick=()=>{$("#zImg").src=$("#qImg").src;$("#zoom").hidden=false};
+$("#zoom").onclick=()=>{$("#zoom").hidden=true};
+
+function end(){
+  $("#game").hidden=true;$("#dock").hidden=true;$("#end").hidden=false;
+  const tot=G.res.reduce((s,r)=>s+r.p,0),max=G.list.length*100,avg=G.res.reduce((s,r)=>s+r.km,0)/G.res.length;
+  $("#eScore").textContent=tot;$("#eMax").textContent=max;
+  const q=tot/max;
+  $("#eMsg").textContent=q>=.8?"Du bisch ä echter Badener!":q>=.6?"Sauber, du kennsch di aus!":q>=.4?"Gar nit schlecht!":q>=.2?"Do muesch noch ä bissel rumkumme.":"Bisch du ä Schwob?";
+  $("#eAvg").textContent="Im Schnitt "+Math.round(avg)+" km danebe";
+  if(!duel){const b=store.get("best"+G.list.length,null);if(b==null||tot>b){store.set("best"+G.list.length,tot);if(b!=null)$("#eAvg").textContent+=" · Neuer Bestwert!"}}
+  const d=$("#eDuel");
+  if(duel){d.hidden=false;d.textContent=tot>duel.p?"Gwunne! Du hesch "+duel.name+" gschlage ("+tot+" zu "+duel.p+").":tot===duel.p?"Unentschiede gege "+duel.name+"!":duel.name+" hett gwunne ("+duel.p+" zu "+tot+"). Revanche?"}
+  else d.hidden=true;
+  const ul=$("#eList");ul.textContent="";
+  G.res.forEach(r=>{const li=el("li"),i=el("img");i.src=src(r.b);i.alt="";li.append(i,el("span","",r.b[1]),el("em","",(r.km<1?"<1":Math.round(r.km))+" km · "+r.p+" P."));ul.appendChild(li)});
+  window.scrollTo({top:0});
+}
+$("#share").onclick=async()=>{
+  const tot=G.res.reduce((s,r)=>s+r.p,0),n=cfg.name||"Ebber";
+  const url=location.origin+location.pathname+"?d="+G.seed+"&r="+G.list.length+"&p="+tot+"&n="+encodeURIComponent(n);
+  const text=n+" hett bi „Wo isch'n des?“ "+tot+" vun "+G.list.length*100+" Punkt gholt. Kannsch du's besser?";
+  try{if(navigator.share){await navigator.share({title:"Wo isch'n des?",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);
+};
+$("#again").onclick=()=>{duel=null;history.replaceState(null,"",location.pathname);$("#end").hidden=true;$("#setup").hidden=false;$("#duelInfo").hidden=true;$("#roundBox").hidden=false;renderSetup()};
+$("#start").onclick=start;
+renderSetup();
+</script>
+</body>
+</html>
