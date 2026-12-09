@@ -119,7 +119,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 <div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Badische Schnitzeljagd</h1><div class="links"><a href="../">← badischquiz.de</a><a href="./" class="restart" id="restart">⚙ Einstellunge</a></div></div>
 
 <section id="setup">
-  <div class="hero"><div class="strip" id="strip"></div><p>Bring die Stationen in die richtig Reihefolg – vun Nord noch Süd. Dann fahrt's Auto los. Jede falsch Station gibt ä Umweg!</p></div>
+  <div class="hero"><div class="strip" id="strip"></div><p>Vun Tauberbischofsheim bis an de Bodensee: Bring die Stationen in die richtig Reihefolg – vun Nord noch Süd. Dann fahrt's Auto los. Jede falsch Station gibt ä Umweg!</p></div>
   <div class="duel" id="duelInfo" hidden></div>
   <div class="card">
     <div id="optBox">
@@ -128,7 +128,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
       <p class="lbl">Etappe</p>
       <div class="seg" id="etappen"><button data-e="1">1<small>Kurz</small></button><button data-e="3" aria-pressed="true">3<small>Normal</small></button><button data-e="5">5<small>Lang</small></button></div>
       <p class="lbl">Gebiet</p>
-      <div class="seg" id="area"><button data-o="0" aria-pressed="true">Ganz Baden<small>Mannheim bis Bodensee</small></button><button data-o="1">Ortenau-Kenner<small>nur Mittelbaden</small></button></div>
+      <div class="seg" id="area"><button data-o="0" aria-pressed="true">Ganz Baden<small>Tauberbischofsheim bis Bodensee</small></button><button data-o="1">Ortenau-Kenner<small>nur Mittelbaden</small></button></div>
     </div>
     <p class="lbl">Dein Name <span class="note">(fürs Duell)</span></p>
     <input type="text" id="name" maxlength="16" placeholder="z. B. Josef" autocomplete="off">
@@ -263,7 +263,7 @@ function stage(){
   const st=G.et[G.i];G.route=[];G.pool=st.slice();G.phase="order";
   $("#hRound").textContent="Etappe "+(G.i+1)+" vun "+G.et.length;
   $("#hPts").textContent=G.pts.reduce((a,b)=>a+b,0)+" Punkt";
-  $("#task").textContent="";$("#task").append(document.createTextNode(cfg.o?"Vun Rastatt noch Hornberg:":"Vun Mannheim bis an de Bodensee:"),el("small","","Tipp die Stationen der Reih noch an – zuerst die nördlichscht. Nochmal tippe nimmt se wieder raus."));
+  $("#task").textContent="";$("#task").append(document.createTextNode(cfg.o?"Vun Rastatt noch Hornberg:":"Vun Tauberbischofsheim bis an de Bodensee:"),el("small","","Tipp die Stationen der Reih noch an – zuerst die nördlichscht. Nochmal tippe nimmt se wieder raus."));
   $("#order").hidden=false;$("#drive").hidden=true;$("#map").querySelectorAll(".josef").forEach(e=>e.remove());$("#solution").hidden=true;$("#legend").hidden=true;$("#res").hidden=true;
   $("#go").textContent="Losfahre!";
   renderOrder();window.scrollTo({top:0});
