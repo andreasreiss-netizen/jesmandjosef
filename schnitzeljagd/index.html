@@ -198,7 +198,7 @@ function hupeSynth(){if(!sound)return;try{actx=actx||new (window.AudioContext||w
 let hupeBuf=null,hupeRaw=null;
 function audioInit(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
   if(!hupeRaw)hupeRaw=fetch("hupe.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>hupeBuf=x).catch(()=>{})}catch(e){}}
-function hupe(){if(!sound)return;try{if(!hupeBuf)return hupeSynth();const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;s.buffer=hupeBuf;s.connect(g).connect(actx.destination);s.start()}catch(e){}}
+function hupe(){if(!sound)return;try{if(!hupeBuf){hupeSynth();setTimeout(hupeSynth,850);return}const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;s.buffer=hupeBuf;s.connect(g).connect(actx.destination);s.start()}catch(e){}}
 function pling(){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1320,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.26)}catch(e){}}
 $("#snd").onclick=()=>{sound=!sound;store.set("snd",sound);$("#snd").textContent=sound?"🔊":"🔇"};
 
