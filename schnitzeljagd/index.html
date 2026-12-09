@@ -64,7 +64,13 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 .pc:active{transform:translateY(2px);box-shadow:0 1px 0 #1B1F4B}
 .mapwrap{position:relative;margin-top:10px;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none}
 .mapwrap svg{width:100%;height:auto;display:block}
-.toast{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#D83A2B;color:#fff;font-weight:800;border:2px solid #1B1F4B;border-radius:12px;padding:4px 12px;font-size:15px;opacity:0;transition:opacity .2s;white-space:nowrap}
+.mapwrap.zoom{background:var(--card);border:3px solid #1B1F4B;box-shadow:0 6px 0 #1B1F4B,0 12px 26px #0003;margin-top:14px}
+.mapwrap.zoom::after{content:"";position:absolute;inset:0;border-radius:15px;box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 8px var(--line);pointer-events:none}
+.badge{position:absolute;left:12px;top:12px;background:var(--gold);color:#1B1F4B;border:2px solid #1B1F4B;border-radius:12px;padding:4px 10px 5px;font-weight:800;font-size:14px;line-height:1.1;box-shadow:0 3px 0 #1B1F4B}
+.badge small{display:block;font-weight:600;font-size:11px;opacity:.8}
+.inset{position:absolute;right:12px;top:12px;width:24%;max-width:120px;background:var(--card);border:2px solid #1B1F4B;border-radius:12px;padding:4px;box-shadow:0 3px 0 #1B1F4B}
+.inset svg{display:block;width:100%;height:auto}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#D83A2B;color:#fff;font-weight:800;border:2px solid #1B1F4B;border-radius:12px;padding:4px 12px;font-size:15px;opacity:0;transition:opacity .2s;white-space:nowrap}
 .toast.show{opacity:1}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);z-index:4;pointer-events:none}
 .dock>div{max-width:620px;margin:0 auto}
@@ -121,9 +127,11 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
   <div id="drive" hidden>
     <div class="mapwrap" id="map">
       <svg viewBox="0 0 1756 2475" id="svg" role="img" aria-label="Karte von Baden mit deiner Route"></svg>
+      <div class="badge" id="badge" hidden>🔍 Ausschnitt<small>Mittelbade</small></div>
+      <div class="inset" id="inset" hidden aria-hidden="true"></div>
       <div class="toast" id="toast">Mööp mööp – Umweg!</div>
     </div>
-    <p class="note" id="legend" hidden style="margin:8px 2px 0"><b style="color:var(--ok)">━</b> richtig Richtung · <b style="color:var(--red)">┅</b> Umweg · <b>╌</b> so wär's richtig gsi</p>
+    <p class="note" id="legend" hidden style="margin:14px 2px 0"><b style="color:var(--ok)">━</b> richtig Richtung · <b style="color:var(--red)">┅</b> Umweg · <b>╌</b> so wär's richtig gsi</p>
     <div class="card" id="solution" hidden><h2 style="font-size:20px">Richtig Reihefolg</h2><ul class="list" id="solList"></ul></div>
   </div>
 </section>
@@ -338,7 +346,22 @@ async function drive(){
   const s=$("#svg");s.textContent="";
   const vb=cfg.o?[180,960,720,1015]:[0,0,1756,2475],U=vb[2]/1756;
   s.setAttribute("viewBox",vb.join(" "));
-  s.append(svgEl("image",{href:"karte.webp",x:0,y:0,width:1756,height:2475}),svgEl("image",{href:"kuerzel.webp",x:0,y:0,width:1756,height:2475}));
+  const mapG=svgEl("g");mapG.append(svgEl("image",{href:"karte.webp",x:0,y:0,width:1756,height:2475}),svgEl("image",{href:"kuerzel.webp",x:0,y:0,width:1756,height:2475}));
+  $("#map").classList.toggle("zoom",!!cfg.o);$("#badge").hidden=!cfg.o;$("#inset").hidden=!cfg.o;
+  if(cfg.o){
+    /* weiche Ränder (Verlauf in Kartenfarbe darüber), damit man sieht: Die Karte geht weiter */
+    const F=120,defs=svgEl("defs"),fade=svgEl("g");
+    const grad=(id,x1,y1,x2,y2)=>{const g=svgEl("linearGradient",{id,x1,y1,x2,y2});const a=svgEl("stop",{offset:0}),b=svgEl("stop",{offset:1});
+      a.setAttribute("style","stop-color:var(--card);stop-opacity:1");b.setAttribute("style","stop-color:var(--card);stop-opacity:0");g.append(a,b);return g};
+    defs.append(grad("gl",0,0,1,0),grad("gr",1,0,0,0),grad("gt",0,0,0,1),grad("gb",0,1,0,0));s.appendChild(defs);
+    [["gl",vb[0],vb[1],F,vb[3]],["gr",vb[0]+vb[2]-F,vb[1],F,vb[3]],["gt",vb[0],vb[1],vb[2],F],["gb",vb[0],vb[1]+vb[3]-F,vb[2],F]].forEach(([g,x,y,w,h])=>fade.appendChild(svgEl("rect",{x,y,width:w,height:h,fill:"url(#"+g+")"})));
+    mapG.appendChild(fade);
+    /* kleine Übersichtskarte mit markiertem Ausschnitt */
+    const iv=svgEl("svg",{viewBox:"0 0 1756 2475"});iv.append(svgEl("image",{href:"karte.webp",x:0,y:0,width:1756,height:2475}),
+      svgEl("rect",{x:vb[0],y:vb[1],width:vb[2],height:vb[3],fill:"#D83A2B33",stroke:"#D83A2B","stroke-width":38,rx:40}));
+    $("#inset").textContent="";$("#inset").appendChild(iv);
+  }
+  s.appendChild(mapG);
   const legs=svgEl("g"),marks=svgEl("g"),car=auto();s.append(legs,marks,car);G.U=U;
   const R=G.route,sorted=R.slice().sort((a,b)=>b[4]-a[4]);
   const m=$("#map").getBoundingClientRect(),ys=R.map(b=>b[3]),y0=Math.min(...ys),y1=Math.max(...ys);
