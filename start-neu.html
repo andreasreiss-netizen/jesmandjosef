@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badischquiz.de – Badische Spiele</title>
+<meta name="description" content="Neun Spiele rund um den badischen Dialekt und das Land Baden – kostenlos, ohne Anmeldung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  ANPASSEN:
+  - Ordnernamen der Spiele in den href="..."-Links unten (z. B. memory/, puzzle/)
+  - Bilder: logo.png und jesmandjosef.png in denselben Ordner wie diese Datei legen
+  - Facebook-Adresse (suche nach "facebook.com")
+-->
+<style>
+  :root{
+    --gelb:#F5C400; --rot:#B3121F; --ink:#1D1A16; --text:#4A443B; --muted:#6B6253;
+    --grund:#FFFDF6; --linie:#EDE6D3; --beige:#F6EFD9; --gelbhell:#FDF1C2; --rothell:#FBE3E5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--grund);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,p{margin:0}
+  .display{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+
+  /* Kopf */
+  header{background:#fff}
+  .kopf{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .marke{display:flex;align-items:center;gap:10px;font-size:19px}
+  .marke img{width:38px;height:38px;border-radius:10px;object-fit:contain}
+  .marke b{color:var(--rot)}
+  nav{display:flex;align-items:center;gap:4px;font-weight:500;font-size:15px}
+  nav .txt{display:none;padding:10px 14px;border-radius:999px}
+  nav .txt:hover{color:var(--rot)}
+  .ikon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px}
+  .flagge{height:6px;display:grid;grid-template-columns:1fr 1fr 1fr}
+  .flagge div:nth-child(odd){background:var(--gelb)} .flagge div:nth-child(2){background:var(--rot)}
+
+  /* Hero */
+  .hero{display:flex;flex-direction:column;gap:22px;padding-top:22px}
+  .hero-text{display:flex;align-items:flex-end;gap:12px}
+  .hero-text .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+  .hero h1{font-size:34px;line-height:1.05}
+  .kurz{font-size:15px;line-height:1.4;color:var(--text)}
+  .lang,.knoepfe,.kicker{display:none}
+  .figur{width:120px;height:140px;flex:none;object-fit:contain;object-position:bottom}
+
+  .wvd{background:var(--ink);color:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
+  .wvd .frage{width:48px;height:48px;flex:none;border-radius:12px;background:var(--gelb);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:26px}
+  .wvd .mitte{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .wvd .klein{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gelb)}
+  .wvd .titel{font-size:21px}
+  .wvd .mehr{display:none}
+
+  /* Spiele */
+  section{padding-top:24px}
+  .kopfzeile{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:10px}
+  .kopfzeile h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rot);font-family:Inter,sans-serif}
+  .kopfzeile p{display:none;color:var(--muted);font-size:16px}
+  .raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s}
+  .karte:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(29,26,22,.10)}
+  .karte .sym{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--gelbhell)}
+  .orte .karte .sym{background:var(--rothell)}
+  .karte h3{font-size:15px;font-weight:600;line-height:1.25}
+  .karte p,.karte .tag{display:none}
+  .karte.gelb{background:var(--gelb);border-color:var(--gelb)}
+  .karte.gelb .sym{background:#fff}
+  .mitnander{display:none}
+
+  /* Fuß */
+  footer{margin-top:28px;border-top:1px solid var(--linie);padding:18px 0 28px;font-size:13px;color:var(--muted)}
+  .sozial{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sozial a{height:44px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+  .rechtl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .rechtl span{display:flex;gap:14px}
+  .rechtl a:hover{color:var(--rot)}
+
+  /* Ab Tablet / Computer: ausführlicher */
+  @media (min-width:760px){
+    .wrap{padding:0 24px}
+    .kopf{height:80px}
+    .marke{font-size:22px} .marke img{width:52px;height:52px;border-radius:12px}
+    nav .txt{display:inline-block}
+    .flagge{height:10px}
+    .hero{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:32px;padding-top:56px}
+    .hero-text{flex:3 1 520px;align-items:center;gap:28px}
+    .figur{width:200px;height:280px}
+    .hero h1{font-size:clamp(40px,5.5vw,64px)}
+    .kicker{display:block;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rot)}
+    .kurz{display:none}
+    .lang{display:block;font-size:18px;line-height:1.55;color:var(--text);max-width:540px}
+    .knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+    .knopf{padding:14px 24px;border-radius:14px;font-weight:600;font-size:16px}
+    .knopf.rot{background:var(--rot);color:#fff}
+    .knopf.rand{background:#fff;border:2px solid var(--ink)}
+    .wvd{flex:2 1 300px;flex-direction:column;align-items:flex-start;border-radius:24px;padding:28px}
+    .wvd .titel{font-size:32px}
+    .wvd .pfeil{display:none}
+    .wvd .mehr{display:block;font-size:16px;line-height:1.5;color:#E9E3D5}
+    .wvd .los{margin-top:auto;padding:12px 20px;border-radius:12px;background:var(--gelb);color:var(--ink);font-weight:600}
+    section{padding-top:48px}
+    .kopfzeile{margin-bottom:20px}
+    .kopfzeile h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;letter-spacing:0;text-transform:none;color:var(--ink)}
+    .kopfzeile p{display:block}
+    .raster{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+    .karte{border-radius:20px;padding:22px}
+    .karte .sym{width:52px;height:52px;border-radius:14px}
+    .karte h3{font-size:20px}
+    .karte p{display:block;font-size:15px;line-height:1.5;color:var(--text)}
+    .karte .tag{display:block;margin-top:auto;font-size:13px;font-weight:600;color:var(--rot)}
+    .karte.nur-handy{display:none}
+    .mitnander{display:block}
+    .mit-reihe{display:flex;flex-wrap:wrap;gap:18px}
+    .wuerfle{flex:3 1 420px;background:var(--gelb);border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;transition:transform .15s}
+    .wuerfle:hover{transform:translateY(-3px)}
+    .wuerfle .w{width:96px;height:96px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center}
+    .wuerfle .t{flex:1 1 240px;display:flex;flex-direction:column;gap:8px}
+    .wuerfle h3{font-size:28px}
+    .wuerfle p{font-size:16px;line-height:1.5}
+    .duell{flex:2 1 300px;background:#fff;border:1px solid var(--linie);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:10px}
+    .duell h3{font-size:20px;font-weight:600}
+    .duell p{font-size:15px;line-height:1.55;color:var(--text)}
+    .schritte{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;font-size:13px;font-weight:600}
+    .schritte span{padding:8px 12px;border-radius:999px;background:var(--beige)}
+    footer{margin-top:56px;background:var(--ink);color:#E9E3D5;border:0;padding:40px 0}
+    footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
+    .sozial{display:flex;gap:10px;margin:0;order:2}
+    .sozial a{padding:0 18px;background:#fff;color:var(--ink)}
+    .sozial a svg{stroke:var(--ink)}
+    .rechtl{flex-direction:column;gap:6px;font-size:15px}
+    .rechtl b{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;color:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap kopf">
+    <a href="./" class="marke display">
+      <img src="logo.png" alt="" onerror="this.style.display='none'">
+      <span>badischquiz<b>.de</b></span>
+    </a>
+    <nav>
+      <a class="txt" href="#worte">Wörter</a>
+      <a class="txt" href="#orte">Bilder &amp; Orte</a>
+      <a class="txt" href="#mitnander">Mitnander</a>
+      <a class="ikon" href="https://instagram.com/jesmandjosef" aria-label="Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+    </nav>
+  </div>
+  <div class="flagge"><div></div><div></div><div></div></div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="hero-text">
+      <div class="t">
+        <p class="kicker">Jesmand-Josefs Spielstubb</p>
+        <h1 class="display">Was spielsch heit?</h1>
+        <p class="kurz">9 Spiele · badisch · gratis · auch als Duell</p>
+        <p class="lang">Neun Spiele rund um den badischen Dialekt und unser schönes Land Baden – zum Rätseln, Raten und Gegeneinander-Antreten. Kostenlos, ohne Anmeldung, direkt im Browser.</p>
+        <div class="knoepfe">
+          <a class="knopf rot" href="quiz/">Quiz starten</a>
+          <a class="knopf rand" href="#worte">Alle Spiele ansehen</a>
+        </div>
+      </div>
+      <img class="figur" src="jesmandjosef.png" alt="Jesmand-Josef" onerror="this.style.display='none'">
+    </div>
+
+    <a class="wvd" href="wort-vum-daa/">
+      <div class="frage display">?</div>
+      <div class="mitte">
+        <span class="klein">Heit neu · <span id="datum"></span></span>
+        <span class="titel display">Wort vum Daa</span>
+      </div>
+      <p class="mehr">Ein Dialektwort am Tag erraten – und das Ergebnis per WhatsApp oder Instagram teilen.</p>
+      <span class="mehr los">Heit miträtsle →</span>
+      <svg class="pfeil" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5C400" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+  </div>
+
+  <section id="worte">
+    <div class="kopfzeile"><h2>Wörter &amp; Dialekt</h2><p>Wie gut schwätzsch du badisch?</p></div>
+    <div class="raster">
+      <a class="karte" href="quiz/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div>
+        <h3>Badisch-Quiz</h3>
+        <p>Der Klassiker: Was bedeutet das Dialektwort? Vier Antworten, eine stimmt.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="badisch-oder-erfunge/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/></svg></div>
+        <h3>Badisch oder erfunge?</h3>
+        <p>Echtes Dialektwort – oder frei erfunden? Bauchgefühl gefragt.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="wortsuche/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <h3>Wortsuche</h3>
+        <p>Badische Begriffe im Buchstabengitter aufspüren – waagrecht, senkrecht, schräg.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="wort-vum-daa/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Wort vum Daa</h3>
+        <p>Das tägliche Rätsel – für alle gleich, einmal am Tag.</p>
+        <span class="tag">Täglich · Teilen</span>
+      </a>
+      <a class="karte gelb nur-handy" href="wuerfle/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg></div>
+        <h3>Badisch würfle</h3>
+      </a>
+    </div>
+  </section>
+
+  <section id="orte" class="orte">
+    <div class="kopfzeile"><h2>Bilder &amp; Orte</h2><p>Von Tauberbischofsheim bis an den Bodensee</p></div>
+    <div class="raster">
+      <a class="karte" href="memory/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="11" height="15" rx="2"/><rect x="11" y="3" width="11" height="15" rx="2"/></svg></div>
+        <h3>Memory</h3>
+        <p>Finde die Paare – mit über 50 Sehenswürdigkeiten aus ganz Baden.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="puzzle/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v2a2 2 0 1 0 4 0V4h6v6h-2a2 2 0 1 0 0 4h2v6h-6v-2a2 2 0 1 0-4 0v2H4z"/></svg></div>
+        <h3>Puzzle</h3>
+        <p>Vom Kaiserstuhl bis zum Mummelsee – Bild für Bild zusammensetzen.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="wo-isch-n-des/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <h3>Wo isch'n des?</h3>
+        <p>Die Sehenswürdigkeit auf der goldenen Badenkarte antippen.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+      <a class="karte" href="schnitzeljagd/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></svg></div>
+        <h3>Schnitzeljagd</h3>
+        <p>Bring die Orte von Nord nach Süd in die richtige Reihenfolge.</p>
+        <span class="tag">Allein · Duell</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="mitnander" class="mitnander">
+    <div class="kopfzeile"><h2>Mitnander spiele</h2></div>
+    <div class="mit-reihe">
+      <a class="wuerfle" href="wuerfle/">
+        <div class="w"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg></div>
+        <div class="t">
+          <h3 class="display">Badisch würfle</h3>
+          <p>Das Handy wird zum Würfel: Wort richtig erklärt, dann darfst du ziehen. Passt zu Mensch ärgere dich nicht – und zu jedem anderen Brettspiel im Schrank.</p>
+        </div>
+      </a>
+      <div class="duell">
+        <h3>So geht's Duell</h3>
+        <p>Spiel eine Runde, teil den Link per WhatsApp – dein Gegenüber bekommt dieselben Fragen. Wer hat mehr Punkte?</p>
+        <div class="schritte"><span>1 · Spiele</span><span>2 · Teile</span><span>3 · Vergleiche</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="sozial">
+      <a href="https://instagram.com/jesmandjosef"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Instagram</a>
+      <a href="https://www.facebook.com/jesmandjosef"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+    </div>
+    <div class="rechtl">
+      <b>Jesmand-Josefs badischquiz.de</b>
+      <span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  try {
+    document.getElementById('datum').textContent =
+      new Date().toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
+  } catch (e) {}
+</script>
+</body>
+</html>
