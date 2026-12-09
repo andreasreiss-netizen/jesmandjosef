@@ -215,7 +215,7 @@ function hupeSynth(){if(!sound)return;try{actx=actx||new (window.AudioContext||w
 /* alte Hupe als Tondatei (hupe.mp3); falls die nicht lädt, die eingebaute Ersatz-Hupe */
 const BUF={},RAW={};let motorSrc=null;
 function audioInit(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
-  ["hupe","motor"].forEach(k=>{if(!RAW[k])RAW[k]=fetch(k+".mp3?v=4").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>BUF[k]=x).catch(()=>{})})}catch(e){}}
+  ["hupe","motor","fanfare","ooh"].forEach(k=>{if(!RAW[k])RAW[k]=fetch(k+".mp3?v=6").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>BUF[k]=x).catch(()=>{})})}catch(e){}}
 function playBuf(k,vol){const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=BUF[k];s.connect(g).connect(actx.destination);s.start();return s}
 function hupe(){if(!sound)return;try{if(!BUF.hupe){hupeSynth();setTimeout(hupeSynth,850);return}playBuf("hupe",.9)}catch(e){}}
 /* Motor springt an (bei richtiger, grüner Strecke) */
@@ -410,6 +410,9 @@ async function drive(){
     await sleep(reduce?50:wrong?700:1100);
   }
   await sleep(reduce?0:300);closePop();
+  /* Schluss: Fanfare ohne Umweg, sonst ein mitleidiges "Ooooh" vom Publikum */
+  const fehler=R.some((b,k)=>k&&b[4]>R[k-1][4]);
+  if(sound&&actx)try{if(motorSrc)try{motorSrc.stop()}catch(e){}if(BUF[fehler?"ooh":"fanfare"])playBuf(fehler?"ooh":"fanfare",.9)}catch(e){}
   car.remove();$("#legend").hidden=false;
   /* richtige Route gestrichelt drüber */
   let kmR=0;
