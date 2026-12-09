@@ -128,7 +128,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
       <p class="lbl">Etappe</p>
       <div class="seg" id="etappen"><button data-e="1">1<small>Kurz</small></button><button data-e="3" aria-pressed="true">3<small>Normal</small></button><button data-e="5">5<small>Lang</small></button></div>
       <p class="lbl">Gebiet</p>
-      <div class="seg" id="area"><button data-o="0" aria-pressed="true">Ganz Baden<small>Tauberbischofsheim bis Bodensee</small></button><button data-o="1">Ortenau-Kenner<small>nur Mittelbaden</small></button></div>
+      <div class="seg" id="area"><button data-o="0" aria-pressed="true">Ganz Baden<small>Tauberbischofsheim bis Bodensee</small></button><button data-o="1">Mittelbaden<small>nur Mittelbaden</small></button></div>
     </div>
     <p class="lbl">Dein Name <span class="note">(fürs Duell)</span></p>
     <input type="text" id="name" maxlength="16" placeholder="z. B. Josef" autocomplete="off">
@@ -243,7 +243,7 @@ function seg(id,attr,val){document.querySelectorAll(id+" button").forEach(b=>b.s
 function renderSetup(){
   seg("#stations","s",cfg.s);seg("#area","o",cfg.o);$("#name").value=cfg.name;$("#snd").textContent=sound?"🔊":"🔇";
   if(duel){$("#duelInfo").hidden=false;$("#optBox").hidden=true;$("#duelInfo").textContent="";
-    $("#duelInfo").append(el("span","",duel.name+" fordert di raus: "+duel.p+" vun "+duel.e*100+" Punkt!"),el("small","","Gleiche "+(duel.e===1?"Etappe":duel.e+" Etappen")+", "+duel.s+" Stationen"+(duel.o?", Ortenau-Kenner":"")+". Kannsch du's besser?"))}
+    $("#duelInfo").append(el("span","",duel.name+" fordert di raus: "+duel.p+" vun "+duel.e*100+" Punkt!"),el("small","","Gleiche "+(duel.e===1?"Etappe":duel.e+" Etappen")+", "+duel.s+" Stationen"+(duel.o?", Mittelbaden":"")+". Kannsch du's besser?"))}
   seg("#etappen","e",cfg.e);$("#info").textContent=(cfg.e===1?"1 Etappe":cfg.e+" Etappen")+", pro Etappe bis zu 100 Punkt.";
   const b=store.get("best"+cfg.s+"_"+cfg.o+(cfg.e===3?"":"_"+cfg.e),null);$("#best").textContent=b!=null&&!duel?"Dein Bestwert mit dene Einstellunge: "+b+" Punkt":"";
 }
