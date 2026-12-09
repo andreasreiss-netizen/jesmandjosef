@@ -22,6 +22,9 @@ h1,h2,.big{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;li
 .top img{width:52px;height:52px;border-radius:14px;border:2px solid var(--ink);background:#fff}
 .top h1{font-size:clamp(19px,5.6vw,26px);font-weight:800;flex:1}
 .top a{color:var(--blue);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.links{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.top a.restart{font-size:14px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px 10px}
+.top a.restart:hover{border-color:var(--blue)}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
 .btn{display:block;width:100%;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;min-height:52px;cursor:pointer}
 .btn:hover{border-color:var(--blue)}
@@ -45,6 +48,8 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 
 /* Spiel */
 .hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;color:var(--soft);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.back{font:inherit;font-weight:700;font-size:15px;color:var(--blue);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px;cursor:pointer;min-height:44px}
+.back:hover{border-color:var(--blue)}
 .hud button{font:inherit;background:none;border:0;color:var(--soft);cursor:pointer;font-size:20px;padding:0 4px}
 .task{background:var(--gold);color:#1B1F4B;border:2px solid #1B1F4B;border-radius:18px;padding:10px 14px;font-weight:700;line-height:1.3}
 .task small{display:block;font-weight:500}
@@ -111,7 +116,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 </head>
 <body>
 <main>
-<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Badische Schnitzeljagd</h1><a href="../">← badischquiz.de</a></div>
+<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Badische Schnitzeljagd</h1><div class="links"><a href="../">← badischquiz.de</a><a href="./" class="restart" id="restart">⚙ Einstellunge</a></div></div>
 
 <section id="setup">
   <div class="hero"><div class="strip" id="strip"></div><p>Bring die Stationen in die richtig Reihefolg – vun Nord noch Süd. Dann fahrt's Auto los. Jede falsch Station gibt ä Umweg!</p></div>
@@ -120,13 +125,15 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
     <div id="optBox">
       <p class="lbl">Stationen pro Etappe</p>
       <div class="seg" id="stations"><button data-s="4">4<small>Leicht</small></button><button data-s="5" aria-pressed="true">5<small>Mittel</small></button><button data-s="6">6<small>Schwer</small></button></div>
+      <p class="lbl">Etappe</p>
+      <div class="seg" id="etappen"><button data-e="1">1<small>Kurz</small></button><button data-e="3" aria-pressed="true">3<small>Normal</small></button><button data-e="5">5<small>Lang</small></button></div>
       <p class="lbl">Gebiet</p>
       <div class="seg" id="area"><button data-o="0" aria-pressed="true">Ganz Baden<small>Mannheim bis Bodensee</small></button><button data-o="1">Ortenau-Kenner<small>nur Mittelbaden</small></button></div>
     </div>
     <p class="lbl">Dein Name <span class="note">(fürs Duell)</span></p>
     <input type="text" id="name" maxlength="16" placeholder="z. B. Josef" autocomplete="off">
     <button class="btn primary" id="start" style="margin-top:16px">Los geht's</button>
-    <p class="note" style="margin:12px 0 0">3 Etappen, pro Etappe bis zu 100 Punkt.</p>
+    <p class="note" style="margin:12px 0 0" id="info"></p>
     <p class="note" id="best" style="margin:4px 0 0"></p>
   </div>
 </section>
@@ -153,12 +160,12 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 <section id="end" hidden>
   <div class="card center">
     <div class="score" id="eScore"></div>
-    <p class="note" style="margin:4px 0 0">Punkt vun 300</p>
+    <p class="note" style="margin:4px 0 0" id="eMax"></p>
     <h2 id="eMsg" style="font-size:22px;margin-top:12px"></h2>
     <p class="note" id="eKm"></p>
     <div class="duel" id="eDuel" hidden style="text-align:center"></div>
     <button class="btn primary" id="share">Zum Duell herausfordern</button>
-    <button class="btn" id="again">Nochmal spielen</button>
+    <button class="btn" id="again">Nochmal spielen / Einstellunge ändere</button>
   </div>
 </section>
 </main>
@@ -171,7 +178,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 <script>
 /* [id, Name, x, y (Kartenpixel), Breite, Länge] */
 const BILDER=[[1,"Heidelberger Schloss",954,427,49.4106,8.7153],[2,"Karlsruher Pyramide",732,900,49.0094,8.4036],[3,"Kuckucksuhr",539,1804,48.135,8.228],[4,"Freiburger Krokodil",298,1948,47.995,7.85],[5,"Triberger Wasserfälle",540,1811,48.1283,8.2303],[6,"Storchenturm Tiengen",545,2257,47.6286,8.2611],[7,"Alte Brücke Heidelberg",951,425,49.4132,8.7106],[8,"Großes Heidelberger Fass",954,428,49.4104,8.7157],[9,"Mannheimer Wasserturm",795,354,49.484,8.4757],[10,"Mannheimer Schloss",786,356,49.4833,8.4622],[11,"Moschee Schwetzingen",853,465,49.3845,8.5655],[12,"Schlossgarten Schwetzingen",854,465,49.3838,8.568],[13,"Melanchthonhaus Bretten",933,853,49.0369,8.7066],[14,"Burg Steinsberg",1044,627,49.229,8.86],[15,"Karlsruher Schloss",733,896,49.0136,8.4044],[16,"Turmberg Durlach",790,909,48.9978,8.4925],[17,"Schloss Favorite",610,1085,48.8361,8.2541],[18,"Kurhaus Baden-Baden",591,1160,48.7629,8.2394],[19,"Trinkhalle Baden-Baden",592,1159,48.7637,8.2408],[20,"Friedrichsbad Baden-Baden",594,1161,48.7618,8.2437],[21,"Altes Schloss Hohenbaden",603,1148,48.7741,8.2541],[22,"Merkurbergbahn",612,1159,48.763,8.27],[23,"Mummelsee",549,1329,48.5978,8.2005],[24,"Schloss Staufenberg",421,1432,48.4994,8.017],[25,"Rathaus Gengenbach",415,1532,48.4042,8.0153],[26,"Niggelturm Gengenbach",415,1531,48.4046,8.0158],[27,"Marktplatz Schiltach",621,1644,48.2898,8.3433],[28,"Bollenhut Gutach",537,1668,48.27,8.215],[29,"Burg Husen",518,1652,48.2869,8.1847],[30,"Hornberger Schießen",546,1727,48.2117,8.2335],[31,"Freiburger Münster",299,1947,47.9955,7.8522],[32,"Schwabentor",302,1951,47.9915,7.8563],[33,"Freiburger Bächle",298,1948,47.9947,7.8497],[34,"Schauinslandbahn",327,2015,47.917,7.898],[35,"Breisacher Münster",130,1907,48.0278,7.5787],[36,"Titisee",486,2031,47.8939,8.1553],[37,"Feldberg",392,2051,47.8742,8.004],[38,"Dom St. Blasien",468,2144,47.7612,8.1304],[39,"Hexenlochmühle",485,1914,48.024,8.148],[40,"Burg Rötteln",189,2234,47.6377,7.675],[41,"Vitra Design Museum",154,2262,47.6025,7.6198],[42,"Burgruine Badenweiler",189,2102,47.8028,7.6739],[43,"Holzbrücke Bad Säckingen",352,2315,47.5527,7.9454],[44,"Trompeterbrunnen",353,2314,47.5537,7.948],[45,"Storchenturm Tiengen",545,2257,47.6286,8.2611],[46,"Imperia Konstanz",1112,2210,47.6593,9.1785],[47,"Insel Mainau",1125,2166,47.7051,9.1951],[48,"Kappedeschle Brunnen",1104,2209,47.6603,9.1665],[49,"Pfahlbauten Unteruhldingen",1147,2149,47.7225,9.2269],[50,"Balzer Herrgott Gütenbach",491,1894,48.045,8.157],[51,"Kaiserstuhl",195,1849,48.095,7.683],[52,"Bühler Zwetschge",515,1230,48.6956,8.1355],[53,"Battertfelsen",611,1150,48.772,8.267]];
-const ETAPPEN=3;
+
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const src=b=>"../memory/bilder/"+String(b[0]).padStart(2,"0")+".webp";
@@ -182,15 +189,16 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 const store={get(k,d){try{const v=localStorage.getItem("sj_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("sj_"+k,JSON.stringify(v))}catch(e){}}};
 
 /* Stationen auswählen: gleiche Namen nie doppelt, Mindestabstand Nord–Süd, damit die Reihenfolge eindeutig ist */
-function etappen(seed,n,ortenau){
+function etappen(seed,n,ortenau,anzahl){
   const r=rng(seed),all=BILDER.filter(b=>!ortenau||(b[4]>48.18&&b[4]<48.86&&b[5]<8.5)),out=[],used=new Set();
-  for(let e=0;e<ETAPPEN;e++){
+  for(let e=0;e<anzahl;e++){
     let best=null;
-    for(let gap of ortenau?[.035,.025,.015]:[.12,.09,.06]){
+    /* zuerst ohne schon gefahrene Orte, wenn's nicht reicht, dürfen sie wiederkommen */
+    for(const [gap,frisch] of (ortenau?[.035,.025,.015]:[.12,.09,.06]).flatMap(g=>[[g,true]]).concat((ortenau?[.035,.015]:[.12,.06]).map(g=>[g,false]))){
       for(let tries=0;tries<30&&!best;tries++){
         const a=all.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
         const pick=[],names=new Set();
-        for(const b of a){if(names.has(b[1])||(used.has(b[0])&&!ortenau))continue;if(pick.some(p=>Math.abs(p[4]-b[4])<gap))continue;names.add(b[1]);pick.push(b);if(pick.length===n)break}
+        for(const b of a){if(names.has(b[1])||(frisch&&used.has(b[0])&&!ortenau))continue;if(pick.some(p=>Math.abs(p[4]-b[4])<gap))continue;names.add(b[1]);pick.push(b);if(pick.length===n)break}
         if(pick.length===n)best=pick;
       }
       if(best)break;
@@ -227,31 +235,33 @@ function motor(){if(!sound)return;try{if(!BUF.motor)return;if(motorSrc)try{motor
 function pling(){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1320,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.26)}catch(e){}}
 $("#snd").onclick=()=>{sound=!sound;store.set("snd",sound);$("#snd").textContent=sound?"🔊":"🔇"};
 
-let cfg={s:5,o:0,name:store.get("name","")},G=null,duel=null;
+let cfg={s:5,o:0,e:store.get("etappen",3),name:store.get("name","")},G=null,duel=null;
 const qs=new URLSearchParams(location.search);
-if(qs.get("d")){const s=+qs.get("s");duel={seed:+qs.get("d")>>>0,s:[4,5,6].includes(s)?s:5,o:qs.get("o")==="1"?1:0,name:(qs.get("n")||"Ebber").slice(0,16),p:+qs.get("p")||0};cfg.s=duel.s;cfg.o=duel.o}
+if(qs.get("d")){const s=+qs.get("s");duel={seed:+qs.get("d")>>>0,s:[4,5,6].includes(s)?s:5,o:qs.get("o")==="1"?1:0,e:[1,3,5].includes(+qs.get("e"))?+qs.get("e"):3,name:(qs.get("n")||"Ebber").slice(0,16),p:+qs.get("p")||0};cfg.s=duel.s;cfg.o=duel.o;cfg.e=duel.e}
 
 function seg(id,attr,val){document.querySelectorAll(id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]==String(val)))}
 function renderSetup(){
   seg("#stations","s",cfg.s);seg("#area","o",cfg.o);$("#name").value=cfg.name;$("#snd").textContent=sound?"🔊":"🔇";
   if(duel){$("#duelInfo").hidden=false;$("#optBox").hidden=true;$("#duelInfo").textContent="";
-    $("#duelInfo").append(el("span","",duel.name+" fordert di raus: "+duel.p+" vun 300 Punkt!"),el("small","","Gleiche Etappen, "+duel.s+" Stationen"+(duel.o?", Ortenau-Kenner":"")+". Kannsch du's besser?"))}
-  const b=store.get("best"+cfg.s+"_"+cfg.o,null);$("#best").textContent=b!=null&&!duel?"Dein Bestwert mit dene Einstellunge: "+b+" Punkt":"";
+    $("#duelInfo").append(el("span","",duel.name+" fordert di raus: "+duel.p+" vun "+duel.e*100+" Punkt!"),el("small","","Gleiche "+(duel.e===1?"Etappe":duel.e+" Etappen")+", "+duel.s+" Stationen"+(duel.o?", Ortenau-Kenner":"")+". Kannsch du's besser?"))}
+  seg("#etappen","e",cfg.e);$("#info").textContent=(cfg.e===1?"1 Etappe":cfg.e+" Etappen")+", pro Etappe bis zu 100 Punkt.";
+  const b=store.get("best"+cfg.s+"_"+cfg.o+(cfg.e===3?"":"_"+cfg.e),null);$("#best").textContent=b!=null&&!duel?"Dein Bestwert mit dene Einstellunge: "+b+" Punkt":"";
 }
 $("#stations").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.s=+b.dataset.s;renderSetup()};
+$("#etappen").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.e=+b.dataset.e;store.set("etappen",cfg.e);renderSetup()};
 $("#area").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.o=+b.dataset.o;renderSetup()};
 (function(){const s=$("#strip"),a=BILDER.slice().sort(()=>Math.random()-.5).slice(0,6);a.forEach(b=>{const i=el("img");i.src=src(b);i.alt="";s.appendChild(i)})})();
 
 function start(){
   cfg.name=$("#name").value.trim();store.set("name",cfg.name);audioInit();
   const seed=duel?duel.seed:(Math.random()*4294967296)>>>0;
-  G={seed,et:etappen(seed,cfg.s,cfg.o),i:0,pts:[],kmP:0,kmR:0};
+  G={seed,et:etappen(seed,cfg.s,cfg.o,cfg.e),i:0,pts:[],kmP:0,kmR:0};
   $("#setup").hidden=true;$("#end").hidden=true;$("#game").hidden=false;$("#dock").hidden=false;document.body.classList.add("play");
   stage();
 }
 function stage(){
   const st=G.et[G.i];G.route=[];G.pool=st.slice();G.phase="order";
-  $("#hRound").textContent="Etappe "+(G.i+1)+" vun "+ETAPPEN;
+  $("#hRound").textContent="Etappe "+(G.i+1)+" vun "+G.et.length;
   $("#hPts").textContent=G.pts.reduce((a,b)=>a+b,0)+" Punkt";
   $("#task").textContent="";$("#task").append(document.createTextNode(cfg.o?"Vun Rastatt noch Hornberg:":"Vun Mannheim bis an de Bodensee:"),el("small","","Tipp die Stationen der Reih noch an – zuerst die nördlichscht. Nochmal tippe nimmt se wieder raus."));
   $("#order").hidden=false;$("#drive").hidden=true;$("#map").querySelectorAll(".josef").forEach(e=>e.remove());$("#solution").hidden=true;$("#legend").hidden=true;$("#res").hidden=true;
@@ -448,34 +458,36 @@ async function drive(){
   sorted.forEach((b,k)=>{const li=el("li"),i=el("img");i.src=src(b);i.alt="";const mine=R.indexOf(b)+1;
     li.append(el("b","",String(k+1)),i,el("span","",b[1]),el("em",mine===k+1?"ok":"no",mine===k+1?"✓":"bi dir "+mine+"."));L.appendChild(li)});
   $("#solution").hidden=false;
-  G.phase="done";$("#go").disabled=false;$("#go").textContent=G.i+1<ETAPPEN?"Nägschdi Etappe":"Ergebnis";
+  G.phase="done";$("#go").disabled=false;$("#go").textContent=G.i+1<G.et.length?"Nägschdi Etappe":"Ergebnis";
 }
 $("#go").onclick=()=>{
   if(G.phase==="order"){audioInit();if(G.route.length===G.et[G.i].length)drive()}
-  else if(G.phase==="done"){G.i++;if(G.i<ETAPPEN)stage();else end()}
+  else if(G.phase==="done"){G.i++;if(G.i<G.et.length)stage();else end()}
 };
 
 function end(){
   document.body.classList.remove("play");$("#game").hidden=true;$("#dock").hidden=true;$("#end").hidden=false;
   const tot=G.pts.reduce((a,b)=>a+b,0);$("#eScore").textContent=tot;
-  const q=tot/300;
+  const max=G.et.length*100,q=tot/max;$("#eMax").textContent="Punkt vun "+max;
   $("#eMsg").textContent=q>=.95?"Du kennsch Bade wie dei Westetasch!":q>=.75?"Sauber, guter Orientierungssinn!":q>=.5?"Gar nit schlecht!":q>=.25?"Do brauchsch ä Navi.":"Bisch du ä Schwob?";
   const um=Math.round(G.kmP-G.kmR);
   $("#eKm").textContent="Insgsamt "+Math.round(G.kmP)+" km gfahre"+(um>0?", dodevun "+um+" km Umweg":"");
-  if(!duel){const k="best"+cfg.s+"_"+cfg.o,b=store.get(k,null);if(b==null||tot>b){store.set(k,tot);if(b!=null)$("#eKm").textContent+=" · Neuer Bestwert!"}}
+  if(!duel){const k="best"+cfg.s+"_"+cfg.o+(cfg.e===3?"":"_"+cfg.e),b=store.get(k,null);if(b==null||tot>b){store.set(k,tot);if(b!=null)$("#eKm").textContent+=" · Neuer Bestwert!"}}
   const d=$("#eDuel");
   if(duel){d.hidden=false;d.textContent=tot>duel.p?"Gwunne! Du hesch "+duel.name+" gschlage ("+tot+" zu "+duel.p+").":tot===duel.p?"Unentschiede gege "+duel.name+"!":duel.name+" hett gwunne ("+duel.p+" zu "+tot+"). Revanche?"}else d.hidden=true;
   window.scrollTo({top:0});
 }
 $("#share").onclick=async()=>{
   const tot=G.pts.reduce((a,b)=>a+b,0),n=cfg.name||"Ebber";
-  const url=location.origin+location.pathname+"?d="+G.seed+"&s="+cfg.s+"&o="+cfg.o+"&p="+tot+"&n="+encodeURIComponent(n);
-  const text=n+" hett bi d'r „Badische Schnitzeljagd“ "+tot+" vun 300 Punkt gholt. Kannsch du's besser?";
+  const url=location.origin+location.pathname+"?d="+G.seed+"&s="+cfg.s+"&o="+cfg.o+"&e="+G.et.length+"&p="+tot+"&n="+encodeURIComponent(n);
+  const text=n+" hett bi d'r „Badische Schnitzeljagd“ "+tot+" vun "+G.et.length*100+" Punkt gholt. Kannsch du's besser?";
   try{if(navigator.share){await navigator.share({title:"Badische Schnitzeljagd",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);
 };
 $("#again").onclick=()=>{duel=null;history.replaceState(null,"",location.pathname);$("#end").hidden=true;$("#setup").hidden=false;$("#duelInfo").hidden=true;$("#optBox").hidden=false;renderSetup()};
 $("#start").onclick=start;
+/* zurück zur Startseite der Schnitzeljagd (Einstellungen), laufende Fahrt wird abgebrochen */
+$("#restart").onclick=e=>{e.preventDefault();location.href=location.pathname};
 renderSetup();
 </script>
 </body>
