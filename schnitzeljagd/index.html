@@ -195,10 +195,13 @@ function hupeSynth(){if(!sound)return;try{actx=actx||new (window.AudioContext||w
     const g=A.createGain();g.gain.value=type==="square"?.35:.5;o.connect(g).connect(mix);o.start(t);o.stop(t+T+.05)});
   lfo.start(t);lfo.stop(t+T+.05)}catch(e){}}
 /* alte Hupe als Tondatei (hupe.mp3); falls die nicht lädt, die eingebaute Ersatz-Hupe */
-let hupeBuf=null,hupeRaw=null;
+const BUF={},RAW={};let motorSrc=null;
 function audioInit(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
-  if(!hupeRaw)hupeRaw=fetch("hupe.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>hupeBuf=x).catch(()=>{})}catch(e){}}
-function hupe(){if(!sound)return;try{if(!hupeBuf){hupeSynth();setTimeout(hupeSynth,850);return}const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;s.buffer=hupeBuf;s.connect(g).connect(actx.destination);s.start()}catch(e){}}
+  ["hupe","motor"].forEach(k=>{if(!RAW[k])RAW[k]=fetch(k+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(x=>BUF[k]=x).catch(()=>{})})}catch(e){}}
+function playBuf(k,vol){const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=BUF[k];s.connect(g).connect(actx.destination);s.start();return s}
+function hupe(){if(!sound)return;try{if(!BUF.hupe){hupeSynth();setTimeout(hupeSynth,850);return}playBuf("hupe",.9)}catch(e){}}
+/* Motor springt an (bei richtiger, grüner Strecke) */
+function motor(){if(!sound)return;try{if(!BUF.motor)return;if(motorSrc)try{motorSrc.stop()}catch(e){}motorSrc=playBuf("motor",.95)}catch(e){}}
 function pling(){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1320,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.26)}catch(e){}}
 $("#snd").onclick=()=>{sound=!sound;store.set("snd",sound);$("#snd").textContent=sound?"🔊":"🔇"};
 
@@ -305,7 +308,7 @@ async function drive(){
     const line=svgEl("polyline",{points:a[2]+","+a[3],fill:"none",stroke:wrong?"#D83A2B":"#1F8A4C","stroke-width":18*U+4,"stroke-linecap":"round","stroke-linejoin":"round"});
     if(wrong)line.setAttribute("stroke-dasharray","1 "+(34*U+8));
     legs.appendChild(line);
-    if(wrong){$("#toast").classList.add("show");hupe()}
+    if(wrong){$("#toast").classList.add("show");hupe()}else motor()
     const dur=reduce?1:Math.min(1900,700+d*10),t0=performance.now(),pts=[a[2]+","+a[3]];let last=0;
     await new Promise(res=>{function f(now){const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       while(last<Math.floor(e*80)){last++;const q=c.pt(last/80);pts.push(q[0].toFixed(1)+","+q[1].toFixed(1))}
@@ -314,7 +317,7 @@ async function drive(){
       const want=c.tan(Math.min(e,.999));place(cx,cy,ang+angDiff(ang,want)*(t>=1?1:.35));
       if(t<1)requestAnimationFrame(f);else res()}requestAnimationFrame(f)});
     marks.appendChild(marker(b,k+1,"#2B3A9E"));car.parentNode.appendChild(car);
-    if(wrong){await sleep(reduce?50:400);$("#toast").classList.remove("show")}else pling();
+    if(wrong){await sleep(reduce?50:400);$("#toast").classList.remove("show")}
     await sleep(reduce?50:200);
   }
   car.remove();$("#legend").hidden=false;
