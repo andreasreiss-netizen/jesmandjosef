@@ -158,24 +158,28 @@ $("#count").onclick=e=>{const b=e.target.closest("button");if(!b)return;readName
 
 let G=null,timer=null;
 /* Gut durchmischen: reihum aus allen Gegenden Badens (Reihenfolge der Gegenden jedes Mal neu),
-   nie zwei Bilder vom selben Ort (unter 4 km) in einer Runde, und Bilder aus den letzten Runden
-   kommen erst wieder dran, wenn's nicht anders geht */
-const RECENT="jj-memory-recent";
+   nie zwei Bilder vom selben Ort (unter 4 km) in einer Runde.
+   Das Gerät zählt, wie oft jedes Bild schon dran war: in jeder Gegend kommen die am seltensten
+   gezeigten zuerst, so laufen alle Bilder der Reihe nach durch. Neue Bilder (NEU) kommen ganz zuerst. */
+const NEU=[54,55];
+const SEEN="jj-memory-seen";
 const kmG=(a,b)=>Math.hypot((a.g[0]-b.g[0])*111.2,(a.g[1]-b.g[1])*73.5);
 function pickImages(k){
-  let recent=[];try{recent=JSON.parse(localStorage.getItem(RECENT)||"[]")}catch(e){}
-  const rec=new Set(recent),groups={};
+  let seen={};try{seen=JSON.parse(localStorage.getItem(SEEN)||"{}")||{}}catch(e){}
+  const n=b=>seen[b.id]!=null?seen[b.id]:(NEU.includes(b.id)?-1:0),groups={};
   shuffle(BILDER.slice()).forEach(b=>(groups[b.r]=groups[b.r]||[]).push(b));
+  Object.values(groups).forEach(g=>g.sort((x,y)=>n(x)-n(y)));
   const order=shuffle(Object.keys(groups)),out=[],names=new Set();
-  for(const [minKm,fresh] of [[4,true],[4,false],[0,true],[0,false]]){
+  for(const minKm of[4,0]){
     let took=true;
     while(out.length<k&&took){took=false;
       for(const r of order){if(out.length>=k)break;
-        const b=groups[r].find(b=>!names.has(b.n)&&!(fresh&&rec.has(b.id))&&out.every(o=>kmG(o,b)>=minKm));
+        const b=groups[r].find(b=>!names.has(b.n)&&out.every(o=>kmG(o,b)>=minKm));
         if(b){names.add(b.n);out.push(b);took=true}}}
     if(out.length>=k)break;
   }
-  try{localStorage.setItem(RECENT,JSON.stringify([...new Set(out.map(b=>b.id).concat(recent))].slice(0,30)))}catch(e){}
+  out.forEach(b=>seen[b.id]=Math.max(0,n(b))+1);
+  try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch(e){}
   return out;
 }
 function start(){
