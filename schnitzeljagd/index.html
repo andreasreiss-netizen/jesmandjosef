@@ -76,6 +76,10 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 .pop.show{opacity:1;transform:translate(-50%,calc(-100% - 22px)) scale(1)}
 .pop.below.show{transform:translate(-50%,22px) scale(1)}
 .pop.out{opacity:0;transition:opacity .4s}
+.josef{position:absolute;left:50%;top:50%;width:58%;max-width:300px;z-index:5;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);will-change:transform,opacity}
+.josef img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 14px #0006)}
+.josef::before{content:"";position:absolute;inset:-18% -30%;background:radial-gradient(closest-side,#F6D845 0%,#F6D845cc 35%,#F6D84500 100%);z-index:-1;animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{from{transform:scale(.9) rotate(0)}to{transform:scale(1.08) rotate(8deg)}}
 .pop img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:9px}
 .pop b{display:block;font-size:12px;line-height:1.15;text-align:center;padding:4px 2px 2px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 .pop i{position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border:3px solid #1B1F4B;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
@@ -250,7 +254,7 @@ function stage(){
   $("#hRound").textContent="Etappe "+(G.i+1)+" vun "+ETAPPEN;
   $("#hPts").textContent=G.pts.reduce((a,b)=>a+b,0)+" Punkt";
   $("#task").textContent="";$("#task").append(document.createTextNode(cfg.o?"Vun Rastatt noch Hornberg:":"Vun Mannheim bis an de Bodensee:"),el("small","","Tipp die Stationen der Reih noch an – zuerst die nördlichscht. Nochmal tippe nimmt se wieder raus."));
-  $("#order").hidden=false;$("#drive").hidden=true;$("#solution").hidden=true;$("#legend").hidden=true;$("#res").hidden=true;
+  $("#order").hidden=false;$("#drive").hidden=true;$("#map").querySelectorAll(".josef").forEach(e=>e.remove());$("#solution").hidden=true;$("#legend").hidden=true;$("#res").hidden=true;
   $("#go").textContent="Losfahre!";
   renderOrder();window.scrollTo({top:0});
 }
@@ -342,6 +346,19 @@ function curve(a,b,side,U){
   const tan=t=>{const e=Math.min(.02,30/len),p=at(Math.max(0,t-e)),q=at(Math.min(1,t+e));return Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI};
   return{pt:at,tan};
 }
+/* Erfolg: Jesmand-Josef zoomt aus dem Auto heraus */
+const JOSEF=new Image();JOSEF.src="josef.webp";
+function josefRaus(x,y,vb,car){
+  const m=$("#map"),r=m.getBoundingClientRect(),d=el("div","josef"),i=el("img");i.src=JOSEF.src;i.alt="Jesmand-Josef mit Daumen hoch";d.appendChild(i);m.appendChild(d);
+  const dx=((x-vb[0])/vb[2]-.5)*r.width,dy=((y-vb[1])/vb[3]-.5)*r.height,from="translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.04) rotate(-25deg)";
+  const hide=()=>{d.animate([{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-50%) scale(.6)"}],{duration:reduce?1:400,fill:"forwards"}).onfinish=()=>d.remove()};
+  d.onclick=hide;
+  d.animate([{transform:from,opacity:0},{transform:from.replace("scale(.04)","scale(.12)"),opacity:1,offset:.12},
+    {transform:"translate(-50%,-50%) scale(1.12) rotate(6deg)",offset:.7},{transform:"translate(-50%,-50%) scale(.96) rotate(-2deg)",offset:.85},{transform:"translate(-50%,-50%) scale(1) rotate(0)"}],
+    {duration:reduce?1:1700,easing:"ease-out",fill:"both"});
+  setTimeout(()=>car.remove(),reduce?0:250);
+  setTimeout(()=>{if(d.isConnected)hide()},reduce?2500:4300);
+}
 const angDiff=(a,b)=>((b-a+540)%360)-180;
 function marker(b,nr,color){
   const k=(G.U||1)*1.7+.35,g=svgEl("g",{transform:"translate("+b[2]+","+b[3]+") scale("+k+")"});
@@ -413,7 +430,7 @@ async function drive(){
   /* Schluss: Fanfare ohne Umweg, sonst ein mitleidiges "Ooooh" vom Publikum */
   const fehler=R.some((b,k)=>k&&b[4]>R[k-1][4]);
   if(sound&&actx)try{if(motorSrc)try{motorSrc.stop()}catch(e){}if(BUF[fehler?"ooh":"fanfare"])playBuf(fehler?"ooh":"fanfare",.9)}catch(e){}
-  car.remove();$("#legend").hidden=false;
+  if(!fehler)josefRaus(cx,cy,vb,car);else car.remove();$("#legend").hidden=false;
   /* richtige Route gestrichelt drüber */
   let kmR=0;
   for(let k=1;k<sorted.length;k++){kmR+=km(sorted[k-1],sorted[k]);const c=curve(sorted[k-1],sorted[k],k%2?-1:1,U),q=[];for(let i=0;i<=60;i++){const v=c.pt(i/60);q.push(v[0].toFixed(1)+","+v[1].toFixed(1))}
