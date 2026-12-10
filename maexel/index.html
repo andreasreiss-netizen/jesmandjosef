@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3a24">
-<title>Mäxle</title>
+<title>Badisch Mäxle</title>
 <style>
 :root{--felt:#1d5c3b;--felt2:#0f3a24;--cream:#f7f0e1;--amber:#f4b740;--amber2:#c98a17;--red:#e05a4b;--ink:#1b1b1b;--glass:rgba(0,0,0,.28)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;overflow-x:hidden}html{background:#0f3a24}
 body{background:radial-gradient(120% 90% at 50% 15%,var(--felt),var(--felt2));background-attachment:fixed;color:var(--cream);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh}
 #app{max-width:480px;margin:0 auto;padding:12px 16px 40px}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:46px;margin:.15em 0 .05em;text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:46px;margin:.15em 0 .05em;text-align:center;line-height:1.05}
+h1 small{display:block;font-size:20px;letter-spacing:4px;text-transform:uppercase;color:var(--amber)}
 h2{font-family:Georgia,serif;font-size:25px;margin:.3em 0 .4em;text-align:center}
 h3{margin:.8em 0 .3em;font-size:17px;color:var(--amber)}
 .sub{text-align:center;opacity:.8;margin:0 0 22px}
@@ -286,14 +287,14 @@ const top=t=>`<div class="top"><button class="link" data-a="back">‹ ${t}</butt
 
 // ---------------- Menü & Regle ----------------
 function vMenu(){
-  return `<div class="logo">${dieHTML(2)}${dieHTML(1)}</div><h1>Mäxle</h1>
+  return `<div class="logo">${dieHTML(2)}${dieHTML(1)}</div><h1><small>Badisch</small>Mäxle</h1>
   <p class="sub">S Bluff-Würfelspiel – s Händy isch dr Becher.</p>
   <button class="btn" data-a="toLocal">Becher-Modus<small>Ei Händy, alli hocke zamme am Disch</small></button>
   <button class="btn" data-a="toOnline">Online spiele<small>Jeder am eigene Händy, per Link iilade</small></button>
   <button class="btn sec" data-a="toRules">D Regle</button>`;
 }
 function vRules(){
-  return top('Menü')+`<h2>So goht Mäxle</h2><div class="panel rules">
+  return top('Menü')+`<h2>So goht Badisch Mäxle</h2><div class="panel rules">
   <h3>D Reihefolg (vun nidder bis hoch)</h3>
   <div class="order">${RANKS.map(r=>`<span class="${r===100?'hi':''}">${label(r)}</span>`).join('')}</div>
   <p>D höcher Zahl isch dr Zehner: E 6 un e 2 gänn 62.</p>
@@ -539,11 +540,11 @@ A.oLeave=()=>{
   else F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{});
 };
 const joinURL=()=>location.origin+location.pathname+'?raum='+roomCode;
-const inviteText=()=>`Lust uff Mäxle? Kumm in mi Raum ${roomCode}: ${joinURL()}`;
+const inviteText=()=>`Lust uff Badisch Mäxle? Kumm in mi Raum ${roomCode}: ${joinURL()}`;
 A.oShareWA=()=>window.open('https://wa.me/?text='+encodeURIComponent(inviteText()),'_blank');
 A.oShare=async()=>{
   try{
-    if(navigator.share){await navigator.share({title:'Mäxle',text:`Lust uff Mäxle? Kumm in mi Raum ${roomCode}:`,url:joinURL()});return;}
+    if(navigator.share){await navigator.share({title:'Badisch Mäxle',text:`Lust uff Badisch Mäxle? Kumm in mi Raum ${roomCode}:`,url:joinURL()});return;}
     await navigator.clipboard.writeText(inviteText());info='Link kopiert.';
   }catch(e){if(e?.name!=='AbortError')info='Link: '+joinURL();}
   render();
@@ -668,6 +669,5 @@ if(urlCode){
 } else render();
 
 </script>
-<script src="/zaehler.js" defer></script>
 </body>
 </html>
