@@ -401,19 +401,47 @@ A.lAgain=()=>{L.players.forEach(p=>p.lives=L.max);resetRoundL(Math.floor(Math.ra
 // ---------------- Online-Modus (Firebase) ----------------
 let F=null,roomCode=null,room=null,unsubRoom=null,unsubConn=null,prev={};
 const configOK=()=>!!FIREBASE_CONFIG.databaseURL&&!/HIER/.test(FIREBASE_CONFIG.apiKey);
+// Verbindung nur, solang ma in me Raum isch: so belegt nur, wer würklich spielt,
+// e Platz vun de 100 gleichzittige Verbindunge im koschtelose Firebase-Tarif.
+let wartet=[],schlaf=null,getrennt=false;
 async function fb(){
-  if(F)return F;
-  if(!configOK())throw new Error('config');
-  const [app,db]=await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]);
-  const a=app.getApps().find(x=>x.name==='maexle')||app.initializeApp(FIREBASE_CONFIG,'maexle');
-  F={...db,db:db.getDatabase(a)};return F;
+  if(!F){
+    if(!configOK())throw new Error('config');
+    const [app,db]=await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]);
+    const a=app.getApps().find(x=>x.name==='maexle')||app.initializeApp(FIREBASE_CONFIG,'maexle');
+    F={...db,db:db.getDatabase(a)};
+  } else F.goOnline(F.db);
+  getrennt=false;
+  await new Promise((ok,nein)=>{
+    let ab=null,fertig=false;
+    const t=setTimeout(()=>{fertig=true;ab&&ab();F.goOffline(F.db);nein(new Error('voll'));},10000);
+    ab=F.onValue(F.ref(F.db,'.info/connected'),s=>{
+      if(s.val()!==true||fertig)return;
+      fertig=true;clearTimeout(t);setTimeout(()=>ab&&ab(),0);ok();
+    });
+  });
+  return F;
 }
+// Raum verlosse: erscht no s Letschte abschicke, dann trenne
+function trennen(){
+  const p=wartet;wartet=[];
+  Promise.race([Promise.allSettled(p),new Promise(r=>setTimeout(r,3000))])
+    .then(()=>{if(F&&!roomCode&&!busy)F.goOffline(F.db);});
+}
+// Handy länger wie 5 Minute im Hintergrund → trenne, beim Zruckkumme wieder verbinde
+document.addEventListener('visibilitychange',()=>{
+  if(!F||!roomCode)return;
+  clearTimeout(schlaf);
+  if(document.hidden)schlaf=setTimeout(()=>{F.goOffline(F.db);getrennt=true;},5*60000);
+  else if(getrennt){getrennt=false;F.goOnline(F.db);}
+});
 const rref=p=>F.ref(F.db,`${ROOT}/${p}`);
 function showErr(e){
   const m=String(e?.message||e);
-  info=m==='config'?'Dr Online-Modus isch noch nit iigrichtet: D Firebase-Konfiguration owwe in d Datei iitrage.'
+  info=m==='voll'?"Grad klappt d Verbindung nit – entweder sin z'viel Leit online odder s Internet hakt. Probier's glei nomol."
+    :m==='config'?'Dr Online-Modus isch noch nit iigrichtet: D Firebase-Konfiguration owwe in d Datei iitrage.'
     :/permission/i.test(m)?'Kei Berechtigung – bitte d Regle vun dr Realtime Database priefe.'
     :'D Verbindung het nit klappt: '+m;
   busy=false;render();
@@ -525,7 +553,9 @@ function leaveRoom(msg){
   const code=roomCode;
   try{unsubRoom?.();unsubConn?.();}catch(e){}
   unsubRoom=unsubConn=null;
-  if(F&&code)F.onDisconnect(rref(`${code}/players/${me}/online`)).cancel().catch(()=>{});
+  if(F&&code)wartet.push(F.onDisconnect(rref(`${code}/players/${me}/online`)).cancel().catch(()=>{}));
+  if(F)setTimeout(trennen,0);
+  clearTimeout(schlaf);
   store.set('room',null);roomCode=null;room=null;prev={};
   history.replaceState(null,'',location.pathname);
   info=msg||'';view='onlineMenu';render();
@@ -536,8 +566,8 @@ A.oLeave=()=>{
   if(R&&R.status==='play'&&aliveO(R,me)&&!confirm('S Spiel würklich verlosse?'))return;
   const code=leaveRoom();
   if(!F||!code)return;
-  if(R?.status==='lobby')F.remove(rref(`${code}/players/${me}`)).catch(()=>{});
-  else F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{});
+  if(R?.status==='lobby')wartet.push(F.remove(rref(`${code}/players/${me}`)).catch(()=>{}));
+  else wartet.push(F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{}));
 };
 const joinURL=()=>location.origin+location.pathname+'?raum='+roomCode;
 const inviteText=()=>`Lust uff Badisch Mäxle? Kumm in mi Raum ${roomCode}: ${joinURL()}`;
