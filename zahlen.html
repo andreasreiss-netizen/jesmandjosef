@@ -125,7 +125,7 @@ const $=s=>document.querySelector(s);
 const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
 const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
-let key=LS("jj-zahlen-key")||"",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b";
+let key=LS("jj-zahlen-key")||"AIzaSyBrXmyszwOOs5_bKNVa8eCgpnWotlx6J5w",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b";
 
 function zeig(v){["vEinrichten","vLogin","vRegeln","vStat"].forEach(x=>$("#"+x).hidden=x!==v);$("#fAll").textContent=""}
 
