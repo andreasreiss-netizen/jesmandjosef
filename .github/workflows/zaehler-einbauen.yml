@@ -1,1 +1,38 @@
+name: Zähler in alle Seiten einbauen
 
+# Fügt in jede HTML-Seite die Zeile <script src="/zaehler.js" defer></script> ein,
+# falls sie dort noch fehlt. Läuft bei jeder Änderung an einer HTML-Datei und auf Knopfdruck.
+on:
+  push:
+    branches: [main]
+    paths: ["**.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zaehler-einbauen
+  cancel-in-progress: false
+
+jobs:
+  einbauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zähler-Zeile ergänzen
+        run: |
+          git ls-files '*.html' | while read -r f; do
+            case "$f" in zahlen.html|verbindungstest.html) continue;; esac
+            grep -q 'zaehler.js' "$f" && continue
+            grep -q '</body>' "$f" || continue
+            sed -i '0,/<\/body>/s##<script src="/zaehler.js" defer></script>\n</body>#' "$f"
+            echo "eingebaut: $f"
+          done
+      - name: Speichern
+        run: |
+          if git diff --quiet; then echo "Alle Seiten haben den Zähler schon."; exit 0; fi
+          git config user.name "zaehler-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Zähler in neue Seiten eingebaut"
+          git push
