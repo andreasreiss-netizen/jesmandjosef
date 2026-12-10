@@ -98,23 +98,65 @@ function baueFragen(n) {
   });
 }
 
-/* ---------- Firebase ---------- */
-let fb;
-try {
-  const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const D = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-  const db = D.getDatabase(A.initializeApp(FIREBASE));
-  fb = { ...D, db };
-} catch (e) {
-  app.innerHTML = "";
-  zeigeFehler("Start: " + (e.message || e));
-  throw e;
+function zeigeHinweis(text) {
+  document.getElementById("hinweis")?.remove();
+  app.insertAdjacentHTML("afterbegin", `<div class="karte mitte" id="hinweis">${esc(text)}</div>`);
 }
-const { db, ref, onValue, set, update, get, onDisconnect, serverTimestamp } = fb;
 
+/* ---------- Firebase ----------
+   Verbindet sich erst beim Eröffnen/Beitreten (nicht schon beim Öffnen der Seite)
+   und trennt wieder, wenn niemand mehr spielt. So belegt nur, wer wirklich spielt,
+   einen der 100 gleichzeitigen Plätze im kostenlosen Firebase-Tarif. */
+const WARTEN = 10000;            // so lange auf die Verbindung warten
+const SCHLAF = 5 * 60000;        // Tab so lange im Hintergrund → trennen
+const ENDE_SCHLAF = 10 * 60000;  // so lange nach Spielende → trennen
+const VOLL_TEXT = "Grad klappt d Verbindung nit – entweder sin z'viel Leit online odder s Internet hakt. Probier's glei nomol.";
+let db, ref, onValue, set, update, get, onDisconnect, serverTimestamp, goOnline, goOffline;
 let zeitVersatz = 0;
-onValue(ref(db, ".info/serverTimeOffset"), (s) => { zeitVersatz = s.val() || 0; });
 const jetzt = () => Date.now() + zeitVersatz;
+
+async function verbinde() {
+  if (!db) {
+    const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const D = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    ({ ref, onValue, set, update, get, onDisconnect, serverTimestamp, goOnline, goOffline } = D);
+    db = D.getDatabase(A.initializeApp(FIREBASE));
+    onValue(ref(db, ".info/serverTimeOffset"), (s) => { zeitVersatz = s.val() || 0; });
+  } else {
+    goOnline(db);
+  }
+  getrennt = false;
+  await new Promise((ok, nein) => {
+    let ab = null, fertig = false;
+    const t = setTimeout(() => {
+      fertig = true; ab && ab(); goOffline(db);
+      const e = new Error(VOLL_TEXT); e.voll = true; nein(e);
+    }, WARTEN);
+    ab = onValue(ref(db, ".info/connected"), (s) => {
+      if (s.val() !== true || fertig) return;
+      fertig = true; clearTimeout(t); setTimeout(() => ab && ab(), 0); ok();
+    });
+  });
+}
+
+// Tab länger im Hintergrund → Verbindung trennen, beim Zurückkommen wieder verbinden
+let schlafTimer = null, endeTimer = null, getrennt = false;
+document.addEventListener("visibilitychange", () => {
+  if (!db || !ich) return;
+  clearTimeout(schlafTimer);
+  if (document.hidden) schlafTimer = setTimeout(() => { goOffline(db); getrennt = true; }, SCHLAF);
+  else if (getrennt) { getrennt = false; goOnline(db); }
+});
+function schlafenNachEnde() {
+  if (!db || !daten || daten.status !== "ende") return;
+  goOffline(db); getrennt = true;
+  app.insertAdjacentHTML("beforeend", `<div class="karte mitte klein" id="pause">Verbindung pausiert, weil grad niemand spielt.<br><br><button class="btn hell" id="wach">Wieder verbinden</button></div>`);
+  document.getElementById("wach").onclick = () => {
+    document.getElementById("pause")?.remove();
+    getrennt = false; goOnline(db);
+    endeTimer = setTimeout(schlafenNachEnde, ENDE_SCHLAF);
+  };
+}
 
 /* ---------- Zustand ---------- */
 const params = new URLSearchParams(location.search);
@@ -158,11 +200,12 @@ function startSeite() {
     try {
       if (mitspielen) await beitreten(n);
       else await eroeffnen(n);
-    } catch (e) { knopf.disabled = false; zeigeFehler(e.message || String(e)); }
+    } catch (e) { knopf.disabled = false; if (e.voll) zeigeHinweis(e.message); else zeigeFehler(e.message || String(e)); }
   };
 }
 
 async function eroeffnen(name) {
+  await verbinde();
   for (let i = 0; i < 5; i++) {
     raum = neuerCode();
     const s = await get(raumRef());
@@ -179,6 +222,7 @@ async function eroeffnen(name) {
 }
 
 async function beitreten(name) {
+  await verbinde();
   const s = await get(raumRef());
   if (!s.exists()) throw new Error("Diesen Raum gibt es nicht (mehr). Lass dir einen neuen Link schicken.");
   const d = s.val();
@@ -229,6 +273,8 @@ function onlineSpieler() {
 
 function zeichne() {
   clearInterval(uhr);
+  clearTimeout(endeTimer);
+  if (daten && daten.status === "ende") endeTimer = setTimeout(schlafenNachEnde, ENDE_SCHLAF);
   if (!daten) {
     app.innerHTML = `<div class="karte mitte">Diesen Raum gibt es nicht mehr.</div><a class="btn blau" href="wettrennen.html">Neues Spiel eröffnen</a>`;
     return;
@@ -389,7 +435,7 @@ function weiter(r) {
 const gemerkt = raum && speicher.get("bq_id_" + raum);
 if (gemerkt && speicher.get("bq_name")) {
   // Seite neu geladen: direkt wieder in den Raum
-  beitreten(speicher.get("bq_name")).catch(() => startSeite());
+  beitreten(speicher.get("bq_name")).catch((e) => { startSeite(); if (e.voll) zeigeHinweis(e.message); });
 } else {
   startSeite();
 }
