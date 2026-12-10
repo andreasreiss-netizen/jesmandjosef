@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz-Wettrennen – badischquiz.de</title>
+<meta name="description" content="Badisch-Quiz live gegeneinander: Wer weiß zuerst, was das Dialektwort bedeutet?">
+<link rel="apple-touch-icon" href="assets/badischquiz-v2-180.png">
+<style>
+  :root{--blau:#2B3A9E;--gelb:#F6C915;--rot:#D7262C;--gruen:#1E8E5A;--papier:#FBF8EF;--tinte:#1b1f33;--grau:#6b7086;--linie:#e4dfcf}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--papier);color:var(--tinte);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{background:var(--blau);color:#fff;padding:14px 16px 12px;text-align:center;border-bottom:6px solid var(--gelb);box-shadow:0 6px 0 -3px var(--rot)}
+  header h1{margin:0;font-size:clamp(24px,6.5vw,34px);letter-spacing:.04em;font-weight:800}
+  header p{margin:4px 0 0;font-size:14px;opacity:.85}
+  main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+  .karte{background:#fff;border:2px solid var(--linie);border-radius:16px;padding:18px}
+  .mitte{text-align:center}
+  h2{margin:0 0 10px;font-size:20px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--linie);border-radius:12px;background:#fff}
+  input:focus{outline:none;border-color:var(--blau)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:800 18px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.blau{background:var(--blau);color:#fff}
+  .btn.rot{background:var(--rot);color:#fff}
+  .btn.gruen{background:#25D366;color:#073b1c}
+  .btn.hell{background:#fff;color:var(--blau);border:2px solid var(--blau);font-size:16px;padding:12px}
+  .reihe{display:flex;gap:10px} .reihe>*{flex:1}
+  .klein{font-size:14px;color:var(--grau)}
+  .code{font-size:34px;font-weight:800;letter-spacing:.18em;color:var(--blau)}
+  ul.spieler{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  ul.spieler li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--papier);font-size:17px}
+  ul.spieler li.ich{outline:2px solid var(--gelb)}
+  ul.spieler li.weg{opacity:.45}
+  .punkt{font-weight:800;color:var(--blau)}
+  .wort{font-size:clamp(30px,9vw,44px);font-weight:800;color:var(--blau);text-align:center;word-break:break-word;hyphens:auto;margin:6px 0 2px}
+  .oben{display:flex;justify-content:space-between;font-size:14px;color:var(--grau)}
+  .balken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden;margin-top:10px}
+  .balken i{display:block;height:100%;background:var(--gelb);width:100%;transition:width .25s linear}
+  .antworten{display:flex;flex-direction:column;gap:10px}
+  .antw{border:2px solid var(--linie);background:#fff;border-radius:14px;padding:14px;font:600 17px system-ui,sans-serif;line-height:1.3;text-align:left;cursor:pointer;color:var(--tinte)}
+  .antw:disabled{cursor:default}
+  .antw.gewaehlt{border-color:var(--blau);background:#eef0fb}
+  .antw.richtig{border-color:var(--gruen);background:#e3f4ea}
+  .antw.falsch{border-color:var(--rot);background:#fbe5e6}
+  .meldung{text-align:center;font-size:20px;font-weight:800;min-height:28px}
+  .gruen-t{color:var(--gruen)} .rot-t{color:var(--rot)}
+  .fehler{background:#fbe5e6;border-color:var(--rot);color:#7a0e13;font-size:14px;white-space:pre-wrap}
+  .pokal{font-size:26px;font-weight:800;text-align:center;color:var(--blau)}
+  a.zurueck{color:var(--grau);text-align:center;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Quiz-Wettrennen</h1>
+  <p>Wer weiß zuerscht, was des Wort heißt?</p>
+</header>
+<main id="app">
+  <div class="karte mitte klein">Lade …</div>
+</main>
+
+<script src="data/woerterbuch.js"></script>
+<script type="module">
+/* ---------- Einstellungen ---------- */
+const FIREBASE = {
+  projectId: "duellieren-mit-schnitzeljagd",
+  databaseURL: "https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app"
+};
+const FRAGEN = 10;          // Fragen pro Spiel
+const ZEIT = 15000;         // Zeit pro Frage (ms)
+const PAUSE = 4500;         // Anzeige der Auflösung (ms)
+const MAX_SPIELER = 4;
+
+/* ---------- Hilfen ---------- */
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const mischen = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const speicher = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const neuerCode = () => { const z = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c = ""; for (let i = 0; i < 5; i++) c += z[Math.floor(Math.random() * z.length)]; return c; };
+const neueId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+function zeigeFehler(text) {
+  app.insertAdjacentHTML("afterbegin", `<div class="karte fehler"><b>Fehler – bitte Screenshot an Claude schicken:</b>\n${esc(text)}</div>`);
+}
+
+function baueFragen(n) {
+  const pool = (typeof WOERTERBUCH !== "undefined" ? WOERTERBUCH : []).filter((e) => e && e.dialekt && e.hochdeutsch);
+  if (pool.length < 4) throw new Error("Wörterliste konnte nicht geladen werden.");
+  const auswahl = mischen(pool).slice(0, n);
+  return auswahl.map((e) => {
+    const falsche = mischen(pool.filter((x) => x.hochdeutsch !== e.hochdeutsch)).slice(0, 3).map((x) => x.hochdeutsch);
+    const o = mischen([e.hochdeutsch, ...falsche]);
+    return { w: e.dialekt, o, r: o.indexOf(e.hochdeutsch) };
+  });
+}
+
+/* ---------- Firebase ---------- */
+let fb;
+try {
+  const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const D = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+  const db = D.getDatabase(A.initializeApp(FIREBASE));
+  fb = { ...D, db };
+} catch (e) {
+  app.innerHTML = "";
+  zeigeFehler("Start: " + (e.message || e));
+  throw e;
+}
+const { db, ref, onValue, set, update, get, onDisconnect, serverTimestamp } = fb;
+
+let zeitVersatz = 0;
+onValue(ref(db, ".info/serverTimeOffset"), (s) => { zeitVersatz = s.val() || 0; });
+const jetzt = () => Date.now() + zeitVersatz;
+
+/* ---------- Zustand ---------- */
+const params = new URLSearchParams(location.search);
+let raum = (params.get("raum") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+let ich = null;
+let daten = null;
+let abo = null;
+let uhr = null;
+const ausgewertet = new Set();
+const weiterGeplant = new Set();
+const zeitGeplant = new Set();
+
+const raumRef = (pfad = "") => ref(db, `raeume/${raum}${pfad ? "/" + pfad : ""}`);
+const link = () => `${location.origin}${location.pathname}?raum=${raum}`;
+
+/* ---------- Startbildschirm ---------- */
+function startSeite() {
+  const name = speicher.get("bq_name") || "";
+  const mitspielen = !!raum;
+  app.innerHTML = `
+    <div class="karte">
+      <h2>${mitspielen ? "Du bisch eingelade!" : "So geht's"}</h2>
+      <p class="klein" style="margin:0 0 14px">${mitspielen
+        ? `Raum <b>${esc(raum)}</b>. Gib deinen Namen ein und mach mit.`
+        : "Eröffne ein Spiel und schick den Link per WhatsApp an 1–3 Leute. Alle sehen dasselbe Wort – wer zuerst richtig tippt, kriegt 2 Punkte, alle anderen mit richtiger Antwort 1 Punkt."}</p>
+      <label for="name">Dein Name</label>
+      <input id="name" maxlength="16" autocomplete="nickname" placeholder="z. B. Josef" value="${esc(name)}">
+    </div>
+    <button class="btn ${mitspielen ? "rot" : "blau"}" id="los">${mitspielen ? "Mitspielen" : "Spiel eröffnen"}</button>
+    ${mitspielen ? `<a class="zurueck" href="wettrennen.html">Lieber ein eigenes Spiel eröffnen</a>` : ""}
+    <a class="zurueck" href="./">← Zur Startseite</a>`;
+  const feld = document.getElementById("name");
+  const knopf = document.getElementById("los");
+  const pruefe = () => { knopf.disabled = feld.value.trim().length < 1; };
+  feld.addEventListener("input", pruefe); pruefe();
+  feld.addEventListener("keydown", (e) => { if (e.key === "Enter" && !knopf.disabled) knopf.click(); });
+  knopf.onclick = async () => {
+    const n = feld.value.trim().slice(0, 16);
+    speicher.set("bq_name", n);
+    knopf.disabled = true;
+    try {
+      if (mitspielen) await beitreten(n);
+      else await eroeffnen(n);
+    } catch (e) { knopf.disabled = false; zeigeFehler(e.message || String(e)); }
+  };
+}
+
+async function eroeffnen(name) {
+  for (let i = 0; i < 5; i++) {
+    raum = neuerCode();
+    const s = await get(raumRef());
+    if (!s.exists()) break;
+  }
+  ich = neueId();
+  speicher.set("bq_id_" + raum, ich);
+  await set(raumRef(), {
+    host: ich, status: "lobby", runde: 0, erstellt: serverTimestamp(),
+    fragen: baueFragen(FRAGEN)
+  });
+  history.replaceState(null, "", "?raum=" + raum);
+  await eintragen(name);
+}
+
+async function beitreten(name) {
+  const s = await get(raumRef());
+  if (!s.exists()) throw new Error("Diesen Raum gibt es nicht (mehr). Lass dir einen neuen Link schicken.");
+  const d = s.val();
+  ich = speicher.get("bq_id_" + raum);
+  const kenntMich = ich && d.spieler && d.spieler[ich];
+  if (!kenntMich) {
+    const anzahl = Object.values(d.spieler || {}).filter((p) => p.online).length;
+    if (d.status !== "lobby") throw new Error("Das Spiel in diesem Raum läuft schon. Lass dir für die nächste Runde einen neuen Link schicken.");
+    if (anzahl >= MAX_SPIELER) throw new Error(`Der Raum ist voll (höchstens ${MAX_SPIELER} Spieler).`);
+    ich = neueId();
+    speicher.set("bq_id_" + raum, ich);
+  }
+  await eintragen(name, kenntMich ? d.spieler[ich].punkte : 0);
+}
+
+async function eintragen(name, punkte = 0) {
+  const meinRef = raumRef("spieler/" + ich);
+  onValue(ref(db, ".info/connected"), async (s) => {
+    if (s.val() !== true) return;
+    try {
+      await onDisconnect(ref(db, `raeume/${raum}/spieler/${ich}/online`)).set(false);
+      await update(meinRef, { online: true });
+    } catch (e) {}
+  });
+  await update(meinRef, { name, punkte, online: true });
+  if (abo) abo();
+  abo = onValue(raumRef(), (s) => {
+    daten = s.val();
+    zeichne();
+    spielleitung();
+  }, (e) => zeigeFehler("Lesen: " + e.message));
+}
+
+/* ---------- Anzeige ---------- */
+function spielerListe(mitPunkten) {
+  const sp = Object.entries(daten.spieler || {});
+  if (mitPunkten) sp.sort((a, b) => (b[1].punkte || 0) - (a[1].punkte || 0));
+  return `<ul class="spieler">${sp.map(([id, p]) => `
+    <li class="${id === ich ? "ich" : ""} ${p.online ? "" : "weg"}">
+      <span>${esc(p.name)}${id === daten.host ? " 👑" : ""}${p.online ? "" : " (weg)"}</span>
+      ${mitPunkten ? `<span class="punkt">${p.punkte || 0}</span>` : ""}
+    </li>`).join("")}</ul>`;
+}
+
+function onlineSpieler() {
+  return Object.entries(daten.spieler || {}).filter(([, p]) => p.online);
+}
+
+function zeichne() {
+  clearInterval(uhr);
+  if (!daten) {
+    app.innerHTML = `<div class="karte mitte">Diesen Raum gibt es nicht mehr.</div><a class="btn blau" href="wettrennen.html">Neues Spiel eröffnen</a>`;
+    return;
+  }
+  const host = daten.spieler && daten.spieler[daten.host];
+  const hostWeg = host && !host.online && daten.host !== ich;
+  const hinweis = hostWeg ? `<div class="karte klein mitte">⚠️ Der Spielleiter ${esc(host.name)} ist gerade nicht verbunden – das Spiel geht weiter, sobald er zurück ist.</div>` : "";
+
+  if (daten.status === "lobby") return lobby(hinweis);
+  if (daten.status === "frage") return frage(hinweis);
+  if (daten.status === "aufloesung") return aufloesung(hinweis);
+  if (daten.status === "ende") return ende(hinweis);
+}
+
+function lobby(hinweis) {
+  const binHost = daten.host === ich;
+  const anzahl = onlineSpieler().length;
+  const text = `Spielsch mit? Badisch-Quiz-Wettrennen – wer weiß zuerscht, was des Wort heißt? 👉 ${link()}`;
+  app.innerHTML = `${hinweis}
+    <div class="karte mitte">
+      <div class="klein">Raum</div>
+      <div class="code">${esc(raum)}</div>
+    </div>
+    <a class="btn gruen" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Per WhatsApp einladen</a>
+    <button class="btn hell" id="kopie">Link kopieren</button>
+    <div class="karte">
+      <h2>Mitspieler (${anzahl}/${MAX_SPIELER})</h2>
+      ${spielerListe(false)}
+    </div>
+    ${binHost
+      ? `<button class="btn rot" id="start" ${anzahl < 2 ? "disabled" : ""}>Los geht's!</button>
+         <p class="klein mitte" style="margin:0">${anzahl < 2 ? "Warte, bis mindestens ein Mitspieler da ist." : `${FRAGEN} Wörter, je ${ZEIT / 1000} Sekunden.`}</p>`
+      : `<p class="klein mitte" style="margin:0">Warte, bis ${esc(daten.spieler?.[daten.host]?.name || "der Spielleiter")} startet …</p>`}`;
+  document.getElementById("kopie").onclick = async (e) => {
+    try { await navigator.clipboard.writeText(link()); e.target.textContent = "Link kopiert ✓"; }
+    catch (err) { prompt("Link zum Kopieren:", link()); }
+  };
+  const s = document.getElementById("start");
+  if (s) s.onclick = () => { s.disabled = true; update(raumRef(), { status: "frage", runde: 0, frageStart: serverTimestamp() }).catch((e) => zeigeFehler(e.message)); };
+}
+
+function frage(hinweis) {
+  const r = daten.runde, f = daten.fragen[r];
+  const meine = daten.antworten?.[r]?.[ich];
+  const zahlAntw = Object.keys(daten.antworten?.[r] || {}).length;
+  app.innerHTML = `${hinweis}
+    <div class="karte">
+      <div class="oben"><span>Wort ${r + 1} von ${daten.fragen.length}</span><span>${zahlAntw}/${onlineSpieler().length} geantwortet</span></div>
+      <div class="wort">${esc(f.w)}</div>
+      <div class="balken"><i id="balken"></i></div>
+    </div>
+    <div class="antworten">
+      ${f.o.map((t, i) => `<button class="antw ${meine && meine.wahl === i ? "gewaehlt" : ""}" data-i="${i}" ${meine ? "disabled" : ""}>${esc(t)}</button>`).join("")}
+    </div>
+    <div class="meldung klein">${meine ? "Antwort abgegeben – wart uff die andere …" : ""}</div>`;
+  app.querySelectorAll(".antw").forEach((b) => {
+    b.onclick = () => {
+      app.querySelectorAll(".antw").forEach((x) => x.disabled = true);
+      b.classList.add("gewaehlt");
+      set(raumRef(`antworten/${r}/${ich}`), { wahl: Number(b.dataset.i), zeit: serverTimestamp() }).catch((e) => zeigeFehler(e.message));
+    };
+  });
+  const balken = document.getElementById("balken");
+  const tick = () => {
+    const rest = Math.max(0, (daten.frageStart || jetzt()) + ZEIT - jetzt());
+    balken.style.width = (rest / ZEIT * 100) + "%";
+    if (rest <= 0 && !meine) app.querySelectorAll(".antw").forEach((x) => x.disabled = true);
+  };
+  tick(); uhr = setInterval(tick, 250);
+}
+
+function aufloesung(hinweis) {
+  const r = daten.runde, f = daten.fragen[r];
+  const meine = daten.antworten?.[r]?.[ich];
+  const erster = daten.erster;
+  let text, klasse;
+  if (!meine) { text = "Zu langsam – keine Antwort"; klasse = "rot-t"; }
+  else if (meine.wahl !== f.r) { text = "Leider falsch"; klasse = "rot-t"; }
+  else if (erster === ich) { text = "Du warsch de Schnellscht! +2"; klasse = "gruen-t"; }
+  else { text = "Richtig! +1"; klasse = "gruen-t"; }
+  const ersterName = erster && daten.spieler?.[erster]?.name;
+  app.innerHTML = `${hinweis}
+    <div class="karte">
+      <div class="oben"><span>Wort ${r + 1} von ${daten.fragen.length}</span><span>Auflösung</span></div>
+      <div class="wort">${esc(f.w)}</div>
+    </div>
+    <div class="antworten">
+      ${f.o.map((t, i) => `<button class="antw ${i === f.r ? "richtig" : (meine && meine.wahl === i ? "falsch" : "")}" disabled>${esc(t)}</button>`).join("")}
+    </div>
+    <div class="meldung ${klasse}">${text}</div>
+    ${ersterName && erster !== ich ? `<p class="klein mitte" style="margin:0">Am schnellsten: <b>${esc(ersterName)}</b></p>` : ""}
+    <div class="karte">${spielerListe(true)}</div>`;
+}
+
+function ende(hinweis) {
+  const sp = Object.entries(daten.spieler || {}).sort((a, b) => (b[1].punkte || 0) - (a[1].punkte || 0));
+  const best = sp.length ? sp[0][1].punkte || 0 : 0;
+  const sieger = sp.filter(([, p]) => (p.punkte || 0) === best).map(([, p]) => p.name);
+  const binHost = daten.host === ich;
+  app.innerHTML = `${hinweis}
+    <div class="karte">
+      <div class="pokal">🏆 ${sieger.length > 1 ? "Unentschiede: " + sieger.map(esc).join(" & ") : esc(sieger[0] || "") + " hat gwunne!"}</div>
+    </div>
+    <div class="karte"><h2>Endstand</h2>${spielerListe(true)}</div>
+    ${binHost ? `<button class="btn rot" id="nochmal">Nochmol spiele</button>` : `<p class="klein mitte" style="margin:0">Wenn ${esc(daten.spieler?.[daten.host]?.name || "der Spielleiter")} „Nochmol“ drückt, geht's weiter.</p>`}
+    <a class="btn hell" href="./">Zur Startseite</a>`;
+  const n = document.getElementById("nochmal");
+  if (n) n.onclick = () => {
+    n.disabled = true;
+    const u = { status: "lobby", runde: 0, fragen: baueFragen(FRAGEN), antworten: null, erster: null, frageStart: null };
+    Object.keys(daten.spieler || {}).forEach((id) => { u[`spieler/${id}/punkte`] = 0; });
+    ausgewertet.clear(); weiterGeplant.clear(); zeitGeplant.clear();
+    update(raumRef(), u).catch((e) => zeigeFehler(e.message));
+  };
+}
+
+/* ---------- Spielleitung (läuft nur beim Eröffner) ---------- */
+function spielleitung() {
+  if (!daten || daten.host !== ich) return;
+  const r = daten.runde;
+  if (daten.status === "frage") {
+    const antw = daten.antworten?.[r] || {};
+    const alle = onlineSpieler().every(([id]) => antw[id]);
+    if (alle) return auswerten(r);
+    if (!zeitGeplant.has(r) && daten.frageStart) {
+      zeitGeplant.add(r);
+      setTimeout(() => auswerten(r), Math.max(0, daten.frageStart + ZEIT - jetzt()) + 300);
+    }
+  } else if (daten.status === "aufloesung" && !weiterGeplant.has(r)) {
+    weiterGeplant.add(r);
+    setTimeout(() => weiter(r), PAUSE);
+  }
+}
+
+function auswerten(r) {
+  if (!daten || daten.status !== "frage" || daten.runde !== r || ausgewertet.has(r)) return;
+  ausgewertet.add(r);
+  const f = daten.fragen[r];
+  const richtige = Object.entries(daten.antworten?.[r] || {})
+    .filter(([, a]) => a.wahl === f.r)
+    .sort((a, b) => (a[1].zeit || 0) - (b[1].zeit || 0));
+  const u = { status: "aufloesung", erster: richtige.length ? richtige[0][0] : null };
+  richtige.forEach(([id], i) => {
+    u[`spieler/${id}/punkte`] = (daten.spieler?.[id]?.punkte || 0) + (i === 0 ? 2 : 1);
+  });
+  update(raumRef(), u).catch((e) => zeigeFehler(e.message));
+}
+
+function weiter(r) {
+  if (!daten || daten.status !== "aufloesung" || daten.runde !== r) return;
+  const u = r + 1 < daten.fragen.length
+    ? { status: "frage", runde: r + 1, frageStart: serverTimestamp(), erster: null }
+    : { status: "ende" };
+  update(raumRef(), u).catch((e) => zeigeFehler(e.message));
+}
+
+/* ---------- Los ---------- */
+const gemerkt = raum && speicher.get("bq_id_" + raum);
+if (gemerkt && speicher.get("bq_name")) {
+  // Seite neu geladen: direkt wieder in den Raum
+  beitreten(speicher.get("bq_name")).catch(() => startSeite());
+} else {
+  startSeite();
+}
+</script>
+</body>
+</html>
