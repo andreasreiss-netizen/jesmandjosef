@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>badischquiz.de – Badische Spiele</title>
-<meta name="description" content="Neun Spiele rund um den badischen Dialekt und das Land Baden – kostenlos, ohne Anmeldung.">
+<meta name="description" content="Zehn Spiele rund um den badischen Dialekt und das Land Baden – kostenlos, ohne Anmeldung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,6 +67,8 @@
   .karte p,.karte .tag{display:none}
   .karte.gelb{background:var(--gelb);border-color:var(--gelb)}
   .karte.gelb .sym{background:#fff}
+  .karte.blau{background:#2B3A9E;border-color:#2B3A9E;color:#fff}
+  .karte.blau .sym{background:#fff}
   .mitnander{display:none}
 
   /* Fuß */
@@ -116,6 +118,7 @@
     .mit-reihe{display:flex;flex-wrap:wrap;gap:18px}
     .wuerfle{flex:3 1 420px;background:var(--gelb);border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;transition:transform .15s}
     .wuerfle:hover{transform:translateY(-3px)}
+    .wuerfle.live{background:#2B3A9E;color:#fff}
     .wuerfle .w{width:96px;height:96px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center}
     .wuerfle .t{flex:1 1 240px;display:flex;flex-direction:column;gap:8px}
     .wuerfle h3{font-size:28px}
@@ -162,8 +165,8 @@
       <div class="t">
         <p class="kicker">Jesmand-Josefs Spielstubb</p>
         <h1 class="display">Was spielsch heit?</h1>
-        <p class="kurz">9 Spiele · badisch · gratis · auch als Duell</p>
-        <p class="lang">Neun Spiele rund um den badischen Dialekt und unser schönes Land Baden – zum Rätseln, Raten und Gegeneinander-Antreten. Kostenlos, ohne Anmeldung, direkt im Browser.</p>
+        <p class="kurz">10 Spiele · badisch · gratis · auch als Duell</p>
+        <p class="lang">Zehn Spiele rund um den badischen Dialekt und unser schönes Land Baden – zum Rätseln, Raten und Gegeneinander-Antreten. Kostenlos, ohne Anmeldung, direkt im Browser.</p>
         <div class="knoepfe">
           <a class="knopf rot" href="index.html">Quiz starten</a>
           <a class="knopf rand" href="#worte">Alle Spiele ansehen</a>
@@ -211,6 +214,10 @@
         <p>Das tägliche Rätsel – für alle gleich, einmal am Tag.</p>
         <span class="tag">Täglich · Teilen</span>
       </a>
+      <a class="karte blau nur-handy" href="wettrennen.html">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B3A9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Wettrennen live</h3>
+      </a>
       <a class="karte gelb nur-handy" href="wuerfle.html">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg></div>
         <h3>Badisch würfle</h3>
@@ -256,6 +263,13 @@
         <div class="t">
           <h3 class="display">Badisch würfle</h3>
           <p>Das Handy wird zum Würfel: Wort richtig erklärt, dann darfst du ziehen. Passt zu Mensch ärgere dich nicht – und zu jedem anderen Brettspiel im Schrank.</p>
+        </div>
+      </a>
+      <a class="wuerfle live" href="wettrennen.html">
+        <div class="w"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#2B3A9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="t">
+          <h3 class="display">Quiz-Wettrennen</h3>
+          <p>Live gegeneinander mit 2 bis 4 Spielern: Alle sehen gleichzeitig dasselbe Wort – wer zuerst richtig tippt, gewinnt die Runde. Einladen per WhatsApp.</p>
         </div>
       </a>
       <div class="duell">
