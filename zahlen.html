@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zahlen – badischquiz.de</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/badischquiz-v2-192.png">
+<meta name="theme-color" content="#2B3A9E">
+<style>
+:root{--bg:#FFF8DC;--ink:#1B1F4B;--soft:#5A5F8A;--card:#FFFFFF;--line:#EBDDA3;--blue:#2B3A9E;--red:#D83A2B;--gold:#F6D845;--ok:#1F8A4C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12163A;--ink:#FFF3C4;--soft:#AEB4E6;--card:#1D2352;--line:#343C7A;--blue:#8F9CFF;--red:#FF7A6B;--ok:#5FD08C;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top img{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff}
+.top h1{flex:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:4px}
+.btn{display:inline-block;font:inherit;font-weight:700;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:12px;padding:11px 16px;margin-top:14px;cursor:pointer;min-height:48px}
+.btn.zwei{background:transparent;color:var(--blue)}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.fehler{color:var(--red);font-weight:700;margin:10px 0 0;min-height:1px}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (min-width:560px){.kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kachel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.kachel small{display:block;color:var(--soft);font-weight:700;font-size:13px}
+.kachel b{display:block;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kachel span{font-size:13px;color:var(--soft)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:6px;border-bottom:2px solid var(--line)}
+.chart i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart i.heute{background:var(--gold);outline:2px solid var(--ink);outline-offset:-2px}
+.achse{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+.schalter{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.schalter button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer}
+.schalter button[aria-pressed=true]{background:var(--blue);color:#fff}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-size:15px}
+th{font-size:12px;color:var(--soft);border-top:0}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600;overflow-wrap:anywhere}
+pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre}
+.zeile{display:flex;align-items:center;gap:10px;margin-top:10px}
+.zeile input{width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Zahlen</h1></div>
+<p class="note" style="margin-top:0">Nur für dich. Diese Seite ist nirgends verlinkt, und ohne Anmeldung gibt die Datenbank nichts heraus.</p>
+
+<!-- 1. Einrichtung: Web-API-Schlüssel -->
+<section class="card" id="vEinrichten" hidden>
+  <h2>Einmalig einrichten</h2>
+  <p class="note">Firebase-Konsole → Zahnrad → Projekteinstellungen → Reiter „Allgemein“ → unten bei deiner Web-App „Badischquiz“ steht <b>apiKey</b> (beginnt mit „AIza…“). Diesen Wert hier einfügen:</p>
+  <label for="iKey">Web-API-Schlüssel</label>
+  <input type="text" id="iKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
+  <button class="btn" id="bKey">Speichern</button>
+  <p class="fehler" id="fKey" role="status"></p>
+</section>
+
+<!-- 2. Anmelden -->
+<section class="card" id="vLogin" hidden>
+  <h2>Anmelden</h2>
+  <form id="fLogin">
+    <label for="iMail">E-Mail</label>
+    <input type="email" id="iMail" autocomplete="username" required>
+    <label for="iPw">Passwort</label>
+    <input type="password" id="iPw" autocomplete="current-password" required>
+    <button class="btn" type="submit">Anmelden</button>
+  </form>
+  <p class="fehler" id="fLoginMsg" role="status"></p>
+  <button class="btn zwei" id="bKeyNeu">API-Schlüssel ändern</button>
+</section>
+
+<!-- 3. Zugriff fehlt: Regeln mit UID -->
+<section class="card" id="vRegeln" hidden>
+  <h2>Noch ein letzter Schritt</h2>
+  <p class="note">Du bist angemeldet, aber die Datenbank kennt dich noch nicht. Ersetze in der Firebase-Konsole unter <b>Realtime Database → Regeln</b> den kompletten Text durch diesen hier und tippe auf <b>Veröffentlichen</b>. Darin stehen deine bisherigen Regeln (Wettrennen, Erinnerung) plus der Zähler.</p>
+  <pre id="regelText"></pre>
+  <button class="btn" id="bKopier">Regeln kopieren</button>
+  <button class="btn zwei" id="bNochmal">Fertig – neu laden</button>
+  <p class="note">Deine Kennung: <code id="uid"></code></p>
+</section>
+
+<!-- 4. Statistik -->
+<section id="vStat" hidden>
+  <div class="kacheln" id="kacheln"></div>
+  <div class="card">
+    <h2>Besucher pro Tag (30 Tage)</h2>
+    <div class="chart" id="chart" role="img"></div>
+    <div class="achse"><span id="achseL"></span><span>heute</span></div>
+  </div>
+  <div class="card">
+    <h2>Nach Seiten</h2>
+    <div class="schalter" role="group" aria-label="Was zeigen?">
+      <button id="sB" aria-pressed="true">Besucher</button><button id="sA" aria-pressed="false">Aufrufe</button>
+    </div>
+    <table><thead><tr><th>Seite</th><th>Heute</th><th>7 Tage</th><th>30 Tage</th><th>Gesamt</th></tr></thead><tbody id="tab"></tbody></table>
+    <p class="note">„Besucher“ = verschiedene Geräte pro Tag. Über mehrere Tage werden sie zusammengezählt – wer jeden Tag kommt, zählt also jeden Tag einmal.</p>
+  </div>
+  <div class="card">
+    <h2>Wort vum Daa – fertig gespielt</h2>
+    <div class="kacheln" id="daaK" style="margin-top:0"></div>
+  </div>
+  <div class="card">
+    <div class="zeile"><input type="checkbox" id="cSelbst"><label for="cSelbst" style="margin:0">Dieses Gerät nicht mitzählen</label></div>
+    <p class="note">Gilt nur für diesen Browser. Auf dem iPhone hat jedes Home-Bildschirm-Icon einen eigenen Speicher – dort einmal diese Seite öffnen, falls du auch die nicht mitzählen willst.</p>
+    <button class="btn zwei" id="bNeu">Aktualisieren</button>
+    <button class="btn zwei" id="bAus">Abmelden</button>
+    <p class="note" id="stand"></p>
+  </div>
+</section>
+<p class="fehler" id="fAll" role="status"></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
+const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere"};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+let key=LS("jj-zahlen-key")||"",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b";
+
+function zeig(v){["vEinrichten","vLogin","vRegeln","vStat"].forEach(x=>$("#"+x).hidden=x!==v);$("#fAll").textContent=""}
+
+async function post(url,body,form){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},body:form?new URLSearchParams(body):JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||("Fehler "+r.status));
+  return j;
+}
+async function frischesToken(){
+  const rt=LS("jj-zahlen-rt");if(!rt)return null;
+  try{const j=await post("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(key),{grant_type:"refresh_token",refresh_token:rt},true);
+    LS("jj-zahlen-rt",j.refresh_token);uid=j.user_id;LS("jj-zahlen-uid",uid);return j.id_token}
+  catch(e){LS("jj-zahlen-rt",null);return null}
+}
+const MELD={EMAIL_NOT_FOUND:"Diese E-Mail ist nicht angelegt.",INVALID_PASSWORD:"Falsches Passwort.",INVALID_LOGIN_CREDENTIALS:"E-Mail oder Passwort stimmt nicht.",USER_DISABLED:"Dieses Konto ist gesperrt.",OPERATION_NOT_ALLOWED:"In Firebase ist die Anmeldung mit E-Mail/Passwort noch nicht aktiviert.",CONFIGURATION_NOT_FOUND:"In Firebase ist Authentication noch nicht eingerichtet (Authentication → Jetzt starten).","API key not valid. Please pass a valid API key.":"Der API-Schlüssel stimmt nicht."};
+const meld=e=>{const m=String(e.message||e);for(const k in MELD)if(m.startsWith(k))return MELD[k];return m.startsWith("TOO_MANY")?"Zu viele Versuche – bitte kurz warten.":m};
+
+async function laden(){
+  if(!key){zeig("vEinrichten");return}
+  if(!tok)tok=await frischesToken();
+  if(!tok){zeig("vLogin");return}
+  let r=await fetch(DB+"/zaehler.json?auth="+encodeURIComponent(tok));
+  if(r.status===401){tok=await frischesToken();if(!tok){zeig("vLogin");return}r=await fetch(DB+"/zaehler.json?auth="+encodeURIComponent(tok))}
+  if(r.status===401||r.status===403){regeln();return}
+  if(!r.ok){$("#fAll").textContent="Die Datenbank antwortet nicht ("+r.status+"). Später nochmal probieren.";return}
+  daten=(await r.json())||{};
+  zeichne();zeig("vStat");
+}
+
+function regeln(){
+  $("#uid").textContent=uid;
+  const t={rules:{
+    daaPush:{"$id":{".write":"$id.matches(/^[0-9a-f]{32}$/)",".validate":"!newData.exists() || newData.hasChildren(['sub','h'])"}},
+    zaehler:{".read":"auth != null && auth.uid === '"+uid+"'","$tag":{"$seite":{"$feld":{
+      ".write":"newData.exists() && $tag.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && $seite.matches(/^[a-z0-9_-]+$/) && ($feld === 'a' || $feld === 'b' || $feld === 'g')",
+      ".validate":"newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"}}}},
+    raeume:{"$raum":{".read":"$raum.matches(/^[A-Z0-9]{5}$/)",".write":"$raum.matches(/^[A-Z0-9]{5}$/)","spieler":{"$id":{"name":{".validate":"newData.isString() && newData.val().length <= 16"}}}}}
+  }};
+  $("#regelText").textContent=JSON.stringify(t,null,2);
+  zeig("vRegeln");
+}
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function tage(n){const out=[],d=new Date();for(let k=0;k<n;k++){out.push(iso(d));d.setDate(d.getDate()-1)}return out}
+const fmt=n=>n.toLocaleString("de-DE");
+function summe(seite,feld,liste){let s=0;for(const t of liste){const v=daten[t]&&daten[t][seite]&&daten[t][seite][feld];if(typeof v==="number")s+=v}return s}
+
+function kachel(box,titel,wert,unter){const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("b"),u=document.createElement("span");d.className="kachel";s.textContent=titel;b.textContent=fmt(wert);u.textContent=unter||"";d.append(s,b,u);box.appendChild(d)}
+
+function zeichne(){
+  const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten);
+  const k=$("#kacheln");k.textContent="";
+  kachel(k,"Heute",summe("_alle","b",T1),fmt(summe("_alle","a",T1))+" Aufrufe");
+  kachel(k,"Gestern",summe("_alle","b",tage(2).slice(1)),fmt(summe("_alle","a",tage(2).slice(1)))+" Aufrufe");
+  kachel(k,"7 Tage",summe("_alle","b",T7),fmt(summe("_alle","a",T7))+" Aufrufe");
+  kachel(k,"Gesamt",summe("_alle","b",ALLE),fmt(summe("_alle","a",ALLE))+" Aufrufe");
+  const werte=T30.slice().reverse().map(t=>summe("_alle","b",[t])),mx=Math.max(1,...werte),c=$("#chart");c.textContent="";
+  werte.forEach((v,i)=>{const b=document.createElement("i");b.style.height=(v/mx*100)+"%";b.title=T30[29-i]+": "+v;if(i===29)b.className="heute";c.appendChild(b)});
+  c.setAttribute("aria-label","Besucher der letzten 30 Tage, höchster Wert "+mx);
+  const ersterTag=T30[29].split("-");$("#achseL").textContent=ersterTag[2]+"."+ersterTag[1]+".";
+  tabelle();
+  const dk=$("#daaK");dk.textContent="";
+  kachel(dk,"Heute",summe("daa","g",T1));kachel(dk,"7 Tage",summe("daa","g",T7));kachel(dk,"30 Tage",summe("daa","g",T30));kachel(dk,"Gesamt",summe("daa","g",ALLE));
+  $("#cSelbst").checked=LS("jj-nicht-zaehlen")==="1";
+  $("#stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+}
+function tabelle(){
+  const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten),seiten=new Set();
+  ALLE.forEach(t=>Object.keys(daten[t]||{}).forEach(s=>{if(s!=="_alle")seiten.add(s)}));
+  const reihen=[...seiten].map(s=>[s,summe(s,modus,T1),summe(s,modus,T7),summe(s,modus,T30),summe(s,modus,ALLE)]).filter(r=>r[4]>0).sort((a,b)=>b[3]-a[3]||b[4]-a[4]);
+  const tb=$("#tab");tb.textContent="";
+  if(!reihen.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="Noch keine Besuche gezählt.";td.style.textAlign="left";tr.appendChild(td);tb.appendChild(tr);return}
+  reihen.forEach(r=>{const tr=document.createElement("tr");r.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i?fmt(v):(NAMEN[v]||v);tr.appendChild(td)});tb.appendChild(tr)});
+}
+
+$("#bKey").onclick=()=>{const v=$("#iKey").value.trim();if(!/^AIza[0-9A-Za-z_-]{20,}$/.test(v)){$("#fKey").textContent="Das sieht nicht nach einem API-Schlüssel aus (beginnt mit „AIza“).";return}key=v;LS("jj-zahlen-key",v);laden()};
+$("#bKeyNeu").onclick=()=>{$("#iKey").value=key;zeig("vEinrichten")};
+$("#fLogin").onsubmit=async e=>{e.preventDefault();const m=$("#fLoginMsg");m.textContent="";
+  try{const j=await post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(key),{email:$("#iMail").value.trim(),password:$("#iPw").value,returnSecureToken:true});
+    tok=j.idToken;uid=j.localId;LS("jj-zahlen-uid",uid);LS("jj-zahlen-rt",j.refreshToken);LS("jj-nicht-zaehlen","1");$("#iPw").value="";laden()}
+  catch(err){m.textContent=meld(err)}};
+$("#bKopier").onclick=async()=>{try{await navigator.clipboard.writeText($("#regelText").textContent);$("#bKopier").textContent="Kopiert ✓"}catch(e){const r=document.createRange();r.selectNodeContents($("#regelText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#bKopier").textContent="Markiert – jetzt kopieren"}};
+$("#bNochmal").onclick=()=>{tok=null;laden()};
+$("#bNeu").onclick=()=>laden();
+$("#bAus").onclick=()=>{LS("jj-zahlen-rt",null);tok=null;zeig("vLogin")};
+$("#cSelbst").onchange=e=>LS("jj-nicht-zaehlen",e.target.checked?"1":null);
+$("#sB").onclick=()=>{modus="b";$("#sB").setAttribute("aria-pressed","true");$("#sA").setAttribute("aria-pressed","false");tabelle()};
+$("#sA").onclick=()=>{modus="a";$("#sA").setAttribute("aria-pressed","true");$("#sB").setAttribute("aria-pressed","false");tabelle()};
+
+laden().catch(e=>{$("#fAll").textContent="Hoppla: "+meld(e)});
+}
+</script>
+</body>
+</html>
