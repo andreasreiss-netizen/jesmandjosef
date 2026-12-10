@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbindungstest – badischquiz.de</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FFFDF6;color:#1D1A16}
+  .box{max-width:420px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+  h1{margin:0;font-size:26px}
+  .karte{background:#fff;border:1px solid #EDE6D3;border-radius:16px;padding:16px}
+  .status{font-weight:600;font-size:18px}
+  .ok{color:#1E7A3C} .warte{color:#8A6D00} .fehler{color:#B3121F}
+  .zahl{font-size:72px;font-weight:800;text-align:center;line-height:1}
+  .klein{font-size:14px;color:#6B6253;text-align:center}
+  button{font:inherit;font-weight:600;font-size:20px;border:0;border-radius:14px;padding:16px;cursor:pointer}
+  #plus{background:#B3121F;color:#fff}
+  #null{background:#F6EFD9;color:#1D1A16;font-size:15px;padding:10px}
+  #fehlertext{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:13px;color:#B3121F}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Verbindungstest</h1>
+  <p style="margin:0">Öffne diese Seite auf zwei Handys. Tippst du auf einem auf „+1“, muss sich die Zahl auf dem anderen sofort mitändern.</p>
+
+  <div class="karte">
+    <div>Verbindung: <span id="status" class="status warte">verbinde …</span></div>
+    <div style="margin-top:6px">Geräte gerade online: <b id="online">–</b></div>
+  </div>
+
+  <div class="karte" style="display:flex;flex-direction:column;gap:12px">
+    <div class="zahl" id="zahl">–</div>
+    <div class="klein">gemeinsamer Zähler für alle Geräte</div>
+    <button id="plus" disabled>+1</button>
+    <button id="null" disabled>auf 0 setzen</button>
+  </div>
+
+  <div class="karte" id="fehlerbox" style="display:none">
+    <b class="fehler">Fehler – bitte Screenshot an Claude schicken:</b>
+    <div id="fehlertext"></div>
+  </div>
+</div>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  function fehler(text) {
+    $("fehlerbox").style.display = "block";
+    $("fehlertext").textContent += text + "\n";
+    $("status").textContent = "Fehler";
+    $("status").className = "status fehler";
+  }
+  const zeitlimit = setTimeout(() => {
+    if ($("status").textContent.startsWith("verbinde")) {
+      fehler("Nach 15 Sekunden keine Verbindung. Internet prüfen oder Seite neu laden.");
+    }
+  }, 15000);
+
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getDatabase, ref, onValue, runTransaction, push, onDisconnect, set, serverTimestamp } =
+      await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+
+    const app = initializeApp({
+      projectId: "duellieren-mit-schnitzeljagd",
+      databaseURL: "https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app"
+    });
+    const db = getDatabase(app);
+
+    const zaehlerRef = ref(db, "test/zaehler");
+    const onlineRef = ref(db, "test/online");
+    const ichRef = push(onlineRef);
+
+    onValue(ref(db, ".info/connected"), (snap) => {
+      if (snap.val() === true) {
+        clearTimeout(zeitlimit);
+        $("status").textContent = "verbunden ✓";
+        $("status").className = "status ok";
+        $("plus").disabled = false;
+        $("null").disabled = false;
+        onDisconnect(ichRef).remove()
+          .then(() => set(ichRef, { seit: serverTimestamp() }))
+          .catch((e) => fehler("Online-Anzeige: " + e.message));
+      } else if ($("status").textContent === "verbunden ✓") {
+        $("status").textContent = "Verbindung unterbrochen …";
+        $("status").className = "status warte";
+      }
+    });
+
+    onValue(onlineRef, (snap) => { $("online").textContent = snap.size; },
+      (e) => fehler("Lesen (online): " + e.message));
+
+    onValue(zaehlerRef, (snap) => { $("zahl").textContent = snap.val() ?? 0; },
+      (e) => fehler("Lesen (Zähler): " + e.message));
+
+    $("plus").onclick = () =>
+      runTransaction(zaehlerRef, (wert) => (wert || 0) + 1)
+        .catch((e) => fehler("Schreiben: " + e.message));
+    $("null").onclick = () =>
+      set(zaehlerRef, 0).catch((e) => fehler("Schreiben: " + e.message));
+
+  } catch (e) {
+    fehler("Start: " + (e && e.message ? e.message : e));
+  }
+</script>
+</body>
+</html>
