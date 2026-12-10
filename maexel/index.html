@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3a24">
+<title>Mäxle</title>
+<style>
+:root{--felt:#1d5c3b;--felt2:#0f3a24;--cream:#f7f0e1;--amber:#f4b740;--amber2:#c98a17;--red:#e05a4b;--ink:#1b1b1b;--glass:rgba(0,0,0,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}html{background:#0f3a24}
+body{background:radial-gradient(120% 90% at 50% 15%,var(--felt),var(--felt2));background-attachment:fixed;color:var(--cream);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh}
+#app{max-width:480px;margin:0 auto;padding:12px 16px 40px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:46px;margin:.15em 0 .05em;text-align:center}
+h2{font-family:Georgia,serif;font-size:25px;margin:.3em 0 .4em;text-align:center}
+h3{margin:.8em 0 .3em;font-size:17px;color:var(--amber)}
+.sub{text-align:center;opacity:.8;margin:0 0 22px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font:600 17px/1.2 system-ui,-apple-system,sans-serif;background:var(--amber);color:var(--ink);margin:10px 0;box-shadow:0 4px 0 var(--amber2);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--amber2)}
+.btn.sec{background:transparent;color:var(--cream);border:2px solid rgba(247,240,225,.35);box-shadow:none}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #9e372b}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.75;margin-top:3px}
+.row{display:flex;gap:10px;align-items:stretch}.row>.btn{flex:1}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:34px}
+.link{background:none;border:0;color:var(--cream);opacity:.85;font:inherit;padding:6px 0;cursor:pointer}
+.panel{background:var(--glass);border-radius:18px;padding:14px 16px;margin:10px 0}
+label{display:block;font-size:14px;opacity:.8;margin-bottom:6px}
+input{width:100%;min-width:0;padding:13px 14px;border-radius:12px;border:2px solid rgba(247,240,225,.25);background:rgba(0,0,0,.25);color:var(--cream);font:inherit;font-size:17px}
+input::placeholder{color:rgba(247,240,225,.45)}
+input:focus{outline:none;border-color:var(--amber)}
+.x{flex:0 0 46px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:var(--cream);font-size:17px;cursor:pointer}
+.stepper{display:flex;justify-content:space-between;align-items:center}
+.stepper button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(247,240,225,.15);color:var(--cream);font-size:22px;cursor:pointer}
+.stepper b{display:inline-block;width:38px;text-align:center;font-size:20px}
+.score{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
+.chip{background:var(--glass);border-radius:999px;padding:5px 11px;font-size:14px;display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.chip.on{border-color:var(--amber)}
+.chip.out{opacity:.4;text-decoration:line-through}
+.lives{color:var(--amber);font-size:11px;letter-spacing:1px}
+.dot{width:8px;height:8px;border-radius:50%;background:#6fd36f;display:inline-block;flex:none}.dot.off{background:#888}
+.stage{position:relative;height:215px;width:240px;margin:34px auto 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.dice{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.die{width:62px;height:62px;background:#fffdf7;border-radius:13px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 -4px 0 #ddd3bd,0 6px 12px rgba(0,0,0,.35)}
+.die span{border-radius:50%;margin:2px}.die span.p{background:#222}
+.cup{position:absolute;left:50%;bottom:4px;width:170px;margin-left:-85px;transition:transform .45s cubic-bezier(.3,1.35,.5,1);transform-origin:50% 100%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));pointer-events:none}
+.cup svg{display:block;width:100%}
+.cup.lift{transform:translate(100px,-66px) rotate(24deg)}
+.cup.shake,.stage.shaking .cup{animation:shake .75s ease-in-out}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-10px,-18px) rotate(-9deg)}30%{transform:translate(10px,-8px) rotate(8deg)}45%{transform:translate(-8px,-20px) rotate(-7deg)}60%{transform:translate(8px,-6px) rotate(6deg)}75%{transform:translate(-4px,-12px) rotate(-3deg)}}
+.big{font-family:Georgia,serif;font-size:46px;text-align:center;margin:2px 0;color:var(--amber);line-height:1.1}
+.msg{text-align:center;font-size:18px;margin:8px 0}
+.hint{text-align:center;opacity:.75;font-size:14px;margin:6px 0}
+.grid{display:grid;gap:6px;margin:8px 0}
+.g7{grid-template-columns:repeat(7,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.r{border:0;border-radius:10px;padding:8px 0;font:700 18px/1.1 system-ui,sans-serif;background:rgba(247,240,225,.13);color:var(--cream);cursor:pointer;min-height:46px}
+.r small{display:block;font-size:9px;font-weight:500;opacity:.8;margin-top:2px}
+.r:disabled{opacity:.15;pointer-events:none}
+.r.sel{background:var(--amber);color:var(--ink)}
+.r.mx{display:block;width:100%;font-family:Georgia,serif;font-size:20px}
+.code{font:700 46px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:9px;text-align:center;color:var(--amber);margin:4px 0 8px;padding-left:9px}
+.plist{list-style:none;padding:0;margin:8px 0 0}
+.plist li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.plist li .x{margin-left:auto;height:34px;flex-basis:34px}
+.verdict{text-align:center;font:700 36px/1.1 Georgia,serif;margin:8px 0 2px;animation:pop .35s .5s both}
+.verdict.ok{color:#97e391}.verdict.lie{color:#ff8a7a}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.err{background:rgba(224,90,75,.2);border:1px solid rgba(224,90,75,.6);border-radius:12px;padding:10px 12px;text-align:center;font-size:15px;margin:12px 0}
+.warn{background:rgba(244,183,64,.15);border:1px solid rgba(244,183,64,.5);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.logo{display:flex;justify-content:center;gap:14px;margin-top:34px}
+.logo .die{transform:rotate(-9deg)}.logo .die+.die{transform:rotate(11deg)}
+.order{display:flex;flex-wrap:wrap;gap:5px}
+.order span{background:rgba(247,240,225,.12);border-radius:8px;padding:3px 8px;font-size:14px}
+.order span.hi{background:var(--amber);color:var(--ink);font-weight:700}
+.rules p,.rules li{font-size:15px}
+.rules ul{padding-left:20px;margin:4px 0}
+.quiz{border:2px solid var(--amber);margin-top:14px}
+.qh{font:700 22px/1.1 Georgia,serif;color:var(--amber);text-align:center}
+.qw{font:700 28px/1.2 Georgia,serif;text-align:center;margin:2px 0 10px;word-break:break-word}
+.qo{display:block;width:100%;text-align:left;border:2px solid rgba(247,240,225,.2);border-radius:12px;background:rgba(0,0,0,.2);color:var(--cream);font:500 16px/1.3 system-ui,sans-serif;padding:11px 13px;margin:7px 0;cursor:pointer}
+.qo:disabled{cursor:default}
+.qo.ok{background:#2f7d3f;border-color:#97e391}.qo.bad{background:#8e3227;border-color:#ff8a7a}
+.qt{text-align:center;font-weight:700;color:var(--amber)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle button{flex:none;border:0;border-radius:999px;padding:8px 16px;font:700 15px system-ui,sans-serif;cursor:pointer;background:rgba(247,240,225,.15);color:var(--cream)}
+.toggle button.on{background:var(--amber);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="wb">[["Aawu-eschd","nicht genug bekommen, ein Unersättlicher"],["ab'glabbere","von Ort zu Ort oder von Person zu Person gehen"],["ab'gmod'ld","zu eng anliegend gekleidet"],["ab'lugse","etwas ergattern oder abnötigen"],["ab'murxe","1. Motor abwürgen, 2. jemand töten"],["ab'pfätze, ab'pfetze","abzwicken"],["ab'raggere","abmühen"],["abba!","Achwas!"],["abdatsche","abschlagen beim Spiel"],["abdriggle","abtrocknen „Wer driggelt mir's Gschirr ab?“"],["abkonzle","zurechtweisen, kritisieren"],["abgratze","1. sterben 2. ein Belag oder Schmutz abkratzen"],["Aff","Rausch: „Der hat hit in … im G'siicht.“"],["Ahle","Liebkosung"],["Alderle","Ausruf des Erstaunens, oder Drohung: „…, bass mer bloß uff“"],["als-emol","ab und zu einmal"],["alsfort","immerfort"],["alsgmach'","allmählich"],["altgebache","altes Brot oder altmodisch oder spießig"],["Ärm (d'Ärm)","Mehrzal von Arme"],["Arschdritt","Tritt in den Hintern"],["Äsch","Asche"],["Awueschd'l","1. wildes Kind 2. ein Mensch, der schnell arbeitet"],["ärjer, erjer","schlimmer"],["baafiessi","barfüßig"],["Backsteikäs'","Limburger"],["Backe","Wange"],["bädde","beten"],["baff","sprachlos"],["bäffze","maulen, motzen"],["Bagaasch","Schimpfwort, (so gewisse Leute) (frz.: bagage)"],["Bagedell","Kleinigkeit (frz.: bagatelle)"],["Baiz","anrüchige Spelunke"],["baldoowere","Radau machen"],["Balle","Ball"],["balles / balleschuckes","Ballspiel"],["Bäredreck","Lakritz"],["Bäschdler","Bastler"],["Bässe","Besen"],["Bässeschdiel","Besenstiel"],["bätsche","aufs Wasser schlagen"],["Batschhond","Kinderhand"],["bätschnaß","sehr nass"],["Batze","Klumpen"],["Beck","Bäcker"],["bedidde","bedeuten"],["beduure","bedauern"],["biegle","bügeln"],["Bieg'l-iise","Bügeleisen"],["be-ige","Holz aufsetzen"],["Bä-im, Baim, Bääm","Bäume"],["Beng'l","Stecken, Stock oder ein Lausejunge"],["Beng'lsupp","Schläge (wenn'd nit horchsch, bekommsch Benglsupp)"],["Bettlad'","Bettgestell"],["Bettsaicher","Schimpfwort"],["Bettzieche, Bettzeigs","Bettüberzug"],["Bibbele","junge Hühner, Küken, empfindliche Person"],["Bibbeleskäs","Rahmkäse, Quark"],["biggl'härd","sehr hart"],["bi-eje","biegen, Reben biegen (Bogen machen)"],["Büh, Bieh","Speicher"],["Bipp","Schimpfwort für weibliche Person, die nicht viel kann"],["bisse","beißen"],["Bißzong","Beißzange, Kneifzange, keifendes Weib"],["Bitt","die Bütt"],["bläche","bezahlen"],["bläschdere","schnaufen, ächzen"],["blii-eje, blii-ege","blühen"],["Bliewes","kein Bleiben, eilig: „Der het kei Bliewes“"],["Blindholz","Rebholz, das gesteckt wird für eine Jungrebe"],["Blindschlich","Blindschleiche"],["Blood'r, Bloodare","Blase, Bläschen"],["Bloßarsch'","vorwitzige Person, neugierig, (man sagt dieses wort und bleibt die Antwort schuldig) „Der … vun Kuppene (Kuppenheim) wenns reint geht er ins Druckene!“"],["blotze","fallen lassen"],["blöü","blau"],["Blöühu-eschde","Keuchhusten"],["bludd","halbnackt, offenherzig angezogen oder"],["Bodd","Dorfbüttel, Dorfbote, auch Briefbote"],["Bodschamber","Nachttopf (frz.: pot de chambre)"],["Bogsgiichder","Angstzustände"],["boone","Schnee räumen"],["bollere","poltern"],["bomble","pendeln, schwingen: „Loss dienge Fii-eß nit so bomble!“"],["Bosse mache","Dummheiten machen"],["Bräschde","Gebrechen"],["Brätschl, Bradschl","Brezel"],["Brätschle, Bradschle","Brezeln"],["briichd","bräuchte"],["Brii-e","Brühe"],["Brosle, Bressele","Brosamen"],["bruche kinne","gebrauchen können"],["bruch'sch","brauchst du"],["brumme","Geräusch oder Haftstrafe"],["Bruck, Brigg","Brücke"],["brunze","urinieren, wasser lassen"],["B'schiß","Betrug"],["b'schisse","betrügen, mogeln"],["Bubb","Puppe"],["Buuhneschääfe","Bohnenschote"],["Bulldogg","Traktor"],["Bur","Bauer"],["Burjmeischder","Bürgermeister"],["buschber","ein aufgewecktes Kind"],["Bussier'schdengl","Jemand, der heftig und oft flirtet (frz.: poussiere)"],["büssiere, bussiere","flirten"],["Butsch","dumpfer Schlag"],["hutsche","schlagen"],["d'Lidd","die Leute"],["d'Dir","die Türe"],["d'Nämme","die Namen"],["Auue","die Augen"],["Daag","guten Tag"],["dabbe","etwas unvorsichtig gehen, „Bass uff, wu'd no dabb'sch!“"],["dabbi","ungeschickt, dumm"],["dachdle","schlagen, Ohrfeige geben"],["Daddarich","Angst, vor Prüfungen"],["Däschl","kleine Tasche"],["dädsch","tätest du"],["dätsch mer nitt mol","tätest du mir nicht mal. würdest du für mich ..."],["datsche","etwas fest oder glatt schlagen"],["Datsche","Stockschlag auf die Handinnenseite (früher in der Schule üblich)"],["Dätschkapp","Schiebermütze"],["Deerle","Türchen"],["Deif'l","Teufel"],["Dengelstock","Dangelstock, Dengl'gschirr,"],["Mähgeschirr","Kumpf, Wetzstein, Sense"],["der Daa","der Tag"],["derfe, derf'sch","darf, du darfst"],["Dergl","kleiner Kerl"],["derzwische","dazwischen"],["dess un säll","dieses und jenes"],["dessdrum","darum"],["desletscht","neulich"],["deswägge / dessdarwegge","deswegen"],["dichsle","steuern, lenken"],["Dickriieb","Runkelrübe"],["die Guutsch","Schaukel"],["ding Sach","deine Sache"],["Dinnpfiff","Durchfall"],["dirmli","schwindlig, taumelig"],["dischberlächd","Dämmerung"],["dischbidiere","diskutieren, streiten"],["dischgariere","plaudern, besprechen"],["Dickschäddl","sturer Mensch"],["Dissl","Deichsel"],["diwwe","drüben"],["do dro","daran"],["doderfir","dafür"],["doderzu","dazu"],["Do'riß","Tannenreisig"],["Donne","Tanne"],["Donnenoodle","Tannennadeln"],["deese","Halbschlaf, vor sich hindösen"],["Dräckschbatz","Schimpfwort"],["drädde","treten, gegen etwas treten Draguner, Dragoner ein Mensch, der andere antreibt"],["Draatschwieb","Schwatzbase; Frau, die immer alles weiß und weitererzählt"],["draatsche","über andere reden"],["drebble, drewwle","1.in die Pedale treten 2.ungeduldig auf der Stelle treten"],["driwweliere","Hektik machen"],["driwwer-na","darüber, hinunter"],["Drohd","Draht"],["druggse","sich herumdrücken"],["druff","darauf"],["drugge","trocken"],["drum","darum"],["drunger","darunter"],["drutze","trotzen"],["Dibbl","Dummkopf, beschränkt"],["Dummbabbler","männl. Person, die unbedacht redet"],["Dumme","Daumen"],["dunke","Brot in der Suppe tunken oder andere unter Wasser drücken"],["dupfe","etwas abtupfen"],["durchschlupfe","hindurchschlüpfen"],["durkle","torkeln, schwanken"],["Durschdi","Donnerstag"],["düssli","schwindlig"],["düüdle","mehr schlecht als recht auf einem Blasinstrument spielen oder Alkohol trinken"],["duure","bedauern"],["Duwak","Tabak"],["Düwe, Duwe","Tauben"],["ä bissl","ein bisschen"],["ä Breggele","kleiner Brocken"],["ebbes, ewwes","etwas"],["Emeis, Omeis","Ameise"],["eewe","eben, plan"],["eggle","ekeln"],["ehnder","eher, früher (da sein)"],["Eichhern'l","Eichhörnchen"],["ällai","alleine"],["emmol","einmal"],["Epflbritsch","Apfelpritsche (Kellerdecke zum Lagern)"],["Erjer","Frust"],["erlickere","entdecken"],["fääge","fegen"],["faddegraad","schnurgerade oder. jemand, der seinen Prinzipien treu bleibt"],["figgarich","ungeduldig, nervös"],["fiichd","feucht"],["Fiierle","kleines Feuer"],["Firz","dumme Sachen (mach kei …)"],["Flätsch","Mund, Grimasse (zieh kei so ä …)"],["Flättwisch","etwas Heraushängendes („do hengt noch so in Flättwisch“)"],["Fleischblume","Kuckucksnelke"],["floddere","stürzen"],["fobbe","hänseln, auf die Schippe nehmen"],["Fonges","Fangspiel"],["Fonni","Stefanie"],["ferschle","ausfragen"],["Friddi","Freitag"],["Frihjohr","Frühjahr"],["freili, hajo","freilich"],["freindli","freundlich"],["fuchzeh","fünfzehn"],["fuchzig","fünfzig"],["Fuuder määge","Futter mähen"],["fuggare","handeln, kaufen, feilschen oder immer rein und raus gehen („fugger nit immer hereno!“)"],["fummle","putzen oder sexuell belästigen"],["furt","fortgehen"],["Furzdrugge","sehr trocken"],["ge'phalde","behalten, ich habe es behalten"],["g'falle","schön finden"],["G'fehr","wildes Toben"],["g'fitzt","besonders schlau"],["G'fräs","Lumpenzeug, Plunder"],["g'heerig","gehörig, „Do g'heert mol uff'grumt, aber, g'herig!“ oder kräftig"],["g'iche","geeicht"],["Göulopf","Gugelhupf"],["g'schdeigt, g'schdeid","ersteigert"],["g'schirre","Kuh das Riemenzeug anlegen / gut miteinander auskommen"],["komm'sch mer grad g'schliche!","Du kommst mir gerade recht!"],["G'schlorp","immer wieder irgendwo hingehen"],["g'schpässig","seltsam lustig"],["Gää","Blattwanze"],["gäckle","spielen mit Kindern"],["Gäder","zähe Fleischteile"],["gaffe","dumm gucken, schauen"],["Gäggele","kleines Ei"],["gäggelig","körperlich langsam werden (alt)"],["Gaarde","Garten"],["Gaardehägl","Gartenzaun"],["gebrii-eld","laut geschrien, gerufen"],["geboosd","etwas angestellt"],["Gedd'l","Patentante"],["geesch? geesch'schu?","gehst du? gehst Du schon?"],["Geis, Gais","Ziege"],["geiße","herumklettern"],["Geißel","Peitsche"],["Geißeläck","Wildes Geißblatt"],["geje, gegge","gegen"],["geje di, gegge di","gegen dich"],["Gemudd'l","Durcheinander"],["genn, gäbbe","geben"],["gebloogt","geplagt"],["Gifthaffe","zorniger, böser Mensch"],["ä Gigg'l","kleine Tüte"],["Gigl","Hochmut"],["giegse","mit schlechtem Messer schneiden"],["i muss gii","ich muss gehen, ich will gehen"],["Giifl","Stecknadel"],["Gischpl","zappeliger Mensch"],["g'lade","geladen"],["glimpfli","mit Glück"],["glinze","schauen"],["glittschi","glatt"],["Gluck","brütendes Huhn oder Schimpfwort für eine Frau"],["Gluggser","Schluckauf"],["g'sääit","gesät"],["Glumb","Lumpenzeug"],["Glure","Augen (mach keine so große Augen)"],["gmächli","langsam"],["gme-i","leutselig"],["Gons","Gans"],["Gosch","Mund"],["Großgosch","Angeber"],["Gottsacker","Friedhof"],["Graddl","Stolz"],["Guller","Hahn"],["Gudderle","kleiner Kanister"],["Guts'l","Bonbon"],["Gofe","Stecknadeln"],["Gugg","Tüte"],["gügge, gugge","schauen"],["Gugglar","Hahn"],["Gugummer","Gurke"],["Gumbe","tiefe Stelle im Bach"],["gunne","gönnen"],["ä Güütsch, ä Guutsch","Hängeschaukel"],["güütsche, guutsche","schaukeln"],["graudere","sich plagen mit der Arbeit"],["Hau, s'Höuu oder Höii","Heu, das Heu"],["Höuu / Hau mache","Heu wenden"],["Hauschdall","Heustall"],["Höuuhüffe / Hauhuffe","Heuhaufen"],["Hauptschdroß","Hauptstraße"],["Höuuwauwwe","Heuwagen"],["Haafe / Haffe","Topf"],["Hääfele / Häffele","kleiner Topf"],["Haag","Zaun"],["hääli","heimlich"],["habbich","schwierig, heikel"],["häble","flink, rasch gehen"],["häckle","mit einer kleinen Hacke fein durcharbei- ten"],["Häcks'l","Kurzfutter (geschnittenes Heu)"],["Hafekäs'","Kleinigkeit"],["Hawware","1.Hafer, 2.Rausch"],["Hix","Schwips, leichter Rausch"],["Heb-iise","Stemmeisen"],["heewe","1.hochheben und halten 2.Einen trinken"],["Ha-imet","Heimat"],["hebd, s'hebd","das hält"],["heiseri","heiser"],["He-iware","Heidelbeeren"],["hem'ma, hemmer","haben wir"],["Hemm","Hemd"],["Hend'l / Häng'l","Streit"],["hendle / hängle","streiten"],["Henn","Huhn"],["Henschi","Handschuh"],["Borbler","Tompinambur-Schnaps"],["Hew'omm'","Hebamme"],["Hewwl","Hebel, oder ungehobelter Mensch"],["Hiesl","kleines Haus"],["hiffle","häufeln, z.B. Kartoffeln mit Erde anhäufeln"],["hingenooch","hinterher, nachher"],["hinge'rumm","1.um das Gebäude herum 2.hinterrücks"],["hingerschi","zurück gehen"],["hingervir","verwirrt"],["hinne","drin im Haus, hier drinnen"],["hitt","heute"],["hobbari","uneben, die Straße ist holprig"],["Hochzi","Hochzeit"],["Hochzitter","Bräutigam"],["hocke, hock di do no","sitzen, setz dich hier hin"],["hoddlätz","verkehrt herum"],["hogge","sitzen"],["Hondkarch","Handkarren"],["Hondorg'l","Akkordeon, Ziehharmonika"],["Hooge","Haken"],["Hoor","Haare"],["hobbare","schütteln"],["hobse","hüpfen"],["hoschbli, haschbli","überhastet"],["buddle","schnell arbeiten ohne Genauigkeit"],["Huddler","hektisch arbeitende Person"],["Hu-etsimbl, Hudsimbl","Schimpfwort"],["hunds'mü-ed","sehr müde"],["Hundsbrunser","Randstein, Schutzstein an Häuserecken"],["Hunni","Honig"],["hunze","schwer arbeiten"],["Hüs'erle","Hausgang, Hausflur"],["hüss, husse","hier draußen"],["Hutzle","gedörrtes Obst"],["Hüüs, Huus","Haus"],["ich sodd'","ich sollte"],["Ihl","Eule"],["ing'binge","einbinden"],["ing'drichtere","ermahnen, belehren"],["ing'grutzelt","eingeschnurrt"],["ing'weiche","einweichen"],["ingbrenne","einbrennen"],["innerli","innen drin"],["lse","Eisen"],["Itzi","der Schlauberger"],["Itter","Euter"],["iwwar","über"],["Iwwargongsmondl","Übergangsmantel (Kleidungsstück im Frühjahr oder Herbst)"],["iwwari","übrig"],["iwwarmäßi","übermäßig"],["iwwarschiini","schattig, das Gelände liegt im Schatten"],["iwwarschbonnt","überspannt"],["iwwarziddi","überreif"],["iwwarzwärch","überzwerch (schwierig)"],["iwwel","übel, „Der nimmt mir's nit iwwel“, der trägt es nicht nach."],["jabbse","schnappen"],["jaunere, juumere","jammern"],["jemma-neii","Ausruf des Erschreckens"],["Jommerlabbe","Jammerlappen"],["juchze","jauchzen"],["jugge","jucken"],["Juggbulver","Hagebuttenfrüchte"],["Jungfer","unverheiratete Frau"],["Kabbes","Weißkraut"],["Kaff","abwertend für Dorf"],["Kapp","Mütze"],["Käpsele","1. Flaschenverschluss 2. gescheiter Mensch"],["karonse","1. jemand antreiben 2. die Meinung sagen"],["Karschd","eine Hacke mit drei Zinken (Gartengerät)"],["kauzig","ungesellig"],["Kehrwisch","Handfeger"],["kei, kai","kein (ich häb kei Zitt)"],["Kaib","gemeiner Mensch"],["Kend'l, Känn'l","Dachrinne"],["Kepfer","Kopfsprung ins Wasser"],["Keschde","Kastanien"],["kiddare","kichern, lachen Kiddl"],["Ki-echle","Küchlein"],["Kii-e","Kühe"],["Kinderschuel","Kindergarten"],["Kinds'daif","Kindstaufe"],["kinne","können"],["Gitz'lbuhne","Graupel, leichter Hagel"],["Kiwwl","Kübel"],["Klamodde","Kleider, alte Kleider"],["Klapp","Mund (halt diene Klapp)"],["Klaue","große Hände"],["Knepfler","Gehilfe des Nikolaus"],["knitz","schlau, verschmitzt"],["Knorre","1. verkrüppelter Ast 2. Knoblauch"],["Knupper","leichter Stoß"],["Koched","Maßeinheit (gerade soviel, wie man Essen braucht)"],["Kommod'","kleiner Schrank mit Schublade"],["gnoodsche","langsam gehen"],["groddefaalsch","absolut falsch"],["Kribbele","Weihnachtskrippe"],["krutze-dirke","Fluchwort"],["Kuddl'muddl","ineinander verheddelte Schnüre oder Bänder"],["Kummet","Halsjoch der Zugtiere"],["Kumpf","Behälter für Wasser und Wetzstein zum Schärfen der Sense"],["kuraschiert","mutig (couragiert)"],["Kuseng","Vetter, Cousin"],["Kuttle","Eingeweide"],["Laadsche","ausgetretene Schuhe"],["Labb","ordinärer Ausdruck für Mund (halt mol diene Labb)"],["läbbare","mit Wasser spielen"],["labbarri","dünnflüssig, oder schlaff, welk"],["läbbisch","albern"],["Lach","Pfütze"],["Lafeed","Gesicht"],["Lagg'l","eingebildeter Mann"],["Läitseil","Lenk- und Leitseil"],["läse","lesen"],["lätz","verkehrt"],["Lätzhau, Lätzhöu","große Hacke, beidseitg nutzbar"],["lätzrum","verkehrt herum"],["löuufe","gehen"],["löuwarm","lauwarm"],["lidde","läuten"],["liide","gut leiden, jemand gern haben"],["lii-eche","Heu rausziehen mit einem spitzen Haken (Höuulii-echer)"],["lii-ederli, lidderli","liederlich, schlecht"],["lii-ere","1.drehen, leiern 2.etwas umschlingen"],["liin","lasst („liin des gi!“)"],["Liine","Leinen"],["linse","mit zusammengekniffenen Augen schauen"],["lipfe","hochheben"],["noddle","rütteln"],["longe","zureichen (long ma mol des Glas)"],["Lohm'arsch","langsamer Mensch"],["Loschii","Unterkunft (frz. logis)"],["lorbare","bestrafen"],["lüdder, ludder","lauter"],["Lummele","Lende vom Schlachtvieh"],["lüt, ludd","laut"],["Lüüs","Laus"],["Magge","Fehler („der het siine …“) oder Schaden"],["mädd","fad"],["Madde","Wiesen"],["maloche","hart arbeiten"],["Mäddle","kleine Wiesen"],["Mähl","Mehl"],["Mählbab","1.aus Mehl und Wasser hergestellter Kleister 2.eine pappige Speise"],["Maidl","Mädchen"],["maije","mähen"],["mäkle","tadeln"],["malaad","krank"],["Maläschde","leichte Krankheiten"],["Maleer","Missgeschick (frz. Malheur)"],["Mänscher","abwertend für Mädchen"],["ä suwers Mänsch","Anerkennung für hübsche Frau"],["meecht","möchte"],["Meesmer","Messner, Kirchendiener"],["mehner","mehr"],["mäije, määge","mähen"],["Mäisch","gequetschtes Obst für Brennerei"],["Maischder","Meister"],["meschugge","verrückt (hehr. meschuga)"],["metzle","schlachten"],["Middele","Arznei, Medikamente"],["Engelesdropfe","\"Aechtes Wunderbalsam\" (brennt höllisch!)"],["mi-eße","müssen"],["mi-eßt","müsste"],["Migg","Bremse am Wagen"],["migge","bremsen"],["Miggedriller","Bremskurbel"],["mii-ed","müde"],["Millich","Milch"],["Minz","Kleingeld"],["mirb","mürbe"],["Mischdhüffe","Misthaufen"],["Moggele","dicker Mensch"],["moggli","dicklich"],["mampfe","kauen, mundvoll kauen"],["mongle","fehlen, entbehren"],["monnemorje, munnermorje","morgen früh"],["Montur","der ganze Anzug"],["moole","malen"],["Mooler","Maler"],["Moor","Mutterschwein"],["morje","morgen"],["Moschdkopf","Schimpfwort"],["motze","kritisieren, schimpfen"],["Mucks","geringer Laut"],["Mü-eder","Mutter"],["muffle","unangenehm riechen"],["Mugg","Fliege"],["Muggefug","Malzkaffee"],["Muggeschiß","Mückenschiss, kleiner Punkt auf einem Bild/Blatt"],["Mumpfl","ein Bissen, was gerade in den Mund passt"],["Munges","ein Mensch, der den Gruß nicht erwidert und kaum mit anderen spricht"],["munkle","geheimnisvoll erzählen, Gerüchte verbreiten"],["Mür, Muur","Mauer"],["Mürer, Muurer","Maurer"],["murgse","schlechte Arbeit machen, fehlerhaft arbeiten"],["Müs, Muus","Maus"],["müsare, muusare","mausern"],["Mutze","Kittel"],["d'r Muu","der Mond"],["müüdare, muudere","kränkeln"],["Muul","Mund"],["naa","hinab"],["Nachtihl","Nachteule"],["Nachtkrabb","Kinderschreck"],["nadiirli","natürlich"],["Naggertschisser","nacktes Kind (humorvoll ausgedrückt)"],["naggerzi","nackt"],["Näi-fade","Nähfaden"],["näije","nähen"],["Nasewasser","Geringfügigkeit"],["näwwli","neblig"],["Neegl","Nägel"],["Nej-ichkäide","Neuigkeiten"],["nemme","nehmen"],["Niggerle","Schläfchen"],["nidd","nicht"],["nidde'mol","nicht einmal („nidde'mol donkschii hat er g'seit“)"],["ni-e nix","nie etwas, nichts"],["Nied","Neid"],["niemes","niemand"],["ning'gläärd","hineingeschüttet"],["niin","neun"],["niinzig","neunzig"],["niine","neun Uhr"],["nimm","nimmer, nicht mehr"],["ning","hinein"],["ning'le-je, ninglaie","hinliegen (ins Bett)"],["nit-darwerd","es lohnt sich nicht"],["nix","nichts"],["nimutz","unwert"],["Noch'barre","Nachbarin"],["noddle","rütteln"],["Noht","Naht"],["nommedags","nachmittags"],["nongse","weinerlich, quängelig reagieren"],["Nongsgret'","Heulsuse, Jammerlappen"],["no-nitt","noch nicht"],["nooch","nach"],["noolonge","1. hinfassen. 2. höchst motiviert"],["Noowe","guten Abend"],["noowäsche","1. hinschlagen, verprügeln. 2. hinschlagen im Sinne von stürzen"],["nuff","hinauf"],["numm","hinüber"],["niwwer","hinüber"],["O lätz!","Ausruf der Erschreckens"],["o'bäffze","anschreien"],["o'binge","anbinden"],["O'gsetzter","angesetzter Schnaps"],["o menno!","bei leichter Verärgerung bei Kindern"],["o'ronze","ansprechen"],["o'schugge","anschieben"],["irnends, irnedz","an irgendeinem Ort"],["onenonder, onnenonner","aneinander"],["Ongl","Angel"],["ongle","angeln"],["Öngschd, Ongschd","Angst"],["Ongschdhas","Angsthase"],["Oüwwedeggl","Augenlid"],["Öüe","Auge"],["Owe","Abend"],["owend's, oweddz","abends"],["owwe","oben"],["Owwerdorf, Ewwerdorf","Oberdorf"],["paffe","rauchen"],["päb","nahe dran, eng an der Wand, knapp"],["patzig","nicht gerade freundlich"],["pfätze","zwicken, kneifen"],["Pfennifuchser","geiziger Mensch, > Schwabe"],["Pfiffedeggl","Schlauberger"],["Pfipfes","Halsweh, starke Erkältung"],["Pfirschi","Pfirsich"],["Pflootsch","Schimpfwort für schlampige Frau"],["Pflegl","Dreschflegel"],["Pflenzl","Pflanze, empfindlicher Charakter"],["Pflitterli","der Jüngste, der Kleinste"],["Pflueg","Pflug"],["Pflumme","Pflaume"],["Pfludd","dicke weibliche Person"],["Pfludde","Grießknödel (Grießpflutte)"],["Pfohl","Pfahl"],["Pfrimme","Ginster"],["palde","behalten"],["pluschdere","schwer atmen"],["Pläsier","Freude"],["plotze","schwerfällig hinfallen"],["plumpe","Butter machen"],["Plumpfaß","Butterfass"],["quengli","unruhig, weinerlich"],["Quengserli","kleines Kind"],["racke","schinden, abmühen"],["Raddegiggl","schlechter Schnaps"],["Raffel","Gerät zum Heidelbeeren sammeln"],["Riffe","Raureif"],["rawose","toben, herumtollen"],["reduur","zurück (retour)"],["ra-ille","1.ein Rad vor sich herrollen lassen 2.selbst schnell gehen"],["Raije, Rägge","Regen"],["Raijewädder","Regenwetter"],["raine","regnen"],["Raismateis, Rematiss","Rheumatismus"],["retzle","nach der Weinlese die noch hängen-gebliebenen Trauben suchen"],["Ring","Rhein"],["Rhingschnog","Rheinschnake"],["rämmli, rommli","Paarungsbereitschaft von Hasen (Häsin)"],["ri-edere, rudere","lenken, steuern"],["her-ri-eschdere","reparieren, ausbessern, zusammenflicken"],["riewe","reiben"],["Riffe","Raureif"],["rii-ere","hacken"],["Rombe","ein großes Stück"],["Ronze","Bauch"],["Ronzeblitze","Bauchweh"],["Rosskeschde","Rosskastanie"],["rucke","rücken, beiseite rücken"],["Rucke, Buckel","Rücken"],["Ruckkorb","Tragekorb auf dem Rücken, Rückkorb"],["rum","herum"],["rumm-drebble","ungeduldig sein, nicht still stehen können"],["rumm-grueschdle","arbeiten, suchen, ordnen"],["rumm-scheese","viel unterwegs sein mit dem Fahrzeug"],["Rumpfl","Falte"],["rumpfle","zerknittern"],["rumrii-ere","rühren mit dem Kochlöffel"],["Ri-eb","Kopf, oder Rübe"],["Rüsch","Rausch"],["Rutznoos'","Nasenschleim"],["s'Fir","das Feuer („ich mach's Fir“)"],["S'iwwl","das Übel"],["S'Grimme","Bauchschmerz"],["s'longt nid","es ist nicht genug („s'longt hinge un vorne nid!“)"],["s'pressiert","ich bin eilig"],["sa, g'säit","sagen, gesagt"],["sääije","sägen"],["Sackdüech","Taschentuch"],["Säich, Soaich","Gülle"],["Säichbrie, Soaichbriie","1. Gülle 2. schlecht schmeckendes Getränk"],["säiche, soaiche","1. stark regnen 2.Wasser lassen (urinieren)"],["sakramoschd","Fluch"],["säll","jenes"],["Sawackl","Rausch"],["schäbs","krumm"],["Schädde","Schatten"],["schalde","schieben"],["schasse","fortjagen"],["Schbicher","Speicher"],["Schbinatwachtel","Schimpfwort für dummes Weib"],["Schbonnbengl","ein starker Stab oder Stecken zum Anziehen einer Kette oder eines Seils"],["schbood","spät"],["Schärwe","Fasnachtsküchle (in Butter oder Schmalz gebratene Hefeteigstücke)"],["Schbrissl","kleiner Holzsplitter in der Haut"],["Schdäät","Holztreppe"],["Schniitzer","Oberlippenbart"],["schnarmüle","extrem sparen („Wenn man sich nur das Nötigste leisten kann“)"],["schnipfle","mit Schere oder Messer kleine Stücke schneiden"],["Schnoog","Schnake, Stechmücke"],["schnuddle","schnell und undeutlich sprechen"],["Schnuffl","abwertend für Mund"],["schlurfe","beim Gehen die Füße am Boden entlang ziehen"],["Schnützer","Oberlippenbart"],["schoddle","schütteln, schaukeln"],["schoofl","gemein, fies"],["Seng-gl","zur Rede stellen (in den Senkel stellen)"],["Schopf","Schuppen"],["Schpaltklotz","Spaltklotz"],["Schplien","leicht verrückt, Ideen die man nicht verwirklichen kann (engl. Spleen)"],["Schuckkarch","Schubkarre"],["Schwall","kleine Böschung, Randeinfassung eines Rebstücks"],["schwalle","undeutlich reden"],["schwarde","schlagen"],["schwätze","reden"],["schwong-ge","leichter Rausch"],["schwonze","affektiert gehen"],["Seggl","unbeliebte männliche Person"],["Säli","Säge"],["Säije","Segen"],["Sengenesl","Brennnessel"],["sengle","sich an Brennnessel verbrennen"],["Sepp","Josef"],["si-eß","süß"],["simmer","wir sind"],["Simbl","Dummkopf"],["Sind","Sünde"],["sing","seinem"],["sinniere","grübeln"],["suffe","saufen"],["Süffkutl","Säufer"],["Suh","Sohn"],["Sunni / Sunndi(g)","Sonntag"],["sunndis, sunnigs","sonntags"],["sunschd","sonst"],["Sunn","Sonne"],["sür, sur","sauer"],["Süre-Buhne","Standbohnen"],["Sürrompfer","Sauerampfer"],["Suume","Samen"],["Tranfunzel","1. langweiliger Mensch 2. schlechtes Licht Lampe"],["tri-ele","sich verkleckern"],["trotte","Auspressen der Trauben oder Äpfel"],["trottle","langsam gehen"],["Trottwa","Bürgersteig, Gehweg (fr. trottoir)"],["truerig","traurig"],["uffenonder, uffenonner","aufeinander"],["uff","auf"],["Uhmed","Öhmd, zweite Heuernte"],["ufmüpfi","aufmüpfig"],["uff'risse","aufreißen"],["uff'schdipfle","aufwiegeln"],["uff-are","auf einer (Bank)"],["Ugeziffer","Ungeziefer"],["uh'längschd","unlängst"],["Uhmues","kleine Probleme bewältigen"],["um'mache","1. Konkurs anmelden 2. einen Baum fällen"],["um'moddle","umändern"],["umknaggse","Knöchel vertreten"],["ungerschi","hinab"],["ungerm","unterm"],["üs'däsche","aus der gekochten Kastanie mit den Zähnen den Kern herausquetschen"],["üs'schbodde","verspotten"],["Üsbrechdolder","junge Seitentriebe, die ausgebrochen Yrerden am Rebstock"],["üsmällige","ausmelken"],["üsrüme, usrume","ausräumen"],["üsse, usse","außen"],["uuliedi","lästig, unangenehm"],["verleid, verdleid","ängstlich, vor dem was kommt"],["va'budse","1. alles essen 2. nicht ertragen können"],["va'gliggare","erklären"],["va'ebblt","an der Nase herum geführt"],["va'schdegglt","versteckt"],["va'zehle","1. erzählen 2. falsch zählen"],["verdrebblt","zertreten"],["verhutzlt","ausgetrocknet"],["Vedderleswirtschaft","Machenschaften, nicht legal"],["verhunze","ungeschickt etwas kaputt machen"],["versure","versauern"],["vorne-no","vorne dran"],["Wöuuw","Waage"],["Weschbl","Wespe"],["wissle","weiß tünchen, weiß anstreichen"],["wem-ma","wenn wir"],["Werdi","Werktag"],["wie-d widd","wie du willst / deine Entscheidung"],["Wiede","Weiden"],["wissawie","gegenüber (vis-a-vis)"],["Wissbaam","lange starke Stange, um die Ladung von Heu oder Stroh fest zu zurren"],["Wissbaamschlupf","Spezieller Knoten für den Wissbaam"],["wewware","herumfuchteln"],["Wöuw","Waage"],["d'Wohret","Wahrheit"],["wurgse","hoch würgen"],["wuhne","wohnen"],["Wunnerfitz","neugierige Person"],["Wäscher","enorm großes Ding, Tier oder Mensch"],["Waldtrauf","Waldrand"],["womse","prügeln"],["Wauwe","Wagen"],["Wauweseil","Wagenseil"],["wegge-dem","wegen dem"],["wegge-mir!","meinetwegen"],["Wäll, Räwäll","Reisigbündel, Rebholzbündel"],["wällig","welk"],["Wällebengl","Holzknüppel"],["Wälschkorn","Mais"],["wemmer","wenn wir"],["wärre","werden"],["Wärr","Maulwurfsgrille"],["Werschi","1. Wirsing 2. Kopf (bekommsch glich eine uff der Werschi)"],["wäddare","schimpfen"],["Wiewer, Wieber","Frauen"],["wu","wo"],["wuher","woher"],["Wurb","Sensegriff"],["omme schiene Daa","irgendwann"],["zemble","streiten"],["zingsle","zündeln, mit Feuer spielen"],["Ziringe","Flieder"],["Zischdi","Dienstag"],["ziddi","reif"],["Ziddung","Zeitung"],["z'letschd","zuletzt"],["z'nachd","nachts, in der Nacht"],["zottle","schlendern"],["Zottel","verklebte Haare"],["zowle","zupfen"],["Zeigs","Zeug"],["zomme","zusammen"],["Ziwl, Zibbl","Zwiebel"],["Zornigigl","zorniger Mensch"],["zwiwle","schikanieren"],["zwazli","unruhig, zappelig"],["verschachere","verkaufen, tauschen"],["buche","hauchen oder keuchen"],["Borbel","Haardutt"],["verkassemaduggle","für etwas verwenden"],["rumm, numm","von einer Seite auf die andere"],["z'letschd, z'erschd","zuletzt, zuerst"],["ehnder, schbäder","eher, später hingenoch"],["vornuus","voraus"],["verlööwe, verlogge","nicht wahr, erfunden und erlogen"],["versaichd, versoaicht","die Hosen voll mit Dickes (Urin + Stuhl)"],["ruff, raa","rauf, runter"],["hingevier","durcheinander"],["verhuddelt","zerzaust"],["herre-noh","hin und her"],["drumm-rumm","drum herum"],["fadegrad","sehr genau"],["verschdesch?","hast du verstanden?"],["hodlätz","verkehrt"],["villiechd","vielleicht"],["hähli","leise, unbemerkt"],["munner-morje","morgen früh"],["nochenonner","nacheinander"],["Schdopfe","Stöpsel aus Kork"],["Ähä","Ja"],["Hä-ä","Nein"],["irridiridi?","verwirre ich Dich?"],["Hagotzack","Herrgott, Sakrament, Nochemol"],["dipfelesglich","identisch, koinzident"],["nebbeznu's gonge","fremd gegangen"],["giehn vunond!","auseinander, Ihr Streithähne!"],["(i-)Dipfelesschisser","Pedant"],["Grabbenoddler","Störrischer alter Mann"],["Bruddler","Beschwerdeträger"],["nongse","wehleidig klagen"],["mudere (er mudert ä bissel)","erkältet sein / er laboriert an einer leichten Erkältung (Männergrippe)"],["ebbes onners","etwas anderes"],["iiemes","Jemand"],["niiemes","Niemand"],["ebbs rechts","hochwertig"],["Debbich","Tagesdecke auf dem Bett"],["Eberschde","Haueneberstein"],["Sondwiir","Sandweier"],["Helse","Hügelsheim"],["Balli","Balg"],["Kuppene","Kuppenheim"],["Raschdi","Rastatt"],["Eeschdreich","Österreich"],["lidderli","schlecht, liederlich"],["saggzement!","Sack Zement, fluchende Verballhornung von Sakrament"],["d'Händ im Sack","die Hände in den Hosentaschen"],["Luugebiddel","Lügner"],["Labbeduddel","Nichtsnutz"],["Siidjohn","Hinterlistiger Mensch"],["Hondhebetz","1. Griff 2. Handlauf am Geländer"],["allefurzlong","andauernd, in kurzen regelmäßigen Abständen"],["Babbedegglschachtl","Karton"],["Gnitzer Schdinker","Gerissener Hund"],["Schierdor","Scheunentor"],["Awwa!","1. Achwas, hör bloß auf! Das gibt es doch nicht! 2. Natürlich nicht!"],["Ibbergongsjäggel","Halbdünnes Jäckchen für zwischen den Jahreszeiten"],["Rieberessel","Unsensibler Mensch"],["Rupfiggel","Frecher Kerl"],["Dunnerweddel","Störrischer Mensch"],["Malefitzdeifel","Unruhestifter"],["Saddänner","Satansbraten"],["Schlabbedengler","Nichtsnutz"],["Sakramoschder","Unruhestifter"],["Letzhau","Weible Nichtsnutzin"],["hottlätz","verwirrt, verkehrt herum"],["Budderschwämmlesupp","Klare Suppe mit Butterklösschen"],["Schnitzbierlebaam","Obstbaum mit kleinen Mostbirnchen"],["gsi-si","gewesen sein"],["z'fir gsi-si","er/sie ist (das Tal) vorgelaufen"],["Hä?","Wie bitte?"],["Sülz","Pansen"],["gebrennde Mehlsubb","Armenessen"],["Wurschdsubb","ich bin jo au nitt uff der Wurschdsubb herg'schwomne"],["Schunke","Schinken"],["Eenteköpfer","Regionalzug"],["Haugoogele","Nicht der Hellste"],["Haderlump","Betrüger"],["Scheereschliffer","Scherenschleifer (Schimpfwort: keine vertrauensvolle Person)"],["Honnewaggel","nicht erntzunehmende Person"],["Schoofseggel","Depp"],["Brunstulp","blöde Kuh"],["Schlabbedengler","durchtriebener Nichtsnutz"],["Hoiblümler","Depp"],["Lötseggel","Depp"],["Hudsimbel","arroganter Depp"],["Dirmel","Depp"],["Grasdaggl","Depp/Dackel"],["Regimentsmarie","Familienoberhäuptin / Kommandeurin"],["d'Lefze hänge lasse","traurig sein"],["ebbs bessers","hochnäsige Menschen"],["umenond","umher"],["Staffel","Steintreppe im Aussenberrich"],["Stäh","Holztreppe im Innenausbau"],["Kirchestaffle","klassischer Dorftratsch-Treff"],["rätsche","tratschen"],["rätze","aufstacheln"],["reggene / reene / rain","regnen"],["Katze raa mache","Unwetter"],["bäbbig","klebrig"],["bädschnass","triefend nass"],["bussiere","flirten"],["Griesse","Kirschen"],["Kirschde","Kirschen"],["Dalle","Beule"],["Gluggser","Schluckauf"],["Homme","Hügel"],["Ladschi","großer/ungehobelter Mensch"],["ludd","laut"],["Mäni / Mändi","Montag"],["Miierle","kleines Mäuerchen"],["Muggesäggele","sehr geringes Abstandsmass"],["noddle","wackeln, rum reißen"],["Päper","Blasinstrument"],["pfuuse","beleidigt sein"],["schelle","klingeln"],["schbachdle","gierig essen / verschlingen"],["tripple / drepple","drängeln"],["Trottwar","Gehweg (frz.: Trottoir)"],["Tschoobes","Jacke, Kittel, Mantel"],["ummesunschd","umsonst"],["uusruume","ausräumen"],["verbuzze","hinunterschlingen"],["verdruggd","schüchtern, verklemmt"],["verseggle","veräppeln"],["wahrschiens","wahrscheinlich zustimmend"],["zabbeduschder","totale Finsternis"],["Abord","Toilette"],["Bolle","Kugel"],["Schnoog","Schnake"],["Billeddel","Ticket, Fahrschein"],["ä Maleer","Malheur"],["Moores","Angst, Furcht"],["aschnide / oschnide","anschneidend (Kuche)"],["Alla nott","Also dann,…"],["Baggaasch","Lumpenpack"],["s'bressiert","es ist eilig"],["ä bäbbigs Gutsl","1. klebriges Bonbon 2. anhängliche Person"],["blotze lasse","fallen lassen"],["daube Funzel","1. Taschenlampe 2. unterbelichtete Person"],["forzdrogge","sehr trocken"],["gruuschdle","herumkramen"],["Grabb","1. Rabe 2. sehr hässliche Person"],["Geggerle","(Halbes) Hähnchen"],["Gääleriebe","Karotten"],["geschterd","gestern"],["Vurgsjohr","letztes Jahr"],["hogge","sitzen"],["Kusseng","Cousin"],["Krizweh","Rückenschmerzen"],["lubfe","heben"],["Muggedatscher","Fliegenklatsche"],["malaad","krank"],["Noobett!","Einen schönen guten Abend zusammen!"],["noohogge","hinsitzen"],["Ranzepfiffe","Bauchweh"],["pfetze","kneifen"],["Pederli","Petersilie"],["Schnittli","Schnittlauch"],["Schlabbe","Hausschuh"],["Sunnewirbele","Feldsalat"],["schnuufe","atmen"],["selles, sell","dasjenige"],["seller","derjenige"],["Salli!","Hallo!"],["Mach kei Fürz!","Mach keine Dummheiten"],["Schwätz kei Babb!","Erzähl mir keine Märchen!"],["G'schpraddel","1. Zeugs 2. Theater machen"],["D'Sun schingt schu long!","Zeit zum Aufstehn!!"],["Höuwöuwedissel, Hauwauedissel","Heiwagendeichsel"],["hingerschi","rückwärts"],["virschi","vorwärts"],["Gawwel","Gabel"],["Grutzebibbelefasenacht!","Fluch"],["Goschmussi","Mundharmonika"],["aaner päpere","einen Heben"],["hafferes ho'","betrunken sein"],["longe Haxe","langes Gebein"],["Klepperle","magere Person"],["guudsche","mit dem Stuhl wippen/schaukeln"],["Sackrattepfetzer","Frauenheld, Hallodri"],["Fuss","gesamter Beinbereich, vom kleinen Zeh bis zum Oberschenkelhalsknochen"],["Klepperkarch","klappriges Fahrrad/Auto"],["(„X“ wie) Xongverein","Gesangverein"],["(Schutzblech) kleppert","Schutzblech klappert"],["Streffer","1. Streif-Kratzer 2. Strafzettel"],["Schnoogeloch","sumpfiges Wasserloch/Wiese"],["schlorbe","schlurfen"],["Badwonn'","Badewanne"],["Breide Nuudle","sind die bessere Spätzle"],["Schpargeddi","importierte Nudelspezialität"],["Brotesoß'","wichtigste Essenszutat"],["Hunni","Honig"],["Hunnimugge","Bienen"],["Schalkarch","Schubkarre"],["dreiseggelfetze","17:45h"],["Viertelsechse","17:15h"],["zehn nach Viertelsechse","kurz vor halb sechs (17:25h)"],["uffbasse","1. Achtung! 2. Schmiere stehen"],["dusche","austauschen"],["Licht abmache","Licht ausschalten"],["Schesslong","Sofa"],["Paraplü","Regenschirm (frz.: Parapluie)"],["Mugg'","Stubenfliege"],["G'schmeissmugg'","Schmeißfliege"],["Schopf","Schuppen, Nebengebäude"],["Gugglfuri","unnötiger Aufwand"],["uu-gaddi","groß & umständlich zu heben (z.B. ein Behältnis)"],["ebbene","ungefähr / „an die (z.B. hundert)“"],["Schneggehiesl","Schneckenhäuschen"],["Uppsalla!","Hoppla!"],["hasch Mugge?","Geht's Dir grad nicht gut?"],["Grumbiere","Kartoffeln"],["Quetschekuuche","Zwetschgenkuchen"],["Simbl","Depp"],["Fierowe / Fierobett","Feierabend"],["Schlecksl","Konfitüre"],["d'r Budder","die Butter"],["Ebberdorf","Oberdorf"],["Ungerdorf","Unterdorf"],["d'r Homme nuff","den Hügel hinauf"],["dribberna-g'schdürzt","hinuntergefallen"],["suur's Sprudl","Mineralwasser mit Kohlensäure"],["si-eß' Sprudl","Limonade"],["Dallewatscher","Depp"],["Grumbiere no'hängge","Kartoffeln aufsetzen (zum Kochen)"],["Hundsbrunser","Schutzstein am Haus gegen urinierende Hunde"],["Hornschröder","Depp"],["Baggewatsch","Ohrfeige"],["Watschebaam","„Watschenbaum“, eine ganze „Tracht Prügel“"],["Wasserstei'","Waschbecken, Spülbecken (aus Stein)"],["juumere","jammern"],["Kälbl","kleiner Junge, meist etwas wehleidig"],["nongse","ständiges jammern, plagend"],["Bloog","1. Gruppe von Menschen 2. Menschheitsschicksal, Plage, 3. abwertend für Kind"],["(Rum-) Nongser","Person, die anderen Mitmenschen jesusmässig auf die Nüsse geht"],["sakramentsmässig","Synonym: unglaublich, tierisch,"],["ä Fidzele","Badische Masseinheit für „ein ganz kleines Stückchen“"],["Kawenzmonn","riesiger Mann, evtl. mit großem Bauchumfang"],["Morzdrum","korpulente Frau, gemeinhin auch gerne mal als „Waschweib“ bezeichnet"],["MortzAtzventzkrontzkertz","Wort mit 5 „tz“"],["Achduschande","stärker gemeinter Ausruf für „Hoppla“"],["ujuuses","achherrjemine"],["Ulschder","schwerer Wintermantel aus Tuch/Wolle"],["Boddschamber","Nachttopf, franz.: „pot de chambre“"],["(rum-) schugge","(herum-) schubsen"],["ra'bengle","1. herunterpurzeln 2. Baumobst ernten"],["Suuribbel, Süüriwwel","säuerlicher Most, qualitativ nicht ganz aus dem oberen Regalfach"],["Uffsatz schriewe","Aufsatz schreiben (Schulfach „Deutsch“)"],["Hänglmoschd","minderwertiger, streitstiftender Most"],["hängle","streiten"],["pfetzen","kneifen"],["ä Pfetz","eine Kneifzange"],["lehn mer e Mark!","unglaublich, zum Kuckuck! (da leih' mir doch einer eine Mark!)"],["schwätz mer keinfünf Mark in d'Dasch!","Erzähl mir keine Geschichten"],["schwätz kei Babb","red kein Blödsinn"],["pfupfere","sich ärgern („dess pfupfert mi jetz doch!“)"],["fuchse","1. sich ärgern („dess fuchst mi jetz doch!“) 2. Münzspiel an der Hasuwand & Boden"],["ujuuses, do worz pfuuse","Eieiei, das wird noch Ärger geben"],["kiiwiedi","wütend, zornig (wie eine Kuh)"],["(macht mi) ronndeesi","das regt mich tierisch auf"],["zabbeduschder","wirklich sehr dunkel"],["Luffbump'","aufgeblasener Taugenichts"],["Schilleeweschdl-Bruschddiechl","Brusttuch einer Gilet Weste (Mode)"],["blärre","weinen"],["Griewe","ausgelassene Speckwürfel"],["Daig-aff'","eingebildeter Schnösel"],["Hott Vollee","Haute Volé, Elitäres Gesinde"],["durchvor","Richtungsangabe: Das Dorf/Tal vor laufen"],["durchnuff","Richtungsangabe: das Tal in Richtung hintere Ecken durchschreiten"],["dribbernuff","Richtungsangabe: den Hügel hochschreiten"],["dribbernibber","Richtungsangabe: über eine Brücke das Gelände wechseln"],["dribberna'","Richtungsangabe: hinunter, von wo auch immer"],["lädschi","der Salat ist schon etwas „drüber“"],["wieschd","wüst, hässlich"],["än wieschder Grabb","ein hässlicher Vogel, keine attraktive Frau"],["JesmandJosef!","Kurzform: Ausruf der Verzeiflung/Verwunderung: Jesses, Maria und Josef!"],["obbedobbe, owwedowwe","droben"],["Triewle","Träubchen"],["Truuwe","Trauben"],["Gitzelbuhne","Graupel"],["Katze ra g'macht","sehr regnerisch, Schlagwetter"],["Millich-Hiesl","Milchsammelstelle"],["wie ä g'sengte Sau","sehr schnell, Raser"],["Ferz mit Krigge","Blödsinn"],["nimme do sing g'sehne","nicht mehr da"],["Noochg'schwischderking","Neffen & Nichten"],["Noog'schwischderkuhkälbl","Umschreibung einer Person mit sehr komplexen Verwandtschaftsverhältnisse"],["leggmi om hemm","Ja, leck mich am Hemd"],["Daagdieb","Gauner"],["Mischdlach fiehre","Mist ausfahren (auf den Acker)"],["Geggerle","(halbes) Hähnchen"],["bräche (z.B. Buhne)","pflücken (z.B. Bohnen)"],["sodde","sollten"],["schiints","wahrscheinlich"],["dozmols","damals"],["allewiel","ständig"],["als","immer"],["alle Dä long","andauernd, jeden Tag"],["nirnedz","nirgendwo"],["wungerfitzi, wunnerfitzi","neugierig"],["Muggedatscher","Fliegenklatsche"],["Hosseschisser","Angsthase"],["rumfuuchtle","gestikulieren"],["Maidle","Mädchen"],["Zwuggel","kleiner Mensch"],["ä Gugg","eine Tüte"],["adjee","Adieu, Tschüss"],["vergelschdere","jemanden erschrecken"],["debigsisi, debigwä","dabei gewesen sein"],["gsi, gwä","gewesen"],["Pferrschi","Pfirsiche"],["hebe","halten, nicht lupfen"],["hingervürschi","verkehrt herum"],["Erdepfelbabb","Kartoffelbrei"],["ibberzwerch","aus der Reihe tanzend"],["letzrum","verkehrt herum"],["umenondergingele","Arbeit vortäuschen"],["knaue","hinknieen"],["Froschgöschel","Löwenmaul"],["schiebutzi","genieren"],["Gudderle","kleiner Kanister"],["Mädelschmegger","Mädchenschwärmer"],["ä Pfludd","eine stillose blöde Kuh"],["bäffze","jemanden anschnautzen"],["bschnodde","zu enge Kleidung"],["Bätschlach","Wasserpfütze"],["bludd","nackt"],["Hilbetritsche, Elwetritsche","Vogelähnliches Fabelwesen"],["Moo","Mann"],["kroddefalsch","grundverkehrt"],["Glumb","altes Zeug"],["er duurt mi grad","ich bedaure ihn"],["Graddel","Arroganz"],["Acherenermerer","Einwohner von Achern (verhaspelt)"],["Balles","wie Fussball, bloß ohne Regelwerk"],["baffiesi","barfuß"],["binond","beieinander"],["Zudegetz","Bettdecke"],["Bälljer Blosarsch","Fabelwesen aus Balg (bei Baden-Baden)"],["nackerzi","nackt"],["Omlett","Pfannkuchen"],["verklepperte Eier","Omelett"],["obbenuus stie, obbenuus gugge","räumlicher Überstand in die Höhe"],["Honnewaggel","nicht ganz ernstzunehmende Person"],["Ooschdere","Ostern"],["Wiehnaachde","Weihnachten"],["Neijohr","Neujahr"],["neier Karch","neues Auto"],["Oohänger","Anhänger"],["Tschoobes","Jacke"],["allefurzlong","andauernd"],["Moschdkopf","Quadratschädel"],["giegse","quietschen"],["o'g'stoche","Rausch haben"],["ra'bisse","runterbeißen"],["Naijohrsbratschel","Neujahrsbretzel"],["Bratschel","Bretzel"],["Mutschle","Einback in der Weihnachtszeit"],["muulfuul","nicht gerade gesprächig"],["schwätz odder schiß Bustabe!","Rede mit mir!"],["numme nit huddle","nur keine Eile"],["needi","nötig"],["uuneedi","unnötig"],["mengsch?","meinst Du wirklich?"],["bruddli","unzufrieden sein"],["Hemmglonker","Mensch im Nachthemd"],["ä weng","wenig"],["awuuschdle","im Dreck wühlen"],["arri","sehr"],["Wasserreserwa","Wasservorrat der Gemeinde"],["Schisskribbl","nerviges Kind"],["ä Schlapp","Tratschweib, meist bösartig"],["ä Schletzmatretz","Tratschweib"],["Huuschdeguudsel","Hustenbonbon"],["bäbbigs Guudsel","1. klebriges Bonbon 2. anhängliche Person"],["Schlotzer","Süssigkeit am Stiel"],["schlotze","ablecken"],["Schdimpele","kleiner Stumpen"],["schiine King","gutaussehende, teils goldige Kinder"],["Schlenzer","Riß"],["schlenze","1. etwas aufreißen 2. schlendern"],["schlengere","schlenkern"],["Schlawiddi","Kopfhaar"],["schlombare","unordentlich sein"],["Schlorum","geringschätzig für Habseligkeiten"],["schmecke","riechen"],["Schdubb'","Wohnzimmer"],["Schdrupfer","Schrubber"],["schdupfle","frotzeln, aufrührig"],["schdibarre, abschdibarre","stützen, abstützen"],["Scheeß","Chaise, Transporthilfe, großes Korbgefleicht mit Rädern"],["Märkscheeß","Marktchaise, Transporthilfe,"],["schbränze","gießen"],["Schbicher","Speicher (Lagerort, keine Gigabite)"],["Schbinnhuddel","Spinnennetz, -faden"],["Sackduch","Taschentuch"],["schäbs","krumm, schief"],["Rupfl","ein keckes Mädchen"],["Brodmehlkuche","Artverwandter vom Flammkuchen, oft mit Kümmel"],["Pläsier","Freude"],["Pfloodsch","schlampige Frau"],["achde","Acht Uhr"],["Käpsele","1. Flaschenverschluß 2. gscheiter Mensch"],["Konsch'ebbser","ein geschicklicher, gescheiter Mensch"],["verhunze","schlecht gearbeitet, Ergebnis ist Murks"],["innerli","innerlich"],["d'Itter","die Euter"],["ibberg'schnabbt","verrückt geworden"],["hopse","hüpfen"],["g'schdeit","ersteigert > 321... meins!"],["Dissl","Deichsel"],["drille","drehen"],["dräge, dräje","drehen"],["driggle","trocknen"],["drii-ele","verkleckern, tropfen lassen"],["dresche","schlagen (kommt vom Getreide schlagen)"],["diffesill","diffizil"],["dirmli","schwindelig"],["dischber, duschber","Dämmerlicht, recht dunkel"],["Do'riß","Tannenreißig"],["dichsle","steuern, lenken"],["Bubbescheeß","Puppenwagen"],["Kingerscheeß","Kinderwagen"],["brunse","urinieren"],["brosel nit","mach keine Brosamen"],["mir briche","wir brauchen"],["ich brichd","ich bräuchte"],["Bosse mache","Dummheiten machen"],["Bogsgichder","Angstzustände"],["Gichder","Angst"],["Blaffo","Zimmerdecke (frz.: plafond = Decke)"],["abschnabbe","fast sterben"],["ins Schisse mie'ße","seines Stuhlgangs erleichtern"],["Logus, Lokus","Toilette, Abort"],["Abord","Toilette, Lokus"],["zaggere","pflügen"],["zemble","streiten"],["Wackes","großer Stein"],["welle","1. welche? 2. wollen"],["Wochedelbl","Mumps"],["Wurb","Sensegriff"],["Wißwing","Weißwein"],["verzwatzle","verzweifeln"],["lehre","lernen („Was lehre denn dir in dr Schul?!“)"],["verroozelt","angebrannt"],["verkassemaduggle","Regelwerk erklären"],["verblembere","vergeuden"],["verhutzlt","ausgetrocknet"],["verläbbere","Wasser oder Most vergeuden, verkleckern"],["dodazunuus","hinaus"],["ummoddle","umändern"],["uh-längschd","vor kurzem"],["uffmuggse","aufmüpfig"],["uuf'gmutzt","aufgeputzt"],["uff'gschieft","aufhetzen"],["uff der Sau fort ritte","unerträglich, macht mich wütend"],["verbrunse","aus dem Staub machen"],["u'gschbitzt","ungespitzt (in den Boden schlagen)"],["Gnoodscher","sehr langsam arbeitende Mensch"],["kei Fiduz","keinen Mut"],["Weschbls'neschd","Wespennest"],["Pfiffedeggel","durchtriebener Mensch"],["Bardl","„der“ Bartl - wo anderen zeigt, wo man den Most holt"],["Hau hunge","Ermahnung zum still sein (nott isch d'Hau hunge!)"],["gebrennte Mehlsupp'","Armenessen (wirklich arm)"],["heggerisch","genervt, ärgerlich, ungeduldig (kommt von Friedrich Hecker, Anführer in der Badischen Revolution)"],["machmol s'groß' Licht o'","Die Deckenbeleuchtung einschalten"],["Buurekirwe","Stilistisch „wilde“, nicht passende Kombination (Deko, Kleidung,…)"],["Matthä om Ledschde","aussichtslose wirtschaftliche Situation"],["s'Grimme","Bauchschmerzen"],["in da Sailer häng'ge","Traurigkeit empfinden"],["d'Schwermut","heute: Depression"],["d'Schwindsuucht","1. Tuberkulose 2. antriebsloser & apathischer Zustand"],["Irus / Schilling","Einachser, landwirtschaftliches Fahrzeug"],["ins Schnurre gieh'","An Fastnacht zum Schnurren gehen"],["wie s'Kätzl om Buch","„als ob man das Kätzchen am Bauch krault“: etwas Wohltuendes, Angenehmes (Gutes Essen, Kompliment, nach langem Arbeitstag…)"],["raubauzi","harter, mühsam zu kauender (Endivie-)Salat"],["do stimmt's doch daheim schu nimm'","da fehlt komplett die „gute Kunderstube“ (Erziehung, gutes Betragen)"],["konsch' mol d'Gosch halde jetzerd?","Kannst Du bitte endlich mal still sein?"],["Salli!","Hallo, schön Dich zu sehen, wie geht es Dir?"],["Taak!","Schönen guten Tag!"],["Moorje!","Gott zum Grusse und einen guten Morgen!"],["(nott abber) Adjee Hut!","abwinkend: dann kannst Du es vergessen"],["Gudnaacht","Gute Nacht!"],["nodd hald nitt!","Dann eben nicht"],["Leggmi'omKabbg'schisse","ördinäre Version für: Heieiei..!"],["In d'Schissgass' komme","Schwierigkeiten bekommen"],["uusg'riichd werre","Kannst ihm/ihr ausrichten, dass…"],["uff'm Schnäpperle hocke","ganz knapp, am vorderen Ende der Sitzfläche sitzen"],["Der hat anoch kei Besse' kabbudd'g'fegt","Ein Mann, der sich vor der Arbeit drückt"],["ä gnizz' Mensch","Frau, Mädchen, entweder faul oder durchtrieben"],["i kennd' grad Lumbe kozze","enttäuscht und wütend sein"],["fahre wie ä g'sengte Sau","rasen"],["nodd abber ab ins Guschee!","dann aber schnell ab ins Bett!"],["onnfirsich","an und für sich"],["desledschd","vor kurzem"],["woischwie'i'mein","unnötges Füllwort ohne Sinn und Verstand"],["wemm g'heersch Du?","Wer sind deine Eltern?"],["ingbreche","einbrechen"],["ä g'mähgde Madd","eine sog. „gemähte Wiese“ (>> Heimspiel, mit links)"],["Schwoobeseggl","ganz schlimme Beleidigung - wünscht man wirklich Niemandem"],["Trottwarmaidel","Dirne"],["Haagsaicher","Schimpfwort, tendenziell für Lehrer"],["o'ziege, o'zieje","anziehen"],["Schruuwezieger, Schruuweziejer","Schraubendreher"],["Mädelschmegger","Mädchenschwärmer"],["uusschlenkere","ausschütteln"],["Buurehooge","Anhängerkupplung am PKW"],["Hooge","Haken"],["Krutzebibbelefasenacht","halb verniedlichender Fluch"],["wißle","weißeln, weiß anstreichen"],["glichli","identisch"],["ebbs Klaans kriege / krieje","schwanger sein"],["Zuggerwadd'","Zuckerwatte"],["wadde","waten, gehen"],["d'r Homme na'wadde","den Hügel hinunterlaufen"],["d'r Baam nuff'kraddle","den Baum hochklettern"],["dabbe","gehen"],["d'Zitt dodschla'","die Zeit totschlagen"],["Gäleriewe","Karotten, Möhren"],["Kirschdeplotzer, Griessplotz","Kirschkuchen"],["Luffballoo","Luftballon"],["Klinglbiddl","Klingelbeutel"],["Häxebässe Offeloch","Auszählreim"],["Saläädl","kleine Portion Salat"],["Kardeiserklees","Kartheußerklöße, Armer Ritter"],["Räppskischd","altes kleppriges Auto"],["plotzelosse","fallen lassen"],["Spächele","1. Anfeuerholz 2. dürrer Mensch"],["Nommesdaa","Namenstag"],["do schdaibt's bees'","da liegt vieles im Argen"],["Zoahraffl","Person mit einer Zahnlücke"],["hi'ene Gwäxhuus'schieb","kaputte Gewächshausfensterscheibe"],["roaidle, durchg'roaidlt","schütteln, durchschütteln"],["im Sepp sing Sogge","Josef's Socken"],["hiie","kaputt"],["Huugeduubl","Volldepp"],["hän se g'iehbt","haben sie geübt"],["s'isch schu schiie","es ist schon schön"],["zommezehle","addieren"],["abziege, abziehje","subtrahieren"],["Furzwurzel","ständig umtriebiger Mensch"],["Hondorgler","Handharmonikaspieler"],["Schwitzer","Schweizer Eidgenosse"],["s' Äckerle zackere","den Acker pflügen"],["Haschee","Hackfleischsauce zu Grumbeere, Nudle oder Spargeddi"],["Gaißhäddele","Ziegennachwuchs"],["rätzle","beobachten, das wachsame Auge des Feldhüters"],["schdrimmfi","nicht barfuß, sondern mit Socken an"],["bäffzge","granteln"],["Schisshuffe","zum Beispiel Hundekot"],["Dumme","Daumen"],["verblämbere","unnötig Zeit verlieren, unbedarft Geld ausgeben"],["mansche","matschen"],["Kluftemichl","fader Zeitgenosse ohne Courage"],["King unn Keggl","Kind und Kegel"],["Knäckes","kleine Junge"],["Duddele","leichter Schwips"],["ebbes","Universalwort für etwa und jedes"],["middelning","mitten hinein"],["Bludde","nicht bedecktes Hinterteil"],["Selle","badisches Universalpronomen, abwertend für Frau"],["Schiebiddel","schüchterner Zeitgenosse ohne Selbstbewusstsein"],["zobble","rabiat an den Haaren ziehen"],["wussle","wuseln"],["Baddscher","(Teppich)-Klopfer"],["Hiffele","kleines Häufchen"],["Miggle","sehr kleine Fliegen"],["Häddele","kleiner, süßer, unbeholfener Tiernachwuchs"],["binnond","beieinander, der ist gut beieinander"],["hirnwiedi","emotional unguter Mentalzustand"],["omusche","anziehen"],["schäpps","schief"],["Schbennzer","Mode: Spencer"],["schinnond","schüchtern"],["winsch","schief, in sich verdreht"],["doohrgle","torkeln"],["Gluckser","Schluckauf"],["Gohgelles","Blödsinn (machen)"],["Heri","Hering"],["hoori","haarig"],["wunnerfizzi","neugierig"],["z'stroaich","gut miteinander auskommen"],["Zwu","Zwei, bei weiblichen Begriffen"],["Zwie","Zwei, bei männlichen Begriffen"],["Firlefonz","Blödsinn"],["gruuschdle","suchen"],["Knipfer","Knoten"],["wie d'ald Fasenacht","grobe Zeitangabe für zu spät kommen"],["onn-dem","beinahe, fast"],["schdrähle","kämmen, bürsten"],["Schnilli","Schal"],["Londschlämb","ungebildete weibliche Person"],["Laitlskuh","Leit-Kuh"],["verhebe","halten, (zum Beispiel: Uringang, Wasserlassen)"],["uffgluuble","Knoten auseinanderpfrimeln"],["luschort","lauert"],["Boo-Schliddi","Schneeräumer"],["Bluddkepf","Dampfnudeln"],["Sackbifferle","Schreckschußpistole"],["gralle","perlen (Bierschaum)"],["Saichhaffe","Nachttopf"],["verglebbert's Ei","Rührei"],["Schnuudebutzer","Frisör, Barbier"],["dumml di!","beeil Dich!"],["Iss","Eis"],["ing'g'schnappd","1. beleidigt sein, eingeschnappt 2. Türschloß eingschnappt"],["uff'omsle","den Geist aufgeben"],["d'r Nischl","Kopf"],["zipfelsinni","verzweifeln"],["Schäppsidität","Neigungsgrad"],["hirnnussi","sehr ambitioniert neugierig, \"journalistisch talentiert\""],["ziehge","ziehen"],["o'ziehge","anziehen"],["uusziehge","ausziehen"],["ingziehge","einziehen"],["ibberkondiddld","arrogant"],["zitter","seit, seither"],["u'gschiggd","ungeschickt"],["Nei'gschmeggd(e)","Zugezogene Person, nicht ortsansässig eingeboren"],["ibberzwerch","zu \"drüber\", zuviel des Guten"],["Uffschnitt","(Wurst-)Aufschnitt"],["Särwelah","Cervelat-Wurst"],["Xundheid!","Gesundheit!"],["giehmer fort!","ist nicht wahr - geh von dannen!"],["Gschirr'ab'driggle","den Abwasch abtrocknen (manuell)"],["Gwädschkuche","Zwetschgenkuchen"],["Friehmess","katholisch: die Frühmesse, noch vor dem Hochamt"],["Ing'dinschd'ring","Gummiring zum Einkochen/Einmachen/Einwecken"],["ing'mache","einwecken, einkochen"],["widd'du'd'Hudd?","Willst Du die Haut? (beim heißen Kakao, oder Geflügel)"],["wie'd widd!","wie Du willst!"],["Briehladschi","Schreihals"],["Feschdladschi","Festgänger > Original, das auf keinem Fest fehlen darf"],["Schdongebuhne","Grüne Bohnen"],["nebezznoh","nebendran, daneben"],["Neschdel","Schnürsenkel"],["Saichbliehmel","Löwenzahn"],["Mischlachbumb","Jauchepumpe"],["Duhneddguud","Tunichtgut"],["Schierhooge","Schürhaken (Feuerstelle)"],["Blaschdig'gugg","Plastiktüte"],["zommelähse","einsammeln"],["z'lidderli","unfähig, faul"],["sodde dädi","ich sollte mal"],["ringeri","wenn die Kuh \"läufig\" ist"],["Nägere","Näherin"],["Schluri","durchtriebener Zeitgenosse"],["g'sodde","gesotten, gekocht (aber auch: \"Du bisch jo nitt gonz g'sodde!\")"],["Suhrkrudd","Sauerkraut"],["Suhrkruttstompfer","Sauerkrautpresse"],["Nochg'schwischderking","Kinder der Cousine, des Cousins"],["Häffeles'wing","Faßwein"],["Hossesaicher","In die Hosenpinkler"],["Wasserresärwa","Wasserreservoir der örtlichen Wasserversorgung"],["Duubestall, Duuwestall","Taubenschlag, Hosenladen"],["Farrewaddel","Geschlechtsteil eines Stiers"],["Däfelesbuh'","Schilderjunge beim Festumzug"],["Schwoobeseggl","Schimpfwort für Schwaben (\"Ostbadener\")"],["Grommboohler","Rabauke, Unfried"],["Dagdieb","Tagdieb, Schmalspurverbrecher, Unnützer"],["d'guud Schdubb","Wohnzimmer"],["d'Grohsel","Großmutter, Oma"],["spiggle","abschreiben, abspicken, spionieren"],["Wasser'schdai","Waschbecken, Spülbecken"],["Haffekäs'","Rahmkäse"],["Wiebl","Weibchen"],["Gudsel","Bonbon"],["Rellele","rundes Stück Holz"],["grinsi","schlechte Ware, nicht ausreichend gebackene Weck"],["Bubbel","Beule"],["Zohweh","Zahnweh"],["pfupfere","neugierig sein, sich ärgern"],["Ehdje","Ötigheim"],["Läbberle","Kinderspiel in Höfen gespielt"],["k'schisse'guud","noch in einem Top-Zustand!"],["Feldhieder","Feldhüter, \"Polizist\" der Äcker und Felder"],["Buhnestägge","Bohnenstange"],["Diesejähger","Düsenjäger, Kampfjet"],["Schiehle","kleiner Schuh"],["Uukrudd","Unkraut"],["Simeerle","Pantoffelheld"],["Drieble, Driewwle","Trauben"],["Muhlwerferhuffe","Maulswurfshügel"],["Sunnischuh","schicke Sonntagsschuhe"],["zinsle, zingsle","zündeln"],["fladiere","schmeicheln"],["Grumbierschnitz","Kartoffelecke, Kartoffelstäbchen"],["Loddel","Vagabund, Säufer, Dorfbenziner"],["Baggewatsch","Ohrfeige"],["Ihrle","kleiner Zeitmesser, Ührlein"],["Zoohraffel","Zahnlücke"],["Brodmählkuche","Brotteig mit Schmand, artverwandt mit Flammkuchen"],["Lackschiehle","schicke Lackschuhe"],["nixmäh!","Ich bin jetzt satt, ich möchte keinen Nachschlag!"],["Donde","Tante"],["Ung'gel","Onkel"],["ä Boussage ho'","ein Verhältnis/Geliebte(r) haben (Poussage)"],["do konsch s'Vadderunser durchbedde","minderwertiger, äußerst dünner Stoff"],["uff d'Carresse gieh'","Ausgehen, um jemanden kennenzulernen (prä-Tinder)"],["uff d'Rassl gieh","Ausgehen, um es krachen zu lassen"],["Suure Riebe, Riewe","Saure Rüben"],["Wurschdsubb","Wurstsuppe"],["Läbberspätzle","Leberspatzen"],["suure Nierle","saure Nierchen"],["Schwardemaage","Schwartenmagen"],["Suurribbel","ziemlich saurer Apfel oder Most"],["ohewetz, ohebetz","mittlerweile, \"man müsste langsam mal\""],["Schnupfnuudle","Schupfnudle (aber mit \"sch-n\"!)"],["verschdruwwelt, verschdrubbelt","zerzaust (z.B. Haare)"],["guck'sch hald…!","sieh zu, wie Du damit klar kommst"],["o varreck!","heieiei, zum Teufel noch eins!"],["varreck'sch doch grad im Schadde","Achwas, glaubst Du nicht…!"],["ewwene/ebbene siwezich","ungefähr siebzig"],["alle Fürzlong","andauernd"],["in der Sunn gebagge/gebache","nicht ausreichend gebackene Weck/Senmel"],["dunnerweddel","Donnerwetter!"],["giehn in d'hö!","steht auf!"],["gloffe","gelaufen"],["lehnmer ä Mark!","Donnerwetter, das schlägt dem Fass den Boden aus!"],["Summerzitt","Sommerszeit, Sommer"],["dess nemmd mi wunger/wunner","das wundert mich jetzt aber schon"],["Vegg'l","Vögel"],["Ärwet, Ärbet","Arbeit"],["in d'r Gruune","im Gasthaus zur Krone"],["Verdailerle","Schnaps aller Art"],["Wiikrug","Weinkrug"],["zwische finschder un sieh'sch mi nidd","stockdunkel"],["nidd vum zwölfe bis's litt","sehr kurzer (!) Zeitabstand zwischen 12 Uhr bis zum Mittagsläuten"],["Donk'schie","Dankeschön"],["omme schiene Da","eines Tages"],["wenni dess gwisst hädd","wenn ich das gewusst hätte"],["Joo, om Arsch hinge!","Ja, von wegen!"],["g'hobbst wie g'schbrunge","grad völlig egal"],["do geht mer s'Mässer im Sagg uff","das bringt mich aus der Fassung"],["schwätz oder schiss' Buschtabe","Rede mit mir oder schreibe es in Worten, (per körperlichen Ausscheidungen)"],["der hoggd mä ford","er ist immer irgendwo unterwegs"],["hänn di kei Neschd?","haben die kein Zuhause?"],["sibzee","siebzehn"],["achzee","achtzehn"],["wulewuu der Ronze voll?","Willst Du Ärger?!"],["Iseboo","Zug, Eisenbahn"],["wenn d'Katz ä Ross wär kindsch der Baam nuffritte","wenn das Wörtchen \"wenn\" nicht wär"],["lieber ä Wonn voll Flee hiede wie ä Härd Maidle","lieber Flöhe hüten als auf ein paar wilde Mädchen aufpassen"],["in d'r Not esstmer d'Wursch au uhne Brot","In der Not isst man Wurst auch ohne Brot"],["doderfir ischmer's z'schaad","Dafür ist es mir zu schade"],["Grieene Dunschdi(g)","Gründonnerstag"],["ä fuule Uusred","eine faule Ausrede"],["ane Dubag","Anno Dazumals"],["än rächter Kerl hat ä Mässer im Sagg","Ein richtiger Kerl hat immer ein Taschenmesser dabei"],["bliibe losse / bliibe luu","bleiben lassen"],["ehnder än Furz verhebe wie s'Muul halde","Er/Sie kann nichts für sich behalten"],["bisch om Kalender mache?","Sitzt Du noch lange auf dem Klo?"],["wodde dädi schu, aber derfe du i nidd!","Wollen tu ich, darf aber nicht!"],["i kinnd grad blärre","mir ist zum Heulen zumute"],["Ning'g'schmeggde(r)","Zugezogene(r), Einheimische(r)"],["blärr nidd rum…!","heul nicht!"],["fuffzee, fuchzee","fünfzehn"],["uff d'Hee nuff","auf die Schwarzwaldhostrasse pilgern"],["gieh mol näger noo","geh mal näher ran"],["d'Labb verbrennd","den Mund verbrennen"],["drissig","dreißig"],["iwwerdrissi","überdrüssig"],["s'ledschd Mool","das letzte Mal"],["abbuzze","abwischen"],["wenn d'r Buggel än Buch wär","wenn der Rücken auch noch Platz fürs gute Essen hätte"],["kommt d'Brie diierer wie d'Brogge","wenn das Drumrum teurer ist als das Wesentliche"],["komm'sch widder heim, wie'd fortgonge bisch","werd mir ja nicht schwanger"],["bliebd nidd im Kiddel häng'ge","geht einem doch sehr nah"],["Unn wie? - Halwer hie!","gegenseitige Begrüßung"],["ränne davu wie'd Säu vum Trog","etwas vergessen, aufzuräumen"],["Die blärrt wegge jedem Haffekäs","so eine Heulsuse"],["die Biiere sinn gschiddelt…","jetzt ist es zu spät (die Birnen sind schon geerntet (geschüttelt))"],["der Miies gepfiffe","das ist nicht der Rede wert"],["do bisst kei Muus kei Faade nidd ab","da beißt die Maus keinen Faden ab"],["d'r Katz on'd Schelle g'longd","mir ist was Dummes passiert"],["mäh wie gnuu!","mehr als genug"],["dess isch vorne hinge wi heecher","das passt doch nicht! (\"vorne hinten wie höher\")"],["Lumbegrodd","ungepflegtes, geschwätziges Mädchen"],["lieber Schieber!","Achherrjeminee!"],["Hakulanum!","anderes Wirt für: Fixe-nochemol!"],["dätschmer grad g'schwind…?","harmlose Einforderung eines meist ausufernden Gefallens"],["ing'gebildter Deig-Aff","eingebildeter Fatzke"],["dess isch noch g'schisse gut!","das ist noch in einem sehr gutem Zustand - zu schade zum wegwerfen"],["om Buckel kusse","weniger wüste Variante von \"am Arsch lecken\""],["hingedrin (\"des laid hingedrin\")","\"das liegt wohl im hinteren Zimmer\", tiefer im Haus, kann zwischen mehreren variieren"],["Schuhneschdl","Schnürsenkel"],["ebbs Kleins","ein Kind, Baby"],["ebber","Jemand > iehmes"],["hatz ebbs?","Ist das Kind krank?"],["Was hatz?","Welche Krankheit hat das Kind?"],["der isch ebbes!","Der hat es zu etwas gebracht"],["ding Gruuschd","Dein Zeug"],["Wiihnaachtsbräädle","Weihnachtsgebäck"],["Karrussellbremsere","sehr (!) unordentlich gekleidete Frau"],["Bräädle","Plätzchen"],["Fingerdoobse","Fingerabdrücke (am Fenster, Glas)"],["hännse Äcker/Reebe?","Sind sie vermögend? Haben sie Grundbesitz (Latifundien)?"],["konse melge/melige?","Ist sie praktisch veranlagt? Kann sie melken?"],["s'wär nidd needi gwä/gsi","das wär doch nicht nötig gewesen.."],["dess war z'liicht","das war jetzt zu leicht (beim Rechnen z.B.)"],["Gwadraadladsche","großes Schuhwerk"],["Friseer","Friseur"],["Friseese","Friseurin"],["saichts dusse?","regnet es draußen?"],["muusch frisch mischle","Du musst die Karten neu durchmischen"],["mach kei Firz","red keinen Unsinn"],["ä Drägdier","eine Drehtür"],["Lumbelieder","nicht ganz salonfähiger Lästergesang"],["Werrschikrudd","Wirsingkraut"],["do wäri jo scheebleed!","Ja, bin ich denn bescheuert?"],["Epflkischd","leichte Holzkiste"],["Grumbiersagg","Kartoffelsack"],["Budzlumbe","Putzlappen"],["Lugebiddel","Lügner"],["Feetz","ausgelassener Spaß"],["Bindel","Paket, Bündel"],["Babbe","Papa, Vater"],["Momme","Mama, Mutter"],["Uugrudd jädde/ri-iehre","Unkraut jäten"],["d'Noochrichde","die Tagesschau"],["Konradzbläddl","kath. Zeitschrift (Konradsblatt)"],["Rahmbläddle","Kartoffelscheiben (&Lyoner) in Rahmsauce"],["Dombedei","Weckmann"],["Weggle","Brötchen,  Semmeln"],["Weggmähl","Paniermehl"],["fier zeh' Pfenni Hef'","kleiner (Back-) Hefewürfel"],["Veschbergugg'","Pausenbrotbeutel"],["bisch'schu g'ri-icht?","Bist Du schon zum Fest(-Gottesdienst) angezogen?"],["uff Bische","nach/in Rheinbischofsheim"],["Biehl","Bühl"],["Erbse, Buhne, Linse","bloß kei Fraa vun Sinse ;-)"],["Eberschder/e","Hauenebersteiner Bürger/in"],["d'bugglige G'sippschaft","die \"gerngesehene und gütige\" Verwandschaft"],["Fohne","Alkoholgeruch"],["s'Fischdl","kleiner Hammer (Fäustling)"],["Fierdi","Feiertag"],["fiecht","feucht"],["Huusgong","Hausflur"],["Dachziggl","Dachziegel"],["Ingfahrt","Hofeinfahrt"],["Bässestägge","Besenstiel"],["Dreggschuufl","Kehrschaufel"],["käärdle","Karten spielen"],["Jaha, nu' ebbs g'macht, ihr Kerl!","Jawoll, immer proaktiv bleiben!"],["uff d'r fuule Hudd rumlaie","auf der faulen Haut liegen"],["so isch reecht!","jawoll"],["dess meini schulong!","sag ich doch die ganze Zeit!"],["Duubenaatz","richtiger Volldepp"],["Ingsatzkarch","Einsatzfahrzeug (Feuerwehr, Polizei)"],["Gaardederle","Gartentor"],["s'gidd immerä Holz zu'rer Pfiff","die Hoffnung stirbt zuletzt"],["Poosée","Stiefmütterchen (Zierpflanze)"],["Kabbeobett","Prunksitzung (Fastnacht)"],["laie lu","liegen lassen"],["herwommse","heftig verprügeln"],["ussder Hudd fahre","aus der Haut fahren"],["denn raid'lz bees","den schüttelt es aber kräftig durch"],["ingverstonne","okay / einverstanden"],["Hildabräädle","Hildaplätzchen"],["fuxe","Geschicklichkeitsspiel mit Münzen an der Hauswand"],["Lass d'r Geischd ruge","Lass es gut sein"],["jetz abber ab ins Guschée!","Nun aber flott ins Bett!"],["Mach kei Schagrille jetz!","Stell' Dich jetzt bitte nicht so an!"],["unn i riefe ne noch hingenooch…","und ich rufe ihnen noch hinterher…"],["Ingdinschdring","Einweck-Dichtring"]]</script>
+<script type="module">
+// =====================================================================
+//  Firebase-Konfiguration für den Online-Modus.
+//  Einfach die gleichen Werte eintragen wie beim Quiz-Wettrennen.
+// =====================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "HIER_EINFUEGEN",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const FB_VER = "10.12.2";
+const ROOT = "maexle/rooms";
+const QSEC = 20; // Sekunden für die Quiz-Rettung
+
+// ---------------- Wörterbuch ----------------
+let WB=[];try{WB=JSON.parse(document.getElementById('wb').textContent);}catch(e){}
+
+// ---------------- Spiellogik ----------------
+const RANKS = [31,32,41,42,43,51,52,53,54,61,62,63,64,65,71,72,73,74,75,76,100];
+function rankOf(a,b){const h=Math.max(a,b),l=Math.min(a,b);if(h===2&&l===1)return 100;if(h===l)return 70+h;return h*10+l;}
+function label(r){return r===100?'Mäxle':r>70?`${r-70}er-Paasch`:String(r);}
+// truth = Wurf isch mindeschdens so hoch wie aagsagt -> Uffdecker verliert
+function judge(announced,actual){
+  if(announced===100) return actual===100?{truth:true,amount:2}:{truth:false,amount:1};
+  return {truth:actual>=announced,amount:1};
+}
+function d6(){const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0]>=252);return 1+a[0]%6;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const enc=(a,b)=>btoa(String(Math.random()).slice(2,8)+a+b).split('').reverse().join('');
+const dec=s=>{try{const t=atob(String(s).split('').reverse().join(''));return [+t.slice(-2,-1),+t.slice(-1)];}catch(e){return null;}};
+// Quiz: ein Wort + richtige Übersetzung + 2 falsche (ähnlich lang)
+function makeQuiz(){
+  const n=WB.length;if(n<3)return null;
+  const w=Math.floor(Math.random()*n),tw=WB[w][1].toLowerCase(),seen=new Set([tw]),cand=[];
+  for(let g=0;g<300&&cand.length<14;g++){const i=Math.floor(Math.random()*n),t=WB[i][1].toLowerCase();if(!seen.has(t)){seen.add(t);cand.push(i);}}
+  const L0=WB[w][1].length;cand.sort((a,b)=>Math.abs(WB[a][1].length-L0)-Math.abs(WB[b][1].length-L0));
+  return {w,o:shuffle([w,cand[0],cand[1]])};
+}
+function answerQuiz(r,k){r.q.a=k;r.q.ok=k>=0&&r.q.o[k]===r.q.w;r.lost=r.amount-(r.q.ok?1:0);}
+const quizOpen=r=>!!(r&&r.q&&r.q.a===undefined);
+
+// ---------------- Helfer ----------------
+const $app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('maexle_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('maexle_'+k,JSON.stringify(v));}catch(e){}}};
+const livesHTML=(n,max)=>'●'.repeat(Math.max(0,n))+'○'.repeat(Math.max(0,max-n));
+const lewe=n=>n===2?'zwei Lewe':'e Lewe';
+
+const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieHTML=n=>`<div class="die">${[...Array(9)].map((_,i)=>`<span class="${PIPS[n].includes(i)?'p':''}"></span>`).join('')}</div>`;
+const CUP=`<svg viewBox="0 0 170 178" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#3f2312"/><stop offset=".35" stop-color="#8d5732"/><stop offset=".6" stop-color="#6e4024"/><stop offset="1" stop-color="#341b0c"/></linearGradient></defs>
+<path d="M30 12 Q85 2 140 12 L163 160 Q85 178 7 160 Z" fill="url(#cg)"/>
+<ellipse cx="85" cy="12" rx="55" ry="9" fill="#5b331b"/>
+<path d="M24 52 Q85 42 146 52" stroke="#2a1508" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+<path d="M14 128 Q85 117 156 128" stroke="#2a1508" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+<path d="M7 160 Q85 178 163 160 L161 148 Q85 165 9 148 Z" fill="#241105" opacity=".7"/></svg>`;
+function stage(d,open,attrs='',cls=''){
+  const dice=d?`${dieHTML(Math.max(...d))}${dieHTML(Math.min(...d))}`:'';
+  return `<div class="stage ${cls}" ${attrs}><div class="dice">${dice}</div><div class="cup ${open?'lift':''}">${CUP}</div></div>`;
+}
+function rankGrid(min){
+  min=min||0;
+  const b=r=>`<button class="r ${sel===r?'sel':''} ${r===100?'mx':''}" data-a="sel" data-v="${r}" ${r<=min?'disabled':''}>${r===100?'Mäxle':r>70?`${r-70}${r-70}<small>Paasch</small>`:r}</button>`;
+  return `<p class="hint">Dini Aasag${min?' (muss höcher sii)':''}:</p>
+  <div class="grid g7">${RANKS.filter(r=>r<70).map(b).join('')}</div>
+  <div class="grid g6">${RANKS.filter(r=>r>70&&r<100).map(b).join('')}</div>${b(100)}`;
+}
+// W(id, du-Form, er-Form) -> "<b>Du</b> bisch" / "<b>Name</b> isch"
+function revealHTML(r,W,lives,animate,canAnswer){
+  let h='';
+  if(r.type==='believe') h=`<p class="msg">${W(r.loser,'glaabsch','glaabt')} s Mäxle.</p>${stage(null,false)}
+    <p class="hint">Dr Becher bleibt zu. Ob's echt war, erfahrt keiner.</p>`;
+  else h=`<p class="msg">Aagsagt war: <b>${label(r.announced)}</b></p>${stage(r.dice,!animate,animate?'data-reveal':'')}
+    <p class="msg">Gwürfelt: <b>${label(rankOf(r.dice[0],r.dice[1]))}</b></p>
+    <div class="verdict ${r.truth?'ok':'lie'}">${r.truth?'Schdimmt!':'Gloge!'}</div>`;
+  if(quizOpen(r)){
+    h+=`<p class="msg">${W(r.loser,'müsch','müsst')} ${lewe(r.amount)} abgäwe …</p>`+quizHTML(r,W,canAnswer);
+  } else {
+    if(r.q)h+=quizHTML(r,W,false);
+    const out=lives<=0,du=W(r.loser,'x','y').endsWith('x');
+    h+=r.lost===0?`<p class="msg">${W(r.loser,'bisch grettet un verliersch nix!','isch grettet un verliert nix!')}</p>`
+      :`<p class="msg">${W(r.loser,'verliersch','verliert')} ${lewe(r.lost)}${out?(du?' un bisch drusse':' un isch drusse'):''}.</p>`;
+  }
+  return h;
+}
+function quizHTML(r,W,canAnswer){
+  const q=r.q,done=q.a!==undefined;
+  const opts=q.o.map((i,k)=>{let c='qo';if(done){if(i===q.w)c+=' ok';else if(k===q.a)c+=' bad';}
+    return `<button class="${c}" data-a="qAns" data-v="${k}" ${canAnswer&&!done?'':'disabled'}>${esc(WB[i]?.[1]??'?')}</button>`;}).join('');
+  const head=done?(q.ok?'Richdig! E Lewe grettet.':q.a<0?'Zitt abglaufe!':'Lätz! Des wär s Richdige gsi.')
+    :(canAnswer?'Wenn du des weisch, isch e Lewe grettet:':`${W(r.loser,'','muss jetz rote …')}`);
+  return `<div class="panel quiz"><div class="qh">Quiz-Rettung!</div><p class="hint">${head}</p>
+  <p class="msg" style="margin-bottom:0">Was heißt'n</p><div class="qw">„${esc(WB[q.w]?.[0]??'?')}“?</div>${opts}
+  ${done?'':`<p class="qt" id="qt"></p>`}</div>`;
+}
+
+// ---------------- Schiddle & Sound ----------------
+let motionOK=false,onShake=null,lastShake=0,lastAcc=null,actx=null;
+function askMotion(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});
+    } else motionOK='ondevicemotion' in window;
+  }catch(e){}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume?.();}catch(e){}
+}
+window.addEventListener('devicemotion',e=>{
+  const a=e.accelerationIncludingGravity;if(!a)return;
+  const m=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);
+  if(lastAcc!==null&&Math.abs(m-lastAcc)>22&&Date.now()-lastShake>1500&&onShake){lastShake=Date.now();onShake();}
+  lastAcc=m;
+});
+function rattle(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=actx.currentTime;
+    for(let i=0;i<8;i++){
+      const len=0.045,buf=actx.createBuffer(1,Math.floor(actx.sampleRate*len),actx.sampleRate),ch=buf.getChannelData(0);
+      for(let j=0;j<ch.length;j++)ch[j]=(Math.random()*2-1)*Math.pow(1-j/ch.length,3);
+      const src=actx.createBufferSource();src.buffer=buf;
+      const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*2000;
+      const g=actx.createGain();g.gain.value=.6;
+      src.connect(f);f.connect(g);g.connect(actx.destination);
+      src.start(t0+i*0.085+Math.random()*0.03);
+    }
+  }catch(e){}
+}
+function animateRoll(done){
+  busy=true;rattle();try{navigator.vibrate?.([30,40,30,40,30]);}catch(e){}
+  const cup=document.querySelector('.stage .cup');
+  if(cup){cup.classList.remove('lift');cup.classList.add('shake');}
+  setTimeout(()=>{busy=false;done();},780);
+}
+const shakeHint=()=>motionOK?'Händy schiddle odder uff dr Becher drugge':'Uff dr Becher drugge zum Würfle';
+
+// ---------------- Quiz-Zeitmesser ----------------
+let qTimer=null,qDead={key:null,t:0},afterRender=[];
+function quizTimer(key,onExpire){
+  afterRender.push(()=>{
+    if(qDead.key!==key)qDead={key,t:Date.now()+QSEC*1000};
+    const tick=()=>{
+      const s=Math.max(0,Math.ceil((qDead.t-Date.now())/1000)),el=document.getElementById('qt');
+      if(el)el.textContent=s>0?`Noch ${s} Sekunde`:'Zitt um!';
+      if(s<=0){clearInterval(qTimer);qTimer=null;onExpire?.();}
+    };
+    tick();if(!qTimer&&Date.now()<qDead.t)qTimer=setInterval(tick,250);
+  });
+}
+
+// ---------------- Zustand & Rendering ----------------
+let view='menu',busy=false,sel=null,info='',revealOnce=false,shakeOnce=false;
+let me=store.get('id',null);if(!me){me=Math.random().toString(36).slice(2,10);store.set('id',me);}
+let myName=store.get('name','');
+let joinCode='';
+const S={names:store.get('names',['','','']),lives:store.get('lives',3),quiz:store.get('quiz',true)};
+let L=null;
+
+function go(v){view=v;sel=null;render();window.scrollTo(0,0);}
+function render(){
+  onShake=null;afterRender=[];if(qTimer){clearInterval(qTimer);qTimer=null;}
+  const f={menu:vMenu,rules:vRules,localSetup:vLocalSetup,local:vLocal,onlineMenu:vOnlineMenu,online:vOnline}[view];
+  $app.innerHTML=f()+(info?`<div class="err">${esc(info)}</div>`:'');
+  const rv=document.querySelector('[data-reveal] .cup');
+  if(rv)setTimeout(()=>rv.classList.add('lift'),380);
+  afterRender.forEach(fn=>fn());
+}
+const A={};
+$app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;
+  info='';A[b.dataset.a]?.(b.dataset.v,b);
+});
+$app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.in!==undefined){S.names[+t.dataset.in]=t.value;store.set('names',S.names);}
+  if(t.id==='nameIn'){myName=t.value.trim();store.set('name',myName);}
+  if(t.id==='codeIn'){t.value=t.value.toUpperCase().replace(/[^A-Z]/g,'');joinCode=t.value;}
+});
+// Becher drugge un halte = neiluege
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('[data-peek]');if(s){s.querySelector('.cup')?.classList.add('lift');e.preventDefault();}});
+const unpeek=()=>document.querySelectorAll('[data-peek] .cup.lift').forEach(c=>c.classList.remove('lift'));
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,unpeek));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.stage'))e.preventDefault();});
+
+A.sel=v=>{sel=+v;render();};
+A.back=()=>{if(view==='local'&&L&&L.phase!=='over'&&!confirm('Spiel würklich abbreche?'))return;go('menu');};
+A.toLocal=()=>go('localSetup');
+A.toOnline=()=>go('onlineMenu');
+A.toRules=()=>go('rules');
+A.qAns=v=>{if(view==='local')lAnswer(+v);else oAnswer(+v,me);};
+const top=t=>`<div class="top"><button class="link" data-a="back">‹ ${t}</button><span></span></div>`;
+
+// ---------------- Menü & Regle ----------------
+function vMenu(){
+  return `<div class="logo">${dieHTML(2)}${dieHTML(1)}</div><h1>Mäxle</h1>
+  <p class="sub">S Bluff-Würfelspiel – s Händy isch dr Becher.</p>
+  <button class="btn" data-a="toLocal">Becher-Modus<small>Ei Händy, alli hocke zamme am Disch</small></button>
+  <button class="btn" data-a="toOnline">Online spiele<small>Jeder am eigene Händy, per Link iilade</small></button>
+  <button class="btn sec" data-a="toRules">D Regle</button>`;
+}
+function vRules(){
+  return top('Menü')+`<h2>So goht Mäxle</h2><div class="panel rules">
+  <h3>D Reihefolg (vun nidder bis hoch)</h3>
+  <div class="order">${RANKS.map(r=>`<span class="${r===100?'hi':''}">${label(r)}</span>`).join('')}</div>
+  <p>D höcher Zahl isch dr Zehner: E 6 un e 2 gänn 62.</p>
+  <h3>So lauft's</h3>
+  <ul><li>Wer dra isch, würfelt verdeckt, guckt heimlich unter dr Becher un sagt e Zahl aa. Ob's schdimmt odder gloge isch, des isch dini Sach.</li>
+  <li>Jede Aasag muss höcher sii wie die vorher.</li>
+  <li>Dr Nächschd glaabt's (no würfelt'r nei un muss höcher aasage) odder'r deckt uff.</li></ul>
+  <h3>Uffdecke</h3>
+  <ul><li>Lait mindeschdens des drunter, was aagsagt worre isch, verliert dr Uffdecker e Lewe.</li>
+  <li>Lait weniger drunter, isch gloge worre: No verliert dr Aasager e Lewe.</li></ul>
+  <h3>Mäxle</h3>
+  <ul><li>Iwwer s Mäxle geht nix. Wer's glaabt, verliert glei e Lewe.</li>
+  <li>Wer e echts Mäxle uffdeckt, verliert zwei Lewe. Bei me gloge Mäxle verliert dr Aasager eins.</li></ul>
+  <h3>Quiz-Rettung</h3>
+  <p>Bevor e Lewe weg isch, kummt e badisches Wort. Wer in ${QSEC} Sekunde d richdig Übersetzung find, rettet e Lewe.</p>
+  <h3>Rundeend</h3>
+  <p>Dr Verlierer fangt d nächschd Rund aa. Ohne Lewe isch mr drusse, dr Letschd gwinnt.</p></div>`;
+}
+
+// ---------------- Becher-Modus (ei Händy) ----------------
+function vLocalSetup(){
+  return top('Menü')+`<h2>Becher-Modus</h2><p class="hint">D Nämme so iitrage, wie ihr am Disch hockt</p>
+  <div class="panel">${S.names.map((n,i)=>`<div class="row" style="margin:6px 0"><input data-in="${i}" value="${esc(n)}" placeholder="Spieler ${i+1}" maxlength="14">${S.names.length>2?`<button class="x" data-a="delP" data-v="${i}" aria-label="wegmache">✕</button>`:''}</div>`).join('')}
+  ${S.names.length<8?`<button class="btn sec" data-a="addP">+ Mitspieler</button>`:''}</div>
+  <div class="panel stepper"><span>Lewe pro Spieler</span><div><button data-a="sLives" data-v="-1">−</button><b>${S.lives}</b><button data-a="sLives" data-v="1">+</button></div></div>
+  <div class="panel toggle"><span>Quiz-Rettung<br><span class="hint" style="margin:0">Mit eme badische Wort e Lewe rette</span></span><button class="${S.quiz?'on':''}" data-a="sQuiz">${S.quiz?'aa':'us'}</button></div>
+  <button class="btn" data-a="startLocal">Uff geht's!</button>`;
+}
+A.addP=()=>{S.names.push('');store.set('names',S.names);render();};
+A.delP=v=>{S.names.splice(+v,1);store.set('names',S.names);render();};
+A.sLives=v=>{S.lives=Math.min(6,Math.max(1,S.lives+(+v)));store.set('lives',S.lives);render();};
+A.sQuiz=()=>{S.quiz=!S.quiz;store.set('quiz',S.quiz);render();};
+A.startLocal=()=>{
+  askMotion();
+  const names=S.names.map((n,i)=>n.trim()||`Spieler ${i+1}`);
+  L={players:names.map(n=>({name:n,lives:S.lives})),max:S.lives,quiz:S.quiz,cur:Math.floor(Math.random()*names.length)};
+  resetRoundL(L.cur);go('local');
+};
+const aliveL=i=>L.players[i].lives>0;
+function nextAliveL(i){const n=L.players.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(aliveL(j))return j;}return i;}
+function resetRoundL(st){Object.assign(L,{cur:st,phase:'roll',announced:0,announcer:null,dice:null,res:null});}
+function lLose(res){
+  const q=L.quiz?makeQuiz():null;
+  if(q)res.q=q;else{res.lost=res.amount;const p=L.players[res.loser];p.lives=Math.max(0,p.lives-res.lost);}
+  L.res=res;L.phase='reveal';
+}
+function lAnswer(k){
+  const r=L.res;if(!quizOpen(r))return;
+  answerQuiz(r,k);const p=L.players[r.loser];p.lives=Math.max(0,p.lives-r.lost);render();
+}
+
+function vLocal(){
+  const P=L.players,cur=P[L.cur],ann=L.announced,nm=i=>`<b>${esc(P[i].name)}</b>`;
+  const head=top('Menü')+`<div class="score">${P.map((p,i)=>`<div class="chip ${i===L.cur&&['roll','announce','decide'].includes(L.phase)?'on':''} ${p.lives<=0?'out':''}">${esc(p.name)} <span class="lives">${livesHTML(p.lives,L.max)}</span></div>`).join('')}</div>`;
+  const annLine=ann?`<p class="hint">Zum Iwwerbiede: <b>${label(ann)}</b> (vum ${esc(P[L.announcer].name)})</p>`:'';
+  switch(L.phase){
+    case 'roll':
+      onShake=A.lRoll;
+      return head+`<p class="msg">${nm(L.cur)} isch dra${ann?' un muss nei würfle':''}.</p>${annLine}
+      ${stage(null,false,'data-a="lRoll"')}<p class="hint">${shakeHint()}</p><button class="btn" data-a="lRoll">Würfle</button>`;
+    case 'announce':
+      return head+`<p class="msg">${nm(L.cur)}, guck heimlich nooch!</p>${stage(L.dice,false,'data-peek')}
+      <p class="hint">Becher drugge un halte = neiluege</p>${annLine}${rankGrid(ann)}
+      <button class="btn" data-a="lAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>`;
+    case 'decide':
+      return head+`<p class="msg">${nm(L.announcer)} sagt aa:</p><div class="big">${label(ann)}</div>
+      ${stage(null,false)}<p class="hint">Laut aasage un s Händy an ${esc(cur.name)} widdergäwe.</p>
+      <p class="msg">${nm(L.cur)}, glaabsch des?</p>
+      <div class="row"><button class="btn red" data-a="lDoubt">Uffdecke!</button>
+      <button class="btn" data-a="lBelieve">Glaabe<small>${ann===100?'koschd e Lewe':'un selwer würfle'}</small></button></div>`;
+    case 'reveal':{
+      const anim=revealOnce;revealOnce=false;const r=L.res;
+      if(quizOpen(r))quizTimer('L'+r.q.w+'-'+r.loser+'-'+ann,()=>lAnswer(-1));
+      return head+revealHTML(r,(i,du,er)=>`${nm(i)} ${er}`,P[r.loser].lives,anim,true)
+        +(quizOpen(r)?'':`<button class="btn" data-a="lNext">Nächschdi Rund</button>`);
+    }
+    case 'over':{
+      const w=P.find(p=>p.lives>0);
+      return head+`<div class="logo">${dieHTML(2)}${dieHTML(1)}</div><h2>Feierowend!</h2><div class="big">🏆 ${esc(w?.name||'?')}</div>
+      <p class="msg">gwinnt d Partie!</p><button class="btn" data-a="lAgain">Nomol!</button><button class="btn sec" data-a="back">Zum Menü</button>`;
+    }
+  }
+}
+A.lRoll=()=>{if(busy||view!=='local'||L.phase!=='roll')return;animateRoll(()=>{L.dice=[d6(),d6()];L.phase='announce';sel=null;render();});};
+A.lAnnounce=()=>{if(!sel||sel<=L.announced)return;L.announced=sel;L.announcer=L.cur;L.cur=nextAliveL(L.cur);L.phase='decide';sel=null;render();window.scrollTo(0,0);};
+A.lBelieve=()=>{
+  if(L.announced===100)lLose({type:'believe',loser:L.cur,amount:1});
+  else{L.phase='roll';L.dice=null;}
+  render();
+};
+A.lDoubt=()=>{
+  const j=judge(L.announced,rankOf(L.dice[0],L.dice[1]));
+  lLose({type:'doubt',dice:L.dice,announced:L.announced,loser:j.truth?L.cur:L.announcer,amount:j.amount,truth:j.truth});
+  revealOnce=true;render();
+};
+A.lNext=()=>{
+  if(quizOpen(L.res))return;
+  const al=L.players.map((p,i)=>i).filter(aliveL);
+  if(al.length<=1){L.phase='over';return render();}
+  const lo=L.res.loser;resetRoundL(aliveL(lo)?lo:nextAliveL(lo));render();window.scrollTo(0,0);
+};
+A.lAgain=()=>{L.players.forEach(p=>p.lives=L.max);resetRoundL(Math.floor(Math.random()*L.players.length));render();};
+
+// ---------------- Online-Modus (Firebase) ----------------
+let F=null,roomCode=null,room=null,unsubRoom=null,unsubConn=null,prev={};
+const configOK=()=>!!FIREBASE_CONFIG.databaseURL&&!/HIER/.test(FIREBASE_CONFIG.apiKey);
+async function fb(){
+  if(F)return F;
+  if(!configOK())throw new Error('config');
+  const [app,db]=await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]);
+  const a=app.getApps().find(x=>x.name==='maexle')||app.initializeApp(FIREBASE_CONFIG,'maexle');
+  F={...db,db:db.getDatabase(a)};return F;
+}
+const rref=p=>F.ref(F.db,`${ROOT}/${p}`);
+function showErr(e){
+  const m=String(e?.message||e);
+  info=m==='config'?'Dr Online-Modus isch noch nit iigrichtet: D Firebase-Konfiguration owwe in d Datei iitrage.'
+    :/permission/i.test(m)?'Kei Berechtigung – bitte d Regle vun dr Realtime Database priefe.'
+    :'D Verbindung het nit klappt: '+m;
+  busy=false;render();
+}
+async function act(fn){
+  if(!F||!roomCode)return;
+  try{await F.runTransaction(rref(roomCode),cur=>{if(!cur)return cur;return fn(cur)===false?undefined:cur;});}
+  catch(e){showErr(e);}
+}
+const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+const named=R=>Object.keys(R.players||{}).filter(id=>R.players[id].name).sort((a,b)=>(R.players[a].joined||0)-(R.players[b].joined||0));
+function effHost(R){
+  const ps=R.players||{};
+  if(ps[R.host]?.name&&ps[R.host].online!==false)return R.host;
+  return named(R).find(id=>ps[id].online!==false)||R.host;
+}
+const aliveO=(R,id)=>!!R.players?.[id]&&R.players[id].lives>0;
+function nextAliveO(R,id){const o=R.order||[],n=o.length,i=o.indexOf(id);for(let k=1;k<=n;k++){const j=o[(i+k+n)%n];if(aliveO(R,j))return j;}return id;}
+function newRoundO(R,loser){
+  const al=(R.order||[]).filter(id=>aliveO(R,id));
+  if(al.length<=1){R.status='over';R.winner=al[0]||null;return;}
+  R.g={phase:'roll',turn:aliveO(R,loser)?loser:nextAliveO(R,loser),n:(R.g?.n||0)+1};
+}
+function oLose(R,res){
+  const q=R.quiz!==false?makeQuiz():null;
+  if(q)res.q=q;else{res.lost=res.amount;R.players[res.loser].lives=Math.max(0,R.players[res.loser].lives-res.lost);}
+  R.g.res=res;R.g.phase='reveal';
+}
+function oAnswer(k,forId){
+  act(R=>{
+    const g=R.g||{},r=g.res;
+    if(R.status!=='play'||g.phase!=='reveal'||!quizOpen(r)||r.loser!==forId)return false;
+    if(forId!==me&&!(effHost(R)===me&&R.players[forId]?.online===false))return false;
+    answerQuiz(r,k);R.players[forId].lives=Math.max(0,R.players[forId].lives-r.lost);
+  });
+}
+function nameOK(){
+  const v=(document.getElementById('nameIn')?.value||myName).trim();
+  myName=v;store.set('name',v);
+  if(!v){info='Gib z erschd dinne Name ii.';render();return false;}
+  return true;
+}
+
+function vOnlineMenu(){
+  return top('Menü')+`<h2>Online spiele</h2>
+  ${configOK()?'':'<div class="warn">Hiwies: D Firebase-Konfiguration fehlt noch, drum goht dr Online-Modus do noch nit. Dr Becher-Modus funktioniert trotzdem.</div>'}
+  <div class="panel"><label for="nameIn">Dinne Name</label><input id="nameIn" maxlength="14" value="${esc(myName)}" placeholder="z. B. Josef" autocomplete="nickname"></div>
+  <button class="btn" data-a="oCreate">Neier Raum uffmache</button>
+  <div class="panel"><label for="codeIn">Odder Raum-Code iigäwe</label>
+  <div class="row"><input id="codeIn" maxlength="4" value="${esc(joinCode)}" placeholder="ABCD" autocapitalize="characters" autocomplete="off" style="letter-spacing:5px;text-transform:uppercase">
+  <button class="btn" style="margin:0;flex:0 0 auto;width:auto" data-a="oJoin">Mitmache</button></div></div>`;
+}
+A.oCreate=async()=>{
+  if(!nameOK())return;askMotion();busy=true;
+  try{
+    await fb();let code;
+    for(let t=0;t<6;t++){code=genCode();if(!(await F.get(rref(code))).exists())break;}
+    await F.set(rref(code),{created:Date.now(),host:me,status:'lobby',lives:3,quiz:true,players:{[me]:{name:myName,lives:3,joined:Date.now(),online:true}}});
+    busy=false;enterRoom(code);
+  }catch(e){showErr(e);}
+};
+A.oJoin=async()=>{
+  const code=(document.getElementById('codeIn')?.value||joinCode).trim().toUpperCase();
+  if(!nameOK())return;
+  if(code.length!==4){info='Dr Raum-Code het 4 Buchstabe.';return render();}
+  askMotion();joinRoom(code);
+};
+async function joinRoom(code){
+  busy=true;
+  try{
+    await fb();
+    const R=(await F.get(rref(code))).val();
+    if(!R){busy=false;info=`Dr Raum ${code} gibt's nit.`;return render();}
+    const mine=R.players?.[me];
+    if(!mine?.name){
+      if(R.status!=='lobby'){busy=false;info='In dem Raum lauft schu e Spiel.';return render();}
+      if(named(R).length>=8){busy=false;info='Dr Raum isch voll (8 Spieler).';return render();}
+      await F.set(rref(`${code}/players/${me}`),{name:myName,lives:R.lives||3,joined:Date.now(),online:true});
+    } else if(R.status==='lobby'){
+      await F.update(rref(`${code}/players/${me}`),{name:myName,online:true});
+    }
+    busy=false;enterRoom(code);
+  }catch(e){showErr(e);}
+}
+function enterRoom(code){
+  roomCode=code;store.set('room',code);prev={};room=null;
+  history.replaceState(null,'',location.pathname+'?raum='+code);
+  view='online';render();
+  unsubRoom=F.onValue(rref(code),s=>{
+    const R=s.val();
+    if(!R)return leaveRoom("Dr Raum gibt's nimmi.");
+    if(!R.players?.[me]?.name)return leaveRoom('Du bisch us em Raum gnumme worre.');
+    onRoom(R);
+  },showErr);
+  const pr=rref(`${code}/players/${me}/online`);
+  unsubConn=F.onValue(F.ref(F.db,'.info/connected'),s=>{if(s.val()===true){F.onDisconnect(pr).set(false);F.set(pr,true).catch(()=>{});}});
+}
+function onRoom(R){
+  const g=R.g||{},key=`${R.status}|${g.n}|${g.phase}|${g.turn}`;
+  if(R.status==='play'&&prev.phase==='roll'&&g.phase==='announce'&&prev.n===g.n&&g.turn!==me)shakeOnce=true;
+  if(R.status==='play'&&g.phase==='reveal'&&prev.key&&prev.key!==key&&g.res?.type==='doubt')revealOnce=true;
+  const myQuiz=g.phase==='reveal'&&quizOpen(g.res)&&g.res.loser===me;
+  if(R.status==='play'&&((g.turn===me&&prev.turn!==me&&(g.phase==='roll'||g.phase==='decide'))||(myQuiz&&prev.key!==key))){try{navigator.vibrate?.(120);}catch(e){}}
+  if(key!==prev.key)sel=null;
+  prev={key,phase:g.phase,turn:g.turn,n:g.n};room=R;
+  if(view==='online'&&!busy)render();
+}
+function leaveRoom(msg){
+  const code=roomCode;
+  try{unsubRoom?.();unsubConn?.();}catch(e){}
+  unsubRoom=unsubConn=null;
+  if(F&&code)F.onDisconnect(rref(`${code}/players/${me}/online`)).cancel().catch(()=>{});
+  store.set('room',null);roomCode=null;room=null;prev={};
+  history.replaceState(null,'',location.pathname);
+  info=msg||'';view='onlineMenu';render();
+  return code;
+}
+A.oLeave=()=>{
+  const R=room;
+  if(R&&R.status==='play'&&aliveO(R,me)&&!confirm('S Spiel würklich verlosse?'))return;
+  const code=leaveRoom();
+  if(!F||!code)return;
+  if(R?.status==='lobby')F.remove(rref(`${code}/players/${me}`)).catch(()=>{});
+  else F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{});
+};
+const joinURL=()=>location.origin+location.pathname+'?raum='+roomCode;
+const inviteText=()=>`Lust uff Mäxle? Kumm in mi Raum ${roomCode}: ${joinURL()}`;
+A.oShareWA=()=>window.open('https://wa.me/?text='+encodeURIComponent(inviteText()),'_blank');
+A.oShare=async()=>{
+  try{
+    if(navigator.share){await navigator.share({title:'Mäxle',text:`Lust uff Mäxle? Kumm in mi Raum ${roomCode}:`,url:joinURL()});return;}
+    await navigator.clipboard.writeText(inviteText());info='Link kopiert.';
+  }catch(e){if(e?.name!=='AbortError')info='Link: '+joinURL();}
+  render();
+};
+A.oLives=v=>act(R=>{if(effHost(R)!==me||R.status!=='lobby')return false;R.lives=Math.min(6,Math.max(1,(R.lives||3)+(+v)));});
+A.oQuiz=()=>act(R=>{if(effHost(R)!==me||R.status!=='lobby')return false;R.quiz=R.quiz===false;});
+A.oStart=()=>act(R=>{
+  if(effHost(R)!==me||R.status!=='lobby')return false;
+  const ids=named(R);if(ids.length<2)return false;
+  for(const id of Object.keys(R.players))if(!R.players[id].name)delete R.players[id];
+  shuffle(ids);R.order=ids;ids.forEach(id=>R.players[id].lives=R.lives||3);
+  R.status='play';R.g={phase:'roll',turn:ids[0],n:1};delete R.winner;
+});
+A.oRoll=()=>{
+  if(busy)return;const g=room?.g;
+  if(room?.status!=='play'||!g||g.phase!=='roll'||g.turn!==me)return;
+  const a=d6(),b=d6();
+  animateRoll(()=>act(R=>{const g=R.g;if(R.status!=='play'||g.phase!=='roll'||g.turn!==me)return false;g.dice=enc(a,b);g.phase='announce';}).then(render));
+};
+A.oAnnounce=()=>{
+  const r=sel;if(!r)return;
+  act(R=>{const g=R.g;if(R.status!=='play'||g.phase!=='announce'||g.turn!==me||r<=(g.announced||0))return false;
+    g.announced=r;g.announcer=me;g.turn=nextAliveO(R,me);g.phase='decide';});
+};
+A.oBelieve=()=>act(R=>{
+  const g=R.g;if(R.status!=='play'||g.phase!=='decide'||g.turn!==me)return false;
+  if(g.announced===100)oLose(R,{type:'believe',loser:me,amount:1});
+  else{g.phase='roll';delete g.dice;}
+});
+A.oDoubt=()=>act(R=>{
+  const g=R.g;if(R.status!=='play'||g.phase!=='decide'||g.turn!==me)return false;
+  const d=dec(g.dice);if(!d)return false;
+  const j=judge(g.announced,rankOf(d[0],d[1]));
+  oLose(R,{type:'doubt',dice:d,announced:g.announced,loser:j.truth?me:g.announcer,amount:j.amount,truth:j.truth});
+});
+A.oNext=()=>{const n=room?.g?.n;act(R=>{if(R.status!=='play'||R.g?.phase!=='reveal'||R.g.n!==n||quizOpen(R.g.res))return false;newRoundO(R,R.g.res.loser);});};
+A.oKick=id=>{
+  const nm=room?.players?.[id]?.name||'?';
+  if(!confirm(`${nm} us em Spiel nemme?`))return;
+  act(R=>{
+    if(effHost(R)!==me||!R.players?.[id])return false;
+    if(R.status==='lobby'){delete R.players[id];return;}
+    if(R.status!=='play')return false;
+    R.players[id].lives=0;const g=R.g||{};
+    if(g.phase==='reveal'&&quizOpen(g.res)&&g.res.loser===id){answerQuiz(g.res,-1);return;}
+    if(g.turn===id||(g.announcer===id&&g.phase==='decide'))newRoundO(R,g.turn===id?id:g.turn);
+    else{const al=R.order.filter(x=>aliveO(R,x));if(al.length<=1&&g.phase!=='reveal'){R.status='over';R.winner=al[0]||null;}}
+  });
+};
+A.oRematch=()=>act(R=>{
+  if(effHost(R)!==me||R.status!=='over')return false;
+  const ids=named(R).filter(id=>R.players[id].online!==false);if(ids.length<2)return false;
+  Object.keys(R.players).forEach(id=>R.players[id].lives=0);
+  shuffle(ids);R.order=ids;ids.forEach(id=>R.players[id].lives=R.lives||3);
+  R.status='play';R.g={phase:'roll',turn:ids[0],n:(R.g?.n||0)+1};delete R.winner;
+});
+
+function vOnline(){
+  if(!room)return `<p class="msg" style="margin-top:40vh">Verbind mich …</p>`;
+  const R=room,P=R.players||{},host=effHost(R)===me;
+  const W=(id,du,er)=>id===me?`<b>Du</b> ${du}`:`<b>${esc(P[id]?.name||'?')}</b> ${er}`;
+  if(R.status==='lobby'){
+    const ids=named(R),hostId=effHost(R);
+    return `<div class="top"><button class="link" data-a="oLeave">‹ Verlosse</button><span></span></div>
+    <h2>Warteraum</h2><p class="hint">Raum-Code</p><div class="code">${roomCode}</div>
+    <div class="row"><button class="btn" data-a="oShareWA">Per WhatsApp iilade</button><button class="btn sec" data-a="oShare" style="flex:0 0 32%">Link</button></div>
+    <div class="panel"><b>Mitspieler (${ids.length}/8)</b><ul class="plist">${ids.map(id=>`<li><span class="dot ${P[id].online===false?'off':''}"></span>${esc(P[id].name)}${id===hostId?' 👑':''}${id===me?' <span class="hint">(du)</span>':''}${host&&id!==me?`<button class="x" data-a="oKick" data-v="${id}" aria-label="rausnemme">✕</button>`:''}</li>`).join('')}</ul></div>
+    ${host?`<div class="panel stepper"><span>Lewe pro Spieler</span><div><button data-a="oLives" data-v="-1">−</button><b>${R.lives||3}</b><button data-a="oLives" data-v="1">+</button></div></div>
+      <div class="panel toggle"><span>Quiz-Rettung</span><button class="${R.quiz!==false?'on':''}" data-a="oQuiz">${R.quiz!==false?'aa':'us'}</button></div>
+      <button class="btn" data-a="oStart" ${ids.length<2?'disabled':''}>${ids.length<2?'Wart uff Mitspieler …':'S Spiel starte'}</button>`
+      :`<p class="msg">Wart, bis ${esc(P[hostId]?.name||'dr Gaschdgeber')} s Spiel startet …</p><p class="hint">Quiz-Rettung: ${R.quiz!==false?'aa':'us'} · ${R.lives||3} Lewe</p>`}`;
+  }
+  const g=R.g||{},max=R.lives||3,order=R.order||named(R);
+  const head=`<div class="top"><button class="link" data-a="oLeave">‹ Verlosse</button><span class="hint">Raum ${roomCode}</span></div>
+  <div class="score">${order.filter(id=>P[id]).map(id=>`<div class="chip ${R.status==='play'&&g.turn===id&&g.phase!=='reveal'?'on':''} ${P[id].lives<=0?'out':''}"><span class="dot ${P[id].online===false?'off':''}"></span>${id===me?'Du':esc(P[id].name)} <span class="lives">${livesHTML(P[id].lives,max)}</span></div>`).join('')}</div>`;
+  if(R.status==='over'){
+    return head+`<div class="logo">${dieHTML(2)}${dieHTML(1)}</div><h2>Feierowend!</h2>
+    <div class="big">🏆 ${R.winner===me?'Du':esc(P[R.winner]?.name||'?')}</div><p class="msg">${R.winner===me?'gwinnsch':'gwinnt'} d Partie!</p>
+    ${host?'<button class="btn" data-a="oRematch">Revanche!</button>':'<p class="hint">Wart uff d Revanche …</p>'}
+    <button class="btn sec" data-a="oLeave">Raum verlosse</button>`;
+  }
+  const myTurn=g.turn===me,ann=g.announced||0;
+  const annLine=ann?`<p class="hint">Zum Iwwerbiede: <b>${label(ann)}</b></p>`:'';
+  const spect=!aliveO(R,me)&&!(g.phase==='reveal'&&g.res?.loser===me)?'<p class="hint">Du bisch drusse un guckst zue.</p>':'';
+  const sh=shakeOnce?'shaking':'';shakeOnce=false;
+  let body='',stuckId=g.turn;
+  switch(g.phase){
+    case 'roll':
+      if(myTurn){onShake=A.oRoll;body=`<p class="msg"><b>Du</b> bisch dra${ann?' un muesch nei würfle':''}!</p>${annLine}${stage(null,false,'data-a="oRoll"')}<p class="hint">${shakeHint()}</p><button class="btn" data-a="oRoll">Würfle</button>`;}
+      else body=`<p class="msg">${W(g.turn,'','würfelt …')}</p>${annLine}${stage(null,false)}`;
+      break;
+    case 'announce':
+      if(myTurn){const d=dec(g.dice);body=`<p class="msg">Nur du siehsch dinne Wurf: <b>${d?label(rankOf(d[0],d[1])):'?'}</b></p>${stage(d,true)}${annLine}${rankGrid(ann)}
+        <button class="btn" data-a="oAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>`;}
+      else body=`<p class="msg">${W(g.turn,'','guckt unter dr Becher …')}</p>${annLine}${stage(null,false,'',sh)}`;
+      break;
+    case 'decide':
+      body=`<p class="msg">${W(g.announcer,'sagsch aa:','sagt aa:')}</p><div class="big">${label(ann)}</div>${stage(null,false)}`+
+        (myTurn?`<p class="msg">Glaabsch des?</p><div class="row"><button class="btn red" data-a="oDoubt">Uffdecke!</button>
+        <button class="btn" data-a="oBelieve">Glaabe<small>${ann===100?'koschd e Lewe':'un selwer würfle'}</small></button></div>`
+        :`<p class="msg">${W(g.turn,'','iwwerleggt …')}</p>`);
+      break;
+    case 'reveal':{
+      const r=g.res,anim=revealOnce;revealOnce=false;
+      const mine=quizOpen(r)&&r.loser===me;
+      if(quizOpen(r))quizTimer(`O${roomCode}-${g.n}`,mine?()=>oAnswer(-1,me):null);
+      body=revealHTML(r,W,P[r.loser]?.lives??0,anim,mine)+(quizOpen(r)?'':`<button class="btn" data-a="oNext">Nächschdi Rund</button>`);
+      stuckId=quizOpen(r)?r.loser:null;
+      break;
+    }
+  }
+  const stuck=host&&stuckId&&stuckId!==me&&P[stuckId]?.online===false
+    ?`<div class="panel"><p class="hint">${esc(P[stuckId].name)} isch offline.</p><button class="btn sec" data-a="oKick" data-v="${stuckId}">${esc(P[stuckId].name)} rausnemme</button></div>`:'';
+  return head+spect+body+stuck;
+}
+
+// ---------------- Start ----------------
+const urlCode=(new URLSearchParams(location.search).get('raum')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(urlCode){
+  joinCode=urlCode;view='onlineMenu';render();
+  if(myName&&store.get('room',null)===urlCode&&configOK())joinRoom(urlCode);
+} else render();
+
+</script>
+</body>
+</html>
