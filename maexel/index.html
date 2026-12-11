@@ -116,7 +116,8 @@ const RANKS = [31,32,41,42,43,51,52,53,54,61,62,63,64,65,71,72,73,74,75,76,100];
 function rankOf(a,b){const h=Math.max(a,b),l=Math.min(a,b);if(h===2&&l===1)return 100;if(h===l)return 70+h;return h*10+l;}
 function label(r){return r===100?'Mäxle':r>70?`${r-70}er-Paasch`:String(r);}
 // truth = Wurf isch mindeschdens so hoch wie aagsagt -> Uffdecker verliert
-function judge(announced,actual){
+function judge(announced,actual,mehr){
+  if(mehr) return {truth:actual>announced,amount:1};
   if(announced===100) return actual===100?{truth:true,amount:2}:{truth:false,amount:1};
   return {truth:actual>=announced,amount:1};
 }
@@ -133,6 +134,8 @@ function makeQuiz(){
   return {w,o:shuffle([w,cand[0],cand[1]])};
 }
 function answerQuiz(r,k){r.q.a=k;r.q.ok=k>=0&&r.q.o[k]===r.q.w;r.lost=r.amount-(r.q.ok?1:0);}
+const mehrBtn=(a)=>`<button class="btn sec" data-a="${a}">Mehr!<small>Blind nomol würfle un dr Becher ungsehe widdergäwe</small></button>`;
+const mehrDecide=(who,ann)=>`<p class="msg">${who}</p><div class="big">Mehr!</div><p class="hint">… wie ${label(ann)}. Dr Becher isch ungsehe widdergäwe worre.</p>`;
 const quizOpen=r=>!!(r&&r.q&&r.q.a===undefined);
 
 // ---------------- Helfer ----------------
@@ -166,9 +169,9 @@ function revealHTML(r,W,lives,animate,canAnswer){
   let h='';
   if(r.type==='believe') h=`<p class="msg">${W(r.loser,'glaabsch','glaabt')} s Mäxle.</p>${stage(null,false)}
     <p class="hint">Dr Becher bleibt zu. Ob's echt war, erfahrt keiner.</p>`;
-  else h=`<p class="msg">Aagsagt war: <b>${label(r.announced)}</b></p>${stage(r.dice,!animate,animate?'data-reveal':'')}
+  else h=`<p class="msg">Aagsagt war: <b>${r.mehr?'Mehr wie '+label(r.announced):label(r.announced)}</b></p>${stage(r.dice,!animate,animate?'data-reveal':'')}
     <p class="msg">Gwürfelt: <b>${label(rankOf(r.dice[0],r.dice[1]))}</b></p>
-    <div class="verdict ${r.truth?'ok':'lie'}">${r.truth?'Schdimmt!':'Gloge!'}</div>`;
+    <div class="verdict ${r.truth?'ok':'lie'}">${r.mehr?(r.truth?'S isch mehr!':'Nix mehr!'):(r.truth?'Schdimmt!':'Gloge!')}</div>`;
   if(quizOpen(r)){
     h+=`<p class="msg">${W(r.loser,'müsch','müsst')} ${lewe(r.amount)} abgäwe …</p>`+quizHTML(r,W,canAnswer);
   } else {
@@ -248,7 +251,7 @@ let view='menu',busy=false,sel=null,info='',revealOnce=false,shakeOnce=false;
 let me=store.get('id',null);if(!me){me=Math.random().toString(36).slice(2,10);store.set('id',me);}
 let myName=store.get('name','');
 let joinCode='';
-const S={names:store.get('names',['','','']),lives:store.get('lives',3),quiz:store.get('quiz',true)};
+const S={names:store.get('names',['','','']),lives:store.get('lives',3),quiz:store.get('quiz',true),mehr:store.get('mehr',true)};
 let L=null;
 
 function go(v){view=v;sel=null;render();window.scrollTo(0,0);}
@@ -308,6 +311,8 @@ function vRules(){
   <h3>Mäxle</h3>
   <ul><li>Iwwer s Mäxle geht nix. Wer's glaabt, verliert glei e Lewe.</li>
   <li>Wer e echts Mäxle uffdeckt, verliert zwei Lewe. Bei me gloge Mäxle verliert dr Aasager eins.</li></ul>
+  <h3>Mehr! (Variante)</h3>
+  <p>Langt dei Wurf nit un du willsch nit bluffe? No würfelsch blind nomol un gibsch dr Becher ungsehe mit „Mehr!“ widder. Dr Nächschd muss entscheide, ob jetz mehr drunter lait wie die letschd Aasag. Beim Uffdecke gilt: Isch's mehr, verliert dr Uffdecker, sunscht du. Wer's glaabt, würfelt selwer un muss e richdigi Zahl aasage. Zweimol „Mehr!“ hinternander geht nit.</p>
   <h3>Quiz-Rettung</h3>
   <p>Bevor e Lewe weg isch, kummt e badisches Wort. Wer in ${QSEC} Sekunde d richdig Übersetzung find, rettet e Lewe.</p>
   <h3>Rundeend</h3>
@@ -321,21 +326,23 @@ function vLocalSetup(){
   ${S.names.length<8?`<button class="btn sec" data-a="addP">+ Mitspieler</button>`:''}</div>
   <div class="panel stepper"><span>Lewe pro Spieler</span><div><button data-a="sLives" data-v="-1">−</button><b>${S.lives}</b><button data-a="sLives" data-v="1">+</button></div></div>
   <div class="panel toggle"><span>Quiz-Rettung<br><span class="hint" style="margin:0">Mit eme badische Wort e Lewe rette</span></span><button class="${S.quiz?'on':''}" data-a="sQuiz">${S.quiz?'aa':'us'}</button></div>
+  <div class="panel toggle"><span>„Mehr!“-Regel<br><span class="hint" style="margin:0">Blind nomol würfle statt bluffe</span></span><button class="${S.mehr?'on':''}" data-a="sMehr">${S.mehr?'aa':'us'}</button></div>
   <button class="btn" data-a="startLocal">Uff geht's!</button>`;
 }
 A.addP=()=>{S.names.push('');store.set('names',S.names);render();};
 A.delP=v=>{S.names.splice(+v,1);store.set('names',S.names);render();};
 A.sLives=v=>{S.lives=Math.min(6,Math.max(1,S.lives+(+v)));store.set('lives',S.lives);render();};
 A.sQuiz=()=>{S.quiz=!S.quiz;store.set('quiz',S.quiz);render();};
+A.sMehr=()=>{S.mehr=!S.mehr;store.set('mehr',S.mehr);render();};
 A.startLocal=()=>{
   askMotion();
   const names=S.names.map((n,i)=>n.trim()||`Spieler ${i+1}`);
-  L={players:names.map(n=>({name:n,lives:S.lives})),max:S.lives,quiz:S.quiz,cur:Math.floor(Math.random()*names.length)};
+  L={players:names.map(n=>({name:n,lives:S.lives})),max:S.lives,quiz:S.quiz,mehrRule:S.mehr,cur:Math.floor(Math.random()*names.length)};
   resetRoundL(L.cur);go('local');
 };
 const aliveL=i=>L.players[i].lives>0;
 function nextAliveL(i){const n=L.players.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(aliveL(j))return j;}return i;}
-function resetRoundL(st){Object.assign(L,{cur:st,phase:'roll',announced:0,announcer:null,dice:null,res:null});}
+function resetRoundL(st){Object.assign(L,{cur:st,phase:'roll',announced:0,announcer:null,dice:null,res:null,mehr:false,noMehr:false});}
 function lLose(res){
   const q=L.quiz?makeQuiz():null;
   if(q)res.q=q;else{res.lost=res.amount;const p=L.players[res.loser];p.lives=Math.max(0,p.lives-res.lost);}
@@ -358,13 +365,14 @@ function vLocal(){
     case 'announce':
       return head+`<p class="msg">${nm(L.cur)}, guck heimlich nooch!</p>${stage(L.dice,false,'data-peek')}
       <p class="hint">Becher drugge un halte = neiluege</p>${annLine}${rankGrid(ann)}
-      <button class="btn" data-a="lAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>`;
+      <button class="btn" data-a="lAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>
+      ${L.mehrRule&&ann&&ann<100&&!L.noMehr?mehrBtn('lMehr'):''}`;
     case 'decide':
-      return head+`<p class="msg">${nm(L.announcer)} sagt aa:</p><div class="big">${label(ann)}</div>
+      return head+(L.mehr?mehrDecide(`${nm(L.announcer)} sagt:`,ann):`<p class="msg">${nm(L.announcer)} sagt aa:</p><div class="big">${label(ann)}</div>`)+`
       ${stage(null,false)}<p class="hint">Laut aasage un s Händy an ${esc(cur.name)} widdergäwe.</p>
       <p class="msg">${nm(L.cur)}, glaabsch des?</p>
       <div class="row"><button class="btn red" data-a="lDoubt">Uffdecke!</button>
-      <button class="btn" data-a="lBelieve">Glaabe<small>${ann===100?'koschd e Lewe':'un selwer würfle'}</small></button></div>`;
+      <button class="btn" data-a="lBelieve">Glaabe<small>${ann===100&&!L.mehr?'koschd e Lewe':'un selwer würfle'}</small></button></div>`;
     case 'reveal':{
       const anim=revealOnce;revealOnce=false;const r=L.res;
       if(quizOpen(r))quizTimer('L'+r.q.w+'-'+r.loser+'-'+ann,()=>lAnswer(-1));
@@ -379,15 +387,20 @@ function vLocal(){
   }
 }
 A.lRoll=()=>{if(busy||view!=='local'||L.phase!=='roll')return;animateRoll(()=>{L.dice=[d6(),d6()];L.phase='announce';sel=null;render();});};
-A.lAnnounce=()=>{if(!sel||sel<=L.announced)return;L.announced=sel;L.announcer=L.cur;L.cur=nextAliveL(L.cur);L.phase='decide';sel=null;render();window.scrollTo(0,0);};
+A.lAnnounce=()=>{if(!sel||sel<=L.announced)return;L.mehr=false;L.noMehr=false;L.announced=sel;L.announcer=L.cur;L.cur=nextAliveL(L.cur);L.phase='decide';sel=null;render();window.scrollTo(0,0);};
+A.lMehr=()=>{
+  if(busy||L.phase!=='announce'||!L.mehrRule||!L.announced||L.announced>=100||L.noMehr)return;
+  animateRoll(()=>{L.dice=[d6(),d6()];L.mehr=true;L.announcer=L.cur;L.cur=nextAliveL(L.cur);L.phase='decide';sel=null;render();window.scrollTo(0,0);});
+};
 A.lBelieve=()=>{
+  if(L.mehr){L.mehr=false;L.noMehr=true;L.phase='roll';L.dice=null;return render();}
   if(L.announced===100)lLose({type:'believe',loser:L.cur,amount:1});
   else{L.phase='roll';L.dice=null;}
   render();
 };
 A.lDoubt=()=>{
-  const j=judge(L.announced,rankOf(L.dice[0],L.dice[1]));
-  lLose({type:'doubt',dice:L.dice,announced:L.announced,loser:j.truth?L.cur:L.announcer,amount:j.amount,truth:j.truth});
+  const j=judge(L.announced,rankOf(L.dice[0],L.dice[1]),L.mehr);
+  lLose({type:'doubt',dice:L.dice,announced:L.announced,mehr:!!L.mehr,loser:j.truth?L.cur:L.announcer,amount:j.amount,truth:j.truth});
   revealOnce=true;render();
 };
 A.lNext=()=>{
@@ -401,47 +414,19 @@ A.lAgain=()=>{L.players.forEach(p=>p.lives=L.max);resetRoundL(Math.floor(Math.ra
 // ---------------- Online-Modus (Firebase) ----------------
 let F=null,roomCode=null,room=null,unsubRoom=null,unsubConn=null,prev={};
 const configOK=()=>!!FIREBASE_CONFIG.databaseURL&&!/HIER/.test(FIREBASE_CONFIG.apiKey);
-// Verbindung nur, solang ma in me Raum isch: so belegt nur, wer würklich spielt,
-// e Platz vun de 100 gleichzittige Verbindunge im koschtelose Firebase-Tarif.
-let wartet=[],schlaf=null,getrennt=false;
 async function fb(){
-  if(!F){
-    if(!configOK())throw new Error('config');
-    const [app,db]=await Promise.all([
-      import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
-      import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]);
-    const a=app.getApps().find(x=>x.name==='maexle')||app.initializeApp(FIREBASE_CONFIG,'maexle');
-    F={...db,db:db.getDatabase(a)};
-  } else F.goOnline(F.db);
-  getrennt=false;
-  await new Promise((ok,nein)=>{
-    let ab=null,fertig=false;
-    const t=setTimeout(()=>{fertig=true;ab&&ab();F.goOffline(F.db);nein(new Error('voll'));},10000);
-    ab=F.onValue(F.ref(F.db,'.info/connected'),s=>{
-      if(s.val()!==true||fertig)return;
-      fertig=true;clearTimeout(t);setTimeout(()=>ab&&ab(),0);ok();
-    });
-  });
-  return F;
+  if(F)return F;
+  if(!configOK())throw new Error('config');
+  const [app,db]=await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]);
+  const a=app.getApps().find(x=>x.name==='maexle')||app.initializeApp(FIREBASE_CONFIG,'maexle');
+  F={...db,db:db.getDatabase(a)};return F;
 }
-// Raum verlosse: erscht no s Letschte abschicke, dann trenne
-function trennen(){
-  const p=wartet;wartet=[];
-  Promise.race([Promise.allSettled(p),new Promise(r=>setTimeout(r,3000))])
-    .then(()=>{if(F&&!roomCode&&!busy)F.goOffline(F.db);});
-}
-// Handy länger wie 5 Minute im Hintergrund → trenne, beim Zruckkumme wieder verbinde
-document.addEventListener('visibilitychange',()=>{
-  if(!F||!roomCode)return;
-  clearTimeout(schlaf);
-  if(document.hidden)schlaf=setTimeout(()=>{F.goOffline(F.db);getrennt=true;},5*60000);
-  else if(getrennt){getrennt=false;F.goOnline(F.db);}
-});
 const rref=p=>F.ref(F.db,`${ROOT}/${p}`);
 function showErr(e){
   const m=String(e?.message||e);
-  info=m==='voll'?"Grad klappt d Verbindung nit – entweder sin z'viel Leit online odder s Internet hakt. Probier's glei nomol."
-    :m==='config'?'Dr Online-Modus isch noch nit iigrichtet: D Firebase-Konfiguration owwe in d Datei iitrage.'
+  info=m==='config'?'Dr Online-Modus isch noch nit iigrichtet: D Firebase-Konfiguration owwe in d Datei iitrage.'
     :/permission/i.test(m)?'Kei Berechtigung – bitte d Regle vun dr Realtime Database priefe.'
     :'D Verbindung het nit klappt: '+m;
   busy=false;render();
@@ -499,7 +484,7 @@ A.oCreate=async()=>{
   try{
     await fb();let code;
     for(let t=0;t<6;t++){code=genCode();if(!(await F.get(rref(code))).exists())break;}
-    await F.set(rref(code),{created:Date.now(),host:me,status:'lobby',lives:3,quiz:true,players:{[me]:{name:myName,lives:3,joined:Date.now(),online:true}}});
+    await F.set(rref(code),{created:Date.now(),host:me,status:'lobby',lives:3,quiz:true,mehrRule:true,players:{[me]:{name:myName,lives:3,joined:Date.now(),online:true}}});
     busy=false;enterRoom(code);
   }catch(e){showErr(e);}
 };
@@ -553,9 +538,7 @@ function leaveRoom(msg){
   const code=roomCode;
   try{unsubRoom?.();unsubConn?.();}catch(e){}
   unsubRoom=unsubConn=null;
-  if(F&&code)wartet.push(F.onDisconnect(rref(`${code}/players/${me}/online`)).cancel().catch(()=>{}));
-  if(F)setTimeout(trennen,0);
-  clearTimeout(schlaf);
+  if(F&&code)F.onDisconnect(rref(`${code}/players/${me}/online`)).cancel().catch(()=>{});
   store.set('room',null);roomCode=null;room=null;prev={};
   history.replaceState(null,'',location.pathname);
   info=msg||'';view='onlineMenu';render();
@@ -566,8 +549,8 @@ A.oLeave=()=>{
   if(R&&R.status==='play'&&aliveO(R,me)&&!confirm('S Spiel würklich verlosse?'))return;
   const code=leaveRoom();
   if(!F||!code)return;
-  if(R?.status==='lobby')wartet.push(F.remove(rref(`${code}/players/${me}`)).catch(()=>{}));
-  else wartet.push(F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{}));
+  if(R?.status==='lobby')F.remove(rref(`${code}/players/${me}`)).catch(()=>{});
+  else F.set(rref(`${code}/players/${me}/online`),false).catch(()=>{});
 };
 const joinURL=()=>location.origin+location.pathname+'?raum='+roomCode;
 const inviteText=()=>`Lust uff Badisch Mäxle? Kumm in mi Raum ${roomCode}: ${joinURL()}`;
@@ -580,6 +563,7 @@ A.oShare=async()=>{
   render();
 };
 A.oLives=v=>act(R=>{if(effHost(R)!==me||R.status!=='lobby')return false;R.lives=Math.min(6,Math.max(1,(R.lives||3)+(+v)));});
+A.oMehrRule=()=>act(R=>{if(effHost(R)!==me||R.status!=='lobby')return false;R.mehrRule=R.mehrRule===false;});
 A.oQuiz=()=>act(R=>{if(effHost(R)!==me||R.status!=='lobby')return false;R.quiz=R.quiz===false;});
 A.oStart=()=>act(R=>{
   if(effHost(R)!==me||R.status!=='lobby')return false;
@@ -597,18 +581,26 @@ A.oRoll=()=>{
 A.oAnnounce=()=>{
   const r=sel;if(!r)return;
   act(R=>{const g=R.g;if(R.status!=='play'||g.phase!=='announce'||g.turn!==me||r<=(g.announced||0))return false;
-    g.announced=r;g.announcer=me;g.turn=nextAliveO(R,me);g.phase='decide';});
+    g.announced=r;g.announcer=me;g.turn=nextAliveO(R,me);g.phase='decide';delete g.mehr;delete g.noMehr;});
+};
+A.oMehr=()=>{
+  if(busy)return;const g=room?.g;
+  if(room?.status!=='play'||!g||g.phase!=='announce'||g.turn!==me||room.mehrRule===false||!g.announced||g.announced>=100||g.noMehr)return;
+  const a=d6(),b=d6();
+  animateRoll(()=>act(R=>{const g=R.g;if(R.status!=='play'||g.phase!=='announce'||g.turn!==me||R.mehrRule===false||!g.announced||g.announced>=100||g.noMehr)return false;
+    g.dice=enc(a,b);g.mehr=true;g.announcer=me;g.turn=nextAliveO(R,me);g.phase='decide';}).then(render));
 };
 A.oBelieve=()=>act(R=>{
   const g=R.g;if(R.status!=='play'||g.phase!=='decide'||g.turn!==me)return false;
+  if(g.mehr){delete g.mehr;g.noMehr=true;g.phase='roll';delete g.dice;return;}
   if(g.announced===100)oLose(R,{type:'believe',loser:me,amount:1});
   else{g.phase='roll';delete g.dice;}
 });
 A.oDoubt=()=>act(R=>{
   const g=R.g;if(R.status!=='play'||g.phase!=='decide'||g.turn!==me)return false;
   const d=dec(g.dice);if(!d)return false;
-  const j=judge(g.announced,rankOf(d[0],d[1]));
-  oLose(R,{type:'doubt',dice:d,announced:g.announced,loser:j.truth?me:g.announcer,amount:j.amount,truth:j.truth});
+  const j=judge(g.announced,rankOf(d[0],d[1]),!!g.mehr);
+  oLose(R,{type:'doubt',dice:d,announced:g.announced,mehr:!!g.mehr,loser:j.truth?me:g.announcer,amount:j.amount,truth:j.truth});
 });
 A.oNext=()=>{const n=room?.g?.n;act(R=>{if(R.status!=='play'||R.g?.phase!=='reveal'||R.g.n!==n||quizOpen(R.g.res))return false;newRoundO(R,R.g.res.loser);});};
 A.oKick=id=>{
@@ -644,8 +636,9 @@ function vOnline(){
     <div class="panel"><b>Mitspieler (${ids.length}/8)</b><ul class="plist">${ids.map(id=>`<li><span class="dot ${P[id].online===false?'off':''}"></span>${esc(P[id].name)}${id===hostId?' 👑':''}${id===me?' <span class="hint">(du)</span>':''}${host&&id!==me?`<button class="x" data-a="oKick" data-v="${id}" aria-label="rausnemme">✕</button>`:''}</li>`).join('')}</ul></div>
     ${host?`<div class="panel stepper"><span>Lewe pro Spieler</span><div><button data-a="oLives" data-v="-1">−</button><b>${R.lives||3}</b><button data-a="oLives" data-v="1">+</button></div></div>
       <div class="panel toggle"><span>Quiz-Rettung</span><button class="${R.quiz!==false?'on':''}" data-a="oQuiz">${R.quiz!==false?'aa':'us'}</button></div>
+      <div class="panel toggle"><span>„Mehr!“-Regel</span><button class="${R.mehrRule!==false?'on':''}" data-a="oMehrRule">${R.mehrRule!==false?'aa':'us'}</button></div>
       <button class="btn" data-a="oStart" ${ids.length<2?'disabled':''}>${ids.length<2?'Wart uff Mitspieler …':'S Spiel starte'}</button>`
-      :`<p class="msg">Wart, bis ${esc(P[hostId]?.name||'dr Gaschdgeber')} s Spiel startet …</p><p class="hint">Quiz-Rettung: ${R.quiz!==false?'aa':'us'} · ${R.lives||3} Lewe</p>`}`;
+      :`<p class="msg">Wart, bis ${esc(P[hostId]?.name||'dr Gaschdgeber')} s Spiel startet …</p><p class="hint">Quiz-Rettung: ${R.quiz!==false?'aa':'us'} · Mehr!: ${R.mehrRule!==false?'aa':'us'} · ${R.lives||3} Lewe</p>`}`;
   }
   const g=R.g||{},max=R.lives||3,order=R.order||named(R);
   const head=`<div class="top"><button class="link" data-a="oLeave">‹ Verlosse</button><span class="hint">Raum ${roomCode}</span></div>
@@ -668,13 +661,14 @@ function vOnline(){
       break;
     case 'announce':
       if(myTurn){const d=dec(g.dice);body=`<p class="msg">Nur du siehsch dinne Wurf: <b>${d?label(rankOf(d[0],d[1])):'?'}</b></p>${stage(d,true)}${annLine}${rankGrid(ann)}
-        <button class="btn" data-a="oAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>`;}
+        <button class="btn" data-a="oAnnounce" ${sel?'':'disabled'}>${sel?`„${label(sel)}“ aasage`:'Aasag wähle'}</button>
+        ${R.mehrRule!==false&&ann&&ann<100&&!g.noMehr?mehrBtn('oMehr'):''}`;}
       else body=`<p class="msg">${W(g.turn,'','guckt unter dr Becher …')}</p>${annLine}${stage(null,false,'',sh)}`;
       break;
     case 'decide':
-      body=`<p class="msg">${W(g.announcer,'sagsch aa:','sagt aa:')}</p><div class="big">${label(ann)}</div>${stage(null,false)}`+
+      body=(g.mehr?mehrDecide(W(g.announcer,'sagsch:','sagt:'),ann):`<p class="msg">${W(g.announcer,'sagsch aa:','sagt aa:')}</p><div class="big">${label(ann)}</div>`)+`${stage(null,false)}`+
         (myTurn?`<p class="msg">Glaabsch des?</p><div class="row"><button class="btn red" data-a="oDoubt">Uffdecke!</button>
-        <button class="btn" data-a="oBelieve">Glaabe<small>${ann===100?'koschd e Lewe':'un selwer würfle'}</small></button></div>`
+        <button class="btn" data-a="oBelieve">Glaabe<small>${ann===100&&!g.mehr?'koschd e Lewe':'un selwer würfle'}</small></button></div>`
         :`<p class="msg">${W(g.turn,'','iwwerleggt …')}</p>`);
       break;
     case 'reveal':{
@@ -699,6 +693,5 @@ if(urlCode){
 } else render();
 
 </script>
-<script src="/zaehler.js" defer></script>
 </body>
 </html>
