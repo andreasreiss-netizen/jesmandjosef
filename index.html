@@ -95,6 +95,16 @@
   .rechtl span{display:flex;gap:14px}
   .rechtl a:hover{color:var(--rot)}
 
+  .reel{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px 0}
+  .reel-text{font-size:15px;line-height:1.45;font-weight:600;color:var(--ink);text-align:center;max-width:420px}
+  .reel-box{width:100%;max-width:400px;border-radius:16px;background:var(--ink);color:#E9E3D5;padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .reel-box.geladen{background:none;padding:0}
+  .reel-laden{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--gelb);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;padding:13px 20px;cursor:pointer}
+  .reel-hinweis{font-size:12px;color:#CFC7B6}
+  .reel-direkt{font-size:13px;color:var(--gelb);text-decoration:underline}
+  .reel-folgen{font-weight:600;font-size:14px;color:var(--rot)}
+  .instagram-media{min-width:280px!important;width:100%!important;margin:0 auto!important}
+
   /* Ab Tablet / Computer: ausführlicher */
   @media (min-width:760px){
     .wrap{padding:0 24px}
@@ -150,6 +160,11 @@
     footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
     .kontakt{order:2;display:flex;flex-direction:column;gap:10px}
     .feedback{margin:0;color:#E9E3D5;font-size:15px;text-align:left}
+    .reel{order:3;flex-basis:100%;margin:8px 0 0}
+    .reel-text{color:#fff}
+    .reel-folgen{color:var(--gelb)}
+    .reel-box{background:#2A2620;border:1px solid #4A443B}
+    .reel-box.geladen{border:0}
     .sozial{display:flex;gap:10px;margin:0}
     .sozial a{padding:0 18px;background:#fff;color:var(--ink)}
     .sozial a svg{stroke:var(--ink)}
@@ -333,6 +348,15 @@
         <a href="https://www.facebook.com/share/1CY9HGi3wn/?mibextid=wwXIfr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
       </div>
     </div>
+    <div class="reel">
+      <p class="reel-text">Noch mehr freue ich mich über Follower meiner mittelbadischen Dialektvideos!</p>
+      <div class="reel-box" id="reel-box">
+        <button type="button" class="reel-laden" id="reel-laden"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1D1A16" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Video anschauen</button>
+        <p class="reel-hinweis">Beim Laden werden Daten an Instagram (Meta) übertragen.</p>
+        <a class="reel-direkt" href="https://www.instagram.com/reel/DXjXzRZDVap/" target="_blank" rel="noopener">oder direkt auf Instagram öffnen</a>
+      </div>
+      <a class="reel-folgen" href="https://www.instagram.com/jesmandjosef/" target="_blank" rel="noopener">@jesmandjosef folgen</a>
+    </div>
     <div class="rechtl">
       <b>Jesmand-Josefs badischquiz.de</b>
       
@@ -344,6 +368,19 @@
   try {
     document.getElementById('datum').textContent =
       new Date().toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
+  } catch (e) {}
+
+  // Instagram-Video erst nach Klick laden (Datenschutz)
+  try {
+    document.getElementById('reel-laden').addEventListener('click', function () {
+      var box = document.getElementById('reel-box');
+      box.classList.add('geladen');
+      box.innerHTML = '<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DXjXzRZDVap/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DXjXzRZDVap/" target="_blank" rel="noopener">Video auf Instagram ansehen</a></blockquote>';
+      if (window.instgrm) { window.instgrm.Embeds.process(); return; }
+      var sc = document.createElement('script');
+      sc.async = true; sc.src = 'https://www.instagram.com/embed.js';
+      document.body.appendChild(sc);
+    });
   } catch (e) {}
 </script>
 <script src="/zaehler.js" defer></script>
