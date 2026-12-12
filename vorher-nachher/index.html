@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vorher oder nachher? – Badens Geschichte</title>
+<meta name="description" content="Das Zeitstrahl-Spiel zur Geschichte Badens: War es vorher oder nachher?">
+<style>
+  :root{
+    --rot:#c8102e; --gelb:#f7d117; --gelb-hell:#fff6cc;
+    --text:#1f1f1f; --grau:#6b6b6b; --hg:#faf7ef; --karte:#ffffff;
+    --gruen:#2e7d32; --gruen-hell:#e8f5e9; --rot-hell:#fdecea; --rand:#e6dfcc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--hg); color:var(--text); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  header{width:100%; background:linear-gradient(180deg,var(--gelb) 0 33%,var(--rot) 33% 67%,var(--gelb) 67% 100%); padding:4px 0}
+  header .inner{background:var(--hg); max-width:560px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px}
+  header a{color:var(--rot); text-decoration:none; font-weight:600; font-size:14px; min-width:80px}
+  header h1{margin:0; font-size:18px; text-align:center}
+  main{width:100%; max-width:560px; padding:16px; flex:1}
+  .screen{display:none}
+  .screen.aktiv{display:block}
+  p{line-height:1.5}
+  .stufen{display:grid; gap:10px; margin:14px 0}
+  .stufe{border:2px solid var(--rand); background:var(--karte); border-radius:14px; padding:14px 16px; text-align:left; font:inherit; cursor:pointer; color:inherit}
+  .stufe b{display:block; font-size:17px; margin-bottom:2px}
+  .stufe span{color:var(--grau); font-size:14px}
+  .stufe small{float:right; color:var(--rot); font-weight:600}
+  .modus{display:grid; grid-template-columns:1fr 1fr; background:#ece6d4; border-radius:12px; padding:4px; gap:4px}
+  .modus button{font:inherit; font-size:15px; border:none; border-radius:9px; padding:10px; background:transparent; cursor:pointer; color:var(--text)}
+  .modus button.an{background:#fff; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .modus-info{font-size:13px; color:var(--grau); margin:6px 2px 0}
+  .duell-banner{background:var(--gelb-hell); border:2px solid var(--gelb); border-radius:14px; padding:12px 14px; margin-bottom:14px; display:none}
+  .zur-auswahl{font:inherit; font-size:14px; font-weight:600; color:var(--rot); background:none; border:none; padding:0 0 10px; cursor:pointer}
+  .leiste{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:14px; color:var(--grau)}
+  .leiste b{color:var(--text); font-size:18px}
+  .herzen{font-size:18px; letter-spacing:2px}
+  /* Mini-Zeitstrahl im Spiel */
+  .strip-wrap{position:relative; margin:0 -16px 12px; padding:0 16px}
+  .strip{display:flex; gap:6px; overflow-x:auto; padding:6px 2px 10px; scroll-behavior:smooth; position:relative}
+  .strip::before{content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:var(--rand); z-index:0; transform:translateY(-4px)}
+  .chip{position:relative; z-index:1; flex:0 0 auto; background:#fff; border:2px solid var(--rand); border-radius:20px; padding:4px 10px; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer}
+  .chip.ok{border-color:var(--gruen)}
+  .chip.falsch{border-color:var(--rot)}
+  .chip.anker{background:var(--gelb)}
+  .chip.neu{animation:plopp .5s ease-out}
+  @keyframes plopp{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .karte{background:var(--karte); border-radius:16px; padding:16px; border:2px solid var(--rand); box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .karte .jahr{font-size:26px; font-weight:800; color:var(--rot)}
+  .karte .jahr.verdeckt{color:var(--grau); letter-spacing:4px}
+  .karte .text{font-size:17px; line-height:1.4; margin-top:6px}
+  .karte .ort{font-size:13px; color:var(--grau); margin-top:6px}
+  .karte.anker{border-color:var(--gelb); background:var(--gelb-hell)}
+  .frage{text-align:center; font-weight:700; margin:12px 0 10px; font-size:16px}
+  .knoepfe{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  button.gross{font:inherit; font-size:17px; font-weight:700; border:none; border-radius:14px; padding:16px 10px; cursor:pointer; color:#fff; background:var(--rot)}
+  button.gross.zwei{background:#333}
+  button.gross.hell{background:var(--gelb); color:var(--text)}
+  button.gross.leer{background:#fff; color:var(--text); border:2px solid var(--rand)}
+  button.gross:disabled{opacity:.5}
+  button.breit{width:100%; margin-top:10px}
+  .ergebnis{margin-top:14px; border-radius:14px; padding:14px; display:none}
+  .ergebnis.richtig{background:var(--gruen-hell); border:2px solid var(--gruen)}
+  .ergebnis.falsch{background:var(--rot-hell); border:2px solid var(--rot)}
+  .ergebnis h3{margin:0 0 6px; font-size:18px}
+  .ergebnis p{margin:6px 0}
+  .ergebnis .hinter{font-size:15px; color:#333}
+  .ende-kopf{text-align:center}
+  .ende-kopf .punkte{font-size:60px; font-weight:800; color:var(--rot); line-height:1; margin:8px 0}
+  .ende-kopf .punkte small{font-size:24px; color:var(--grau)}
+  .abzeichen{display:inline-block; background:var(--gelb); border-radius:20px; padding:6px 14px; font-weight:800; margin:8px 0}
+  .grau{color:var(--grau)}
+  .duellergebnis{font-weight:700; margin:10px 0; font-size:17px}
+  h2{margin:8px 0}
+  h3.abschnitt{margin:22px 0 8px; font-size:16px}
+  /* Großer Zeitstrahl */
+  .zs{position:relative; padding-left:26px; margin:6px 0 8px}
+  .zs::before{content:""; position:absolute; left:9px; top:4px; bottom:4px; width:3px; background:linear-gradient(var(--gelb),var(--rot),var(--gelb)); border-radius:2px}
+  .epoche{position:relative; font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--rot); margin:18px 0 8px}
+  .epoche::before{content:""; position:absolute; left:-23px; top:2px; width:13px; height:13px; border-radius:50%; background:var(--rot); border:3px solid var(--hg)}
+  .zs-item{position:relative; background:#fff; border:2px solid var(--rand); border-radius:12px; padding:10px 12px; margin:0 0 8px; cursor:pointer}
+  .zs-item::before{content:""; position:absolute; left:-21px; top:15px; width:9px; height:9px; border-radius:50%; background:var(--gelb); border:2px solid var(--text)}
+  .zs-item .zj{font-weight:800; color:var(--rot)}
+  .zs-item .zt{margin-top:2px; line-height:1.35}
+  .zs-item .zh{display:none; margin-top:8px; font-size:14px; color:#333; line-height:1.45; border-top:1px dashed var(--rand); padding-top:8px}
+  .zs-item.offen .zh{display:block}
+  .zs-item.ok{border-color:var(--gruen); background:var(--gruen-hell)}
+  .zs-item.falsch{border-color:var(--rot); background:var(--rot-hell)}
+  .zs-item.start{border-color:var(--gelb); background:var(--gelb-hell)}
+  .zs-item .marke{float:right; font-size:14px}
+  .zs-item.zu{cursor:default; color:var(--grau); background:#f3efe3; border-style:dashed}
+  .zs-item.zu::before{background:#ccc}
+  .fortschritt{height:10px; background:#ece6d4; border-radius:6px; overflow:hidden; margin:8px 0 4px}
+  .fortschritt div{height:100%; background:linear-gradient(90deg,var(--gelb),var(--rot))}
+  .hinweis{font-size:13px; color:var(--grau)}
+  footer{font-size:12px; color:var(--grau); padding:16px; text-align:center}
+  footer a{color:var(--grau)}
+  @keyframes rein{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .rein{animation:rein .25s ease-out}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <a href="../">‹ Startseite</a>
+  <h1 id="titel" style="cursor:pointer">Vorher oder nachher?</h1>
+  <span style="min-width:80px"></span>
+</div></header>
+
+<main>
+  <!-- Start -->
+  <section id="start" class="screen aktiv">
+    <div id="duellBanner" class="duell-banner"></div>
+    <p><b>Wie gut kennst du Badens Geschichte?</b><br>
+    Du siehst ein Ereignis mit Jahreszahl. Dann kommt ein neues dazu: War das <b>vorher</b> oder <b>nachher</b>?</p>
+    <div class="modus" id="modusWahl">
+      <button data-modus="runde" class="an">10 Karten</button>
+      <button data-modus="endlos">Endlos</button>
+    </div>
+    <div class="modus-info" id="modusInfo"></div>
+    <div class="stufen">
+      <button class="stufe" data-stufe="leicht"><small id="rek-leicht"></small><b>Leicht</b><span>Bekannte Ereignisse, große Zeitabstände</span></button>
+      <button class="stufe" data-stufe="mittel"><small id="rek-mittel"></small><b>Mittel</b><span>Alle Ereignisse, mindestens 30 Jahre Abstand</span></button>
+      <button class="stufe" data-stufe="profi"><small id="rek-profi"></small><b>Profi</b><span>Alle Ereignisse, oft nur wenige Jahre auseinander</span></button>
+    </div>
+    <button class="gross leer breit" id="btnZeitstrahl">📜 Ganzer Zeitstrahl <span id="entdecktKurz"></span></button>
+  </section>
+
+  <!-- Spiel -->
+  <section id="spiel" class="screen">
+    <button class="zur-auswahl" id="btnAbbrechen">‹ Zur Auswahl</button>
+    <div class="leiste">
+      <span id="leisteLinks"></span>
+      <span class="herzen" id="herzen"></span>
+      <span>Punkte <b id="punkte">0</b></span>
+    </div>
+    <div class="strip-wrap"><div class="strip" id="strip"></div></div>
+    <div id="ankerKarte" class="karte anker"></div>
+    <div class="frage" id="frage">Das neue Ereignis war …</div>
+    <div id="neueKarte" class="karte rein"></div>
+    <div class="knoepfe" id="antwortKnoepfe">
+      <button class="gross" id="btnVorher">⬅ Vorher</button>
+      <button class="gross zwei" id="btnNachher">Nachher ➡</button>
+    </div>
+    <div class="ergebnis" id="ergebnis"></div>
+  </section>
+
+  <!-- Ende -->
+  <section id="ende" class="screen">
+    <div class="ende-kopf">
+      <h2 id="endTitel">Runde vorbei!</h2>
+      <div class="punkte" id="endPunkte">0</div>
+      <div id="endUnter" class="grau"></div>
+      <div id="endAbzeichen"></div>
+      <p class="grau" id="endRekord"></p>
+      <p class="duellergebnis" id="duellErgebnis"></p>
+    </div>
+    <button class="gross breit" id="btnNochmal">Nochmal spielen</button>
+    <button class="gross hell breit" id="btnDuell">⚔️ Zum Duell herausfordern</button>
+    <h3 class="abschnitt">Dein Zeitstrahl dieser Runde</h3>
+    <div class="hinweis">Tippe auf ein Ereignis für den Hintergrund.</div>
+    <div class="zs" id="rundenZeitstrahl"></div>
+    <button class="gross leer breit" id="btnZeitstrahl2">📜 Ganzer Zeitstrahl</button>
+    <button class="gross zwei breit" id="btnStufen">Zurück zur Auswahl</button>
+  </section>
+
+  <!-- Ganzer Zeitstrahl -->
+  <section id="zeitstrahl" class="screen">
+    <h2>Badens Geschichte</h2>
+    <div id="entdecktLang" class="grau"></div>
+    <div class="fortschritt"><div id="fortschrittBalken" style="width:0"></div></div>
+    <div class="hinweis">Ereignisse, die dir im Spiel begegnet sind, werden hier aufgedeckt. Tippe auf ein Ereignis für den Hintergrund.</div>
+    <button class="gross leer breit" id="btnAlleZeigen">Alle aufdecken</button>
+    <div class="zs" id="ganzerZeitstrahl"></div>
+    <button class="gross zwei breit" id="btnZurueck">Zurück</button>
+  </section>
+</main>
+
+<footer>badischquiz.de · <a href="../">Zur Startseite</a></footer>
+
+<script>
+// ---------- Karten ----------
+// y = Sortierjahr (v. Chr. negativ), j = Anzeige, t = Text, o = Ort, d = Schwierigkeit, h = Hintergrund, ca = ungefähres Jahr
+const KARTEN = [
+{y:-600000,j:"ca. 600.000 v. Chr.",t:"Der Homo heidelbergensis lebt bei Mauer – sein Unterkiefer wird 1907 gefunden",o:"Mauer bei Heidelberg",d:"schwer",h:"Der Unterkiefer wurde 1907 in einer Sandgrube bei Mauer gefunden. Er ist einer der ältesten Menschenfunde Europas und gab der Art ihren Namen."},
+{y:-15,j:"15 v. Chr.",t:"Die Römer erobern das Bodenseegebiet",o:"Bodensee",d:"mittel",h:"Bei ihrem Alpenfeldzug stießen die Römer bis an den Bodensee vor. Damit wurde die Gegend Teil des Römischen Reichs."},
+{y:75,j:"ca. 75 n. Chr.",t:"Die Römer nutzen die heißen Quellen von Aquae – dem späteren Baden-Baden",o:"Baden-Baden",d:"mittel",h:"Die Römer schätzten die heißen Quellen und bauten dort Badeanlagen. Reste davon kann man noch heute unter dem Friedrichsbad besichtigen.",ca:true},
+{y:260,j:"um 260",t:"Die Alamannen überrennen den Limes, die Römer ziehen sich an den Rhein zurück",o:"Oberrhein",d:"schwer",h:"Die Römer gaben das Land rechts des Rheins auf. Die Alamannen siedelten sich im Südwesten an – auf sie geht auch das Alemannische zurück.",ca:true},
+{y:496,j:"496",t:"Nach der Schlacht bei Zülpich kommen die Alamannen unter fränkische Herrschaft",o:"Alamannengebiet",d:"schwer",h:"Der Frankenkönig Chlodwig besiegte die Alamannen. Ihr Gebiet wurde danach Teil des Frankenreichs."},
+{y:724,j:"724",t:"Pirmin gründet das Kloster auf der Insel Reichenau",o:"Reichenau",d:"mittel",h:"Der Wanderbischof Pirmin gründete das Kloster. Es wurde im Mittelalter ein Zentrum für Kunst, Buchmalerei und Wissenschaft."},
+{y:1112,j:"1112",t:"Hermann II. nennt sich als Erster „Markgraf von Baden“",o:"Burg Hohenbaden",d:"leicht",h:"Hermann II. benannte sich nach der Burg Hohenbaden über Baden-Baden. So kam das Land zu seinem Namen."},
+{y:1120,j:"1120",t:"Die Zähringer verleihen Freiburg das Marktrecht",o:"Freiburg",d:"mittel",h:"Die Zähringer gründeten Freiburg als Marktstadt am Rand des Schwarzwalds. 1120 gilt bis heute als Gründungsjahr der Stadt."},
+{y:1218,j:"1218",t:"Das Herrschergeschlecht der Zähringer stirbt aus",o:"Freiburg",d:"schwer",h:"Mit dem Tod von Herzog Berthold V. endete die Linie der Zähringer. Ihr Erbe wurde unter mehreren Adelsfamilien aufgeteilt."},
+{y:1368,j:"1368",t:"Freiburg kauft sich von seinen Grafen los und wird habsburgisch",o:"Freiburg",d:"schwer",h:"Die Freiburger zahlten ihren Grafen eine hohe Summe und stellten sich unter den Schutz der Habsburger. Die Stadt blieb danach über 400 Jahre österreichisch."},
+{y:1386,j:"1386",t:"Gründung der Universität Heidelberg – der ältesten im heutigen Deutschland",o:"Heidelberg",d:"mittel",h:"Kurfürst Ruprecht I. gründete die Universität. Heidelberg gehörte damals zur Kurpfalz und kam erst 1803 zu Baden."},
+{y:1414,j:"1414",t:"Das Konstanzer Konzil beginnt",o:"Konstanz",d:"mittel",h:"Das Konzil tagte bis 1418 und beendete die Kirchenspaltung mit drei gleichzeitigen Päpsten. Für einige Jahre war Konstanz ein Mittelpunkt Europas."},
+{y:1457,j:"1457",t:"Gründung der Universität Freiburg",o:"Freiburg",d:"mittel",h:"Erzherzog Albrecht VI. von Österreich gründete die Universität. Sie gehört zu den ältesten Universitäten Deutschlands."},
+{y:1535,j:"1535",t:"Die Markgrafschaft wird geteilt: Baden-Baden und Baden-Durlach",o:"Baden-Baden / Durlach",d:"leicht",h:"Die Söhne von Markgraf Christoph I. teilten das Land unter sich auf. Die beiden Linien blieben über 200 Jahre getrennt."},
+{y:1556,j:"1556",t:"Markgraf Karl II. führt in Baden-Durlach die Reformation ein",o:"Durlach",d:"schwer",h:"Baden-Durlach wurde evangelisch, Baden-Baden blieb katholisch. Diese Trennung prägte die Gegend noch lange."},
+{y:1565,j:"1565",t:"Karl II. verlegt die Residenz von Pforzheim nach Durlach",o:"Pforzheim / Durlach",d:"schwer",h:"Karl II. baute in Durlach die Karlsburg als neues Schloss. Durlach blieb Residenz, bis Karlsruhe gegründet wurde."},
+{y:1606,j:"1606",t:"Kurfürst Friedrich IV. gründet Mannheim",o:"Mannheim",d:"mittel",h:"Mannheim wurde als Festungsstadt mit gitterförmigem Grundriss angelegt. Daher stammen die bekannten Quadrate."},
+{y:1689,j:"1689",t:"Im Pfälzischen Erbfolgekrieg verwüsten französische Truppen das Heidelberger Schloss, Durlach und Baden-Baden",o:"Kurpfalz / Baden",d:"mittel",h:"Truppen Ludwigs XIV. verwüsteten große Teile des Oberrheins. Das Heidelberger Schloss blieb danach zum Teil eine Ruine."},
+{y:1705,j:"1705",t:"Der „Türkenlouis“ verlegt die Residenz nach Rastatt",o:"Rastatt",d:"mittel",h:"Ludwig Wilhelm wurde wegen seiner Siege gegen die Osmanen „Türkenlouis“ genannt. Schloss Rastatt gilt als eine der ersten Barockresidenzen am Oberrhein."},
+{y:1715,j:"1715",t:"Markgraf Karl Wilhelm gründet Karlsruhe",o:"Karlsruhe",d:"leicht",h:"Der Legende nach träumte Karl Wilhelm von seiner neuen Stadt. Die Straßen laufen fächerförmig auf das Schloss zu – daher der Name „Fächerstadt“."},
+{y:1720,j:"1720",t:"Mannheim wird Residenz der Kurpfalz",o:"Mannheim",d:"schwer",h:"Kurfürst Carl Philipp verlegte die Residenz von Heidelberg nach Mannheim. Dort entstand eines der größten Barockschlösser Europas."},
+{y:1771,j:"1771",t:"Baden-Baden und Baden-Durlach werden unter Karl Friedrich wiedervereinigt",o:"Karlsruhe",d:"mittel",h:"Als die Linie Baden-Baden ausstarb, erbte Karl Friedrich von Baden-Durlach das Land. Nach über 230 Jahren war Baden wieder vereint."},
+{y:1783,j:"1783",t:"Karl Friedrich hebt in Baden die Leibeigenschaft auf",o:"Karlsruhe",d:"schwer",h:"Karl Friedrich galt als aufgeklärter Herrscher. Die Bauern waren nun nicht mehr persönlich an ihren Grundherrn gebunden."},
+{y:1803,j:"1803",t:"Baden wird Kurfürstentum",o:"Karlsruhe",d:"mittel",h:"Bei der Neuordnung des Reiches bekam Baden viele neue Gebiete dazu. Karl Friedrich wurde Kurfürst."},
+{y:1806,j:"1806",t:"Baden wird Großherzogtum – von Napoleons Gnaden",o:"Karlsruhe",d:"leicht",h:"Als Verbündeter Napoleons wuchs Baden auf ein Vielfaches seiner früheren Größe. Es reichte nun von Main und Tauber bis an den Bodensee."},
+{y:1817,j:"1817",t:"Karl Drais fährt mit seiner Laufmaschine – dem Urahn des Fahrrads",o:"Mannheim",d:"leicht",h:"Die Laufmaschine hatte zwei Räder und keine Pedale – man stieß sich mit den Füßen ab. Sie gilt als Urform des Fahrrads."},
+{y:1818,j:"1818",t:"Baden erhält eine der modernsten Verfassungen Deutschlands",o:"Karlsruhe",d:"mittel",h:"Die Verfassung brachte ein gewähltes Parlament. Das Ständehaus in Karlsruhe war eines der ersten Parlamentsgebäude in Deutschland."},
+{y:1825,j:"1825",t:"Gründung des Polytechnikums Karlsruhe – heute KIT",o:"Karlsruhe",d:"schwer",h:"Die Schule bildete Ingenieure und Techniker aus. 2009 entstand daraus zusammen mit dem Forschungszentrum das Karlsruher Institut für Technologie."},
+{y:1840,j:"1840",t:"Die erste badische Eisenbahn fährt von Mannheim nach Heidelberg",o:"Mannheim – Heidelberg",d:"mittel",h:"Die Strecke war der erste Abschnitt der badischen Hauptbahn. Später wurde sie bis Basel verlängert."},
+{y:1848,j:"1848",t:"Friedrich Hecker ruft in Konstanz die Republik aus – der Heckerzug scheitert bei Kandern",o:"Konstanz / Kandern",d:"leicht",h:"Hecker wollte eine deutsche Republik. Sein Freischarenzug wurde schon nach wenigen Tagen von Regierungstruppen geschlagen."},
+{y:1849,j:"1849",t:"Die Festung Rastatt kapituliert – Ende der Badischen Revolution",o:"Rastatt",d:"mittel",h:"Preußische Truppen belagerten die Festung, in der sich die Revolutionäre verschanzt hatten. Viele Beteiligte wurden verurteilt oder wanderten nach Amerika aus."},
+{y:1850,j:"1850",t:"Die Uhrmacherschule Furtwangen wird gegründet",o:"Furtwangen",d:"schwer",h:"Die Schule sollte die Uhrmacherei im Schwarzwald modernisieren. Aus einem Wettbewerb dort stammt die bekannte Kuckucksuhr in Form eines Bahnwärterhäuschens."},
+{y:1865,j:"1865",t:"Die BASF wird in Mannheim gegründet",o:"Mannheim",d:"schwer",h:"Die Badische Anilin- und Soda-Fabrik stellte zuerst Farbstoffe her. Ihr Werk baute sie dann auf der anderen Rheinseite in Ludwigshafen."},
+{y:1871,j:"1871",t:"Baden wird Teil des Deutschen Kaiserreichs",o:"ganz Baden",d:"leicht",h:"Nach dem Deutsch-Französischen Krieg trat Baden dem neuen Kaiserreich bei. Großherzog Friedrich I. spielte bei der Kaiserproklamation in Versailles eine wichtige Rolle."},
+{y:1873,j:"1873",t:"Die Schwarzwaldbahn von Offenburg nach Singen ist durchgehend befahrbar",o:"Schwarzwald",d:"mittel",h:"Die Bahn überwindet den Schwarzwald mit vielen Kehren und Tunneln. Geplant hat sie der Ingenieur Robert Gerwig."},
+{y:1886,j:"1886",t:"Carl Benz meldet seinen Motorwagen zum Patent an",o:"Mannheim",d:"leicht",h:"Der Benz Patent-Motorwagen gilt als erstes modernes Auto. Er hatte drei Räder und einen Benzinmotor."},
+{y:1888,j:"1888",t:"Bertha Benz fährt als Erste eine weite Strecke mit dem Auto: von Mannheim nach Pforzheim",o:"Mannheim – Pforzheim",d:"leicht",h:"Bertha Benz fuhr mit ihren beiden Söhnen rund 100 Kilometer, ohne ihren Mann zu fragen. Benzin kaufte sie unterwegs in einer Apotheke in Wiesloch."},
+{y:1918,j:"1918",t:"Der Großherzog dankt ab – Baden wird Republik",o:"Karlsruhe",d:"mittel",h:"Nach dem Ersten Weltkrieg endete die Monarchie in ganz Deutschland. Großherzog Friedrich II. trat zurück, Baden wurde ein demokratischer Freistaat."},
+{y:1933,j:"1933",t:"Die Nationalsozialisten übernehmen die Macht in Baden",o:"ganz Baden",d:"mittel",h:"Auch in Baden wurden Parteien verboten und Gegner verfolgt. Der Landtag wurde aufgelöst, Baden verlor seine Eigenständigkeit."},
+{y:1944,j:"1944",t:"Ein Bombenangriff zerstört große Teile der Freiburger Altstadt – das Münster bleibt stehen",o:"Freiburg",d:"mittel",h:"Beim Angriff am 27. November 1944 starben fast 3.000 Menschen. Das Münster blieb weitgehend erhalten."},
+{y:1945,j:"1945",t:"Baden wird geteilt: der Norden amerikanisch, der Süden französisch besetzt",o:"ganz Baden",d:"mittel",h:"Die Grenze der Besatzungszonen verlief entlang der Autobahn Karlsruhe–Ulm. Nordbaden kam zu Württemberg-Baden, Südbaden wurde ein eigenes Land mit der Hauptstadt Freiburg."},
+{y:1951,j:"1951",t:"Das Bundesverfassungsgericht nimmt in Karlsruhe seine Arbeit auf",o:"Karlsruhe",d:"mittel",h:"Seitdem sind in Karlsruhe die beiden höchsten deutschen Gerichte zu Hause. Die Stadt nennt sich deshalb auch „Residenz des Rechts“."},
+{y:1952,j:"1952",t:"Das Land Baden-Württemberg wird gegründet",o:"Stuttgart",d:"leicht",h:"Die Länder Württemberg-Baden, Baden und Württemberg-Hohenzollern wurden zusammengelegt. Im alten Baden hatte bei der Abstimmung 1951 eine Mehrheit dagegen gestimmt."},
+{y:1970,j:"1970",t:"Volksabstimmung: Baden bleibt bei Baden-Württemberg",o:"ganz Baden",d:"mittel",h:"Badische Heimatverbände hatten eine neue Abstimmung durchgesetzt. Über 80 Prozent der Badener stimmten für den Verbleib im Südweststaat."},
+{y:1975,j:"1975",t:"Der Europa-Park in Rust öffnet",o:"Rust",d:"leicht",h:"Familie Mack eröffnete den Park im Schlosspark von Rust. Heute ist er der größte Freizeitpark Deutschlands."},
+{y:1999,j:"1999",t:"Orkan Lothar verwüstet große Teile des Schwarzwalds",o:"Schwarzwald",d:"mittel",h:"Der Sturm am zweiten Weihnachtstag warf Millionen Bäume um. Am Lotharpfad sieht man heute, wie sich der Wald von selbst erholt."},
+{y:2000,j:"2000",t:"Die Klosterinsel Reichenau wird UNESCO-Welterbe",o:"Reichenau",d:"mittel",h:"Ausgezeichnet wurden die Klosterkirchen aus dem Mittelalter. Die Wandmalereien in Oberzell gehören zu den ältesten nördlich der Alpen."},
+{y:2014,j:"2014",t:"Der Nationalpark Schwarzwald wird gegründet",o:"Schwarzwald",d:"mittel",h:"Es ist der erste Nationalpark in Baden-Württemberg. Hier darf sich der Wald weitgehend ohne Eingriffe des Menschen entwickeln."},
+{y:2021,j:"2021",t:"Baden-Baden wird als eine der „Great Spa Towns of Europe“ UNESCO-Welterbe",o:"Baden-Baden",d:"mittel",h:"Zusammen mit zehn weiteren Kurstädten in Europa wurde Baden-Baden ausgezeichnet. Gewürdigt wurde die Badekultur des 18. bis 20. Jahrhunderts."}
+];
+
+const RUNDE_KARTEN = 10;   // Fragen pro Runde
+const RUNDE_LEBEN  = 3;    // Fehler erlaubt
+
+// Epochen für die Übersicht
+const EPOCHEN = [
+  {bis:500,  name:"Altertum"},
+  {bis:1500, name:"Mittelalter"},
+  {bis:1800, name:"Frühe Neuzeit"},
+  {bis:1900, name:"19. Jahrhundert"},
+  {bis:2000, name:"20. Jahrhundert"},
+  {bis:Infinity, name:"21. Jahrhundert"}
+];
+function epoche(y){return EPOCHEN.find(e=>y<e.bis).name}
+
+// ---------- Stufen ----------
+const STUFEN = {
+  leicht:{name:"Leicht", karten:k=>k.d!=="schwer", min:100, max:Infinity},
+  mittel:{name:"Mittel", karten:()=>true, min:30, max:Infinity},
+  profi: {name:"Profi",  karten:()=>true, min:1,  max:150}
+};
+
+// ---------- Zufall mit Startwert (für Duelle: gleiche Kartenfolge) ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mischen(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---------- Speicher ----------
+function lese(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function schreibe(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function rekordKey(m,s){return "vn-rekord-"+m+"-"+s}
+function rekord(m,s){return parseInt(lese(rekordKey(m,s))||"0",10)}
+function gesehen(){try{return new Set(JSON.parse(lese("vn-gesehen")||"[]"))}catch(e){return new Set()}}
+function merkeGesehen(k){const g=gesehen();if(!g.has(k.y)){g.add(k.y);schreibe("vn-gesehen",JSON.stringify([...g]))}}
+
+// ---------- Hilfen ----------
+const $ = id=>document.getElementById(id);
+function zeige(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("aktiv",s.id===id));window.scrollTo(0,0)}
+function zeitText(ms){const s=ms/1000;return s<60?s.toFixed(1).replace(".",",")+" s":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")+" min"}
+
+let MODUS="runde";
+let S=null;
+let DUELL=null;
+
+function modusSetzen(m){
+  MODUS=m;
+  document.querySelectorAll("#modusWahl button").forEach(b=>b.classList.toggle("an",b.dataset.modus===m));
+  $("modusInfo").textContent = m==="runde"
+    ? "10 Fragen pro Runde, 3 Leben. Schaffst du 10 von 10?"
+    : "Bis zum ersten Fehler – wie lange hältst du durch?";
+  rekordeAnzeigen();
+}
+function rekordeAnzeigen(){
+  for(const s of Object.keys(STUFEN)){
+    const r=rekord(MODUS,s);
+    $("rek-"+s).textContent = r ? (MODUS==="runde" ? "Bestwert: "+r+"/10" : "Rekord: "+r) : "";
+  }
+  $("entdecktKurz").textContent="("+gesehen().size+"/"+KARTEN.length+" entdeckt)";
+}
+
+// ---------- Kartenwahl ----------
+function abstandOk(a,b,st){
+  const d=Math.abs(a.y-b.y);
+  if(d===0)return false;
+  if((a.ca||b.ca)&&d<100)return false; // ungefähre Jahre nie knapp vergleichen
+  return d>=st.min && d<=st.max;
+}
+function naechsteKarte(){
+  const st=STUFEN[S.stufe];
+  if(S.stapel.length===0) S.stapel=mischen(S.pool.filter(k=>k!==S.anker),S.rnd);
+  let idx=S.stapel.findIndex(k=>abstandOk(S.anker,k,st));
+  if(idx<0) idx=S.stapel.findIndex(k=>k.y!==S.anker.y);
+  if(idx<0){S.stapel=[];return naechsteKarte()}
+  return S.stapel.splice(idx,1)[0];
+}
+
+// ---------- Spielablauf ----------
+function starte(stufe,seed,modus){
+  if(modus) modusSetzen(modus);
+  const st=STUFEN[stufe];
+  const s = seed || Math.floor(Math.random()*1e9);
+  const rnd=mulberry32(s);
+  const pool=KARTEN.filter(st.karten);
+  S={stufe,modus:MODUS,seed:s,rnd,pool,stapel:mischen(pool,rnd),punkte:0,
+     leben:MODUS==="runde"?RUNDE_LEBEN:1,frage:0,anker:null,neu:null,gespielt:[],t0:Date.now(),dauer:0};
+  S.anker=S.stapel.shift();
+  S.gespielt.push({k:S.anker,ok:null});
+  merkeGesehen(S.anker);
+  S.neu=naechsteKarte();
+  $("punkte").textContent="0";
+  zeige("spiel");
+  runde();
+}
+
+function leisteAktualisieren(beantwortet){
+  const st=STUFEN[S.stufe].name;
+  if(S.modus==="runde"){
+    $("leisteLinks").innerHTML="Karte <b>"+Math.min(beantwortet?S.frage:S.frage+1,RUNDE_KARTEN)+"</b>/"+RUNDE_KARTEN;
+    $("herzen").textContent="❤️".repeat(S.leben)+"🤍".repeat(RUNDE_LEBEN-S.leben);
+  } else {
+    $("leisteLinks").textContent="Endlos · "+st;
+    $("herzen").textContent="";
+  }
+}
+
+function stripZeichnen(neuK){
+  const liste=S.gespielt.slice().sort((a,b)=>a.k.y-b.k.y);
+  const el=$("strip");
+  el.innerHTML=liste.map(g=>{
+    const kl=["chip"];
+    if(g.k===S.anker && !neuK) kl.push("anker");
+    if(g.ok===true) kl.push("ok");
+    if(g.ok===false) kl.push("falsch");
+    if(neuK && g.k===neuK) kl.push("neu");
+    return `<span class="${kl.join(" ")}" data-y="${g.k.y}" title="${g.k.t.replace(/"/g,"&quot;")}">${g.k.j.replace("ca. ","~").replace("um ","~")}</span>`;
+  }).join("");
+  const ziel=el.querySelector(neuK?".chip.neu":".chip.anker");
+  if(ziel) el.scrollLeft = ziel.offsetLeft - el.clientWidth/2 + ziel.clientWidth/2;
+}
+
+function karteHTML(k,verdeckt){
+  return `<div class="jahr ${verdeckt?"verdeckt":""}">${verdeckt?"????":k.j}</div>
+          <div class="text">${k.t}</div>
+          <div class="ort">📍 ${k.o}</div>`;
+}
+
+function runde(){
+  leisteAktualisieren();
+  stripZeichnen(null);
+  $("ankerKarte").innerHTML=karteHTML(S.anker,false);
+  const n=$("neueKarte");
+  n.classList.remove("rein");void n.offsetWidth;n.classList.add("rein");
+  n.innerHTML=karteHTML(S.neu,true);
+  $("ergebnis").style.display="none";
+  $("antwortKnoepfe").style.display="grid";
+  $("btnVorher").disabled=false;$("btnNachher").disabled=false;
+}
+
+function antwort(vorher){
+  $("btnVorher").disabled=true;$("btnNachher").disabled=true;
+  const richtig = vorher ? S.neu.y<S.anker.y : S.neu.y>S.anker.y;
+  S.frage++;
+  if(richtig) S.punkte++; else S.leben--;
+  S.gespielt.push({k:S.neu,ok:richtig});
+  merkeGesehen(S.neu);
+  $("punkte").textContent=S.punkte;
+  leisteAktualisieren(true);
+  stripZeichnen(S.neu);
+  $("neueKarte").innerHTML=karteHTML(S.neu,false);
+  $("antwortKnoepfe").style.display="none";
+
+  const vorbei = S.leben<=0 || (S.modus==="runde" && S.frage>=RUNDE_KARTEN);
+  if(vorbei) S.dauer=Date.now()-S.t0;
+  const e=$("ergebnis");
+  const rel = S.neu.y<S.anker.y ? "vorher" : "nachher";
+  e.className="ergebnis "+(richtig?"richtig":"falsch");
+  e.innerHTML=`<h3>${richtig?"✅ Richtig!":"❌ Leider falsch"}</h3>
+    <p>${S.neu.j} – das war <b>${rel}</b>.</p>
+    <p class="hinter">${S.neu.h}</p>
+    <button class="gross breit ${vorbei?"zwei":""}" id="btnWeiter">${vorbei?"Ergebnis ansehen":"Weiter"}</button>`;
+  e.style.display="block";
+  $("btnWeiter").onclick=()=>{
+    if(vorbei){ende();return}
+    S.anker=S.neu; S.neu=naechsteKarte(); runde();
+  };
+  e.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function zsItemHTML(k,klasse,marke){
+  return `<div class="zs-item ${klasse}"><span class="marke">${marke||""}</span>
+    <div class="zj">${k.j}</div><div class="zt">${k.t}</div><div class="zh">${k.h}</div></div>`;
+}
+function zeitstrahlHTML(liste){ // liste: [{k, klasse, marke}] bereits sortiert
+  let html="", letzte=null;
+  for(const it of liste){
+    const ep=epoche(it.k.y);
+    if(ep!==letzte){html+=`<div class="epoche">${ep}</div>`;letzte=ep}
+    html+=it.html || zsItemHTML(it.k,it.klasse,it.marke);
+  }
+  return html;
+}
+function aufklappbar(container){
+  container.querySelectorAll(".zs-item:not(.zu)").forEach(el=>el.onclick=()=>el.classList.toggle("offen"));
+}
+
+function ende(){
+  const runde10 = S.modus==="runde";
+  const alt=rekord(S.modus,S.stufe);
+  if(S.punkte>alt) schreibe(rekordKey(S.modus,S.stufe),String(S.punkte));
+  $("endTitel").textContent = runde10 ? (S.leben>0?"Runde geschafft!":"Keine Leben mehr!") : "Runde vorbei!";
+  $("endPunkte").innerHTML = runde10 ? S.punkte+"<small> / "+RUNDE_KARTEN+"</small>" : S.punkte;
+  $("endUnter").textContent = (runde10?"richtige Antworten":"richtige Antworten in Folge")+" · Stufe "+STUFEN[S.stufe].name+" · "+zeitText(S.dauer);
+  $("endAbzeichen").innerHTML = (runde10 && S.punkte===RUNDE_KARTEN) ? '<span class="abzeichen">🏅 Fehlerfrei – 10 von 10!</span>' : "";
+  $("endRekord").textContent = S.punkte>alt&&S.punkte>0 ? "🎉 Neuer Bestwert!" : (alt?"Dein Bestwert: "+alt+(runde10?"/10":"") : "");
+
+  const d=$("duellErgebnis");
+  if(DUELL && DUELL.stufe===S.stufe && DUELL.seed===S.seed && DUELL.modus===S.modus){
+    let gew;
+    if(S.punkte!==DUELL.punkte) gew = S.punkte>DUELL.punkte;
+    else if(runde10 && DUELL.zeit) gew = S.dauer<DUELL.zeit ? true : (S.dauer>DUELL.zeit ? false : null);
+    else gew=null;
+    const gegen = DUELL.punkte + (runde10&&DUELL.zeit?" ("+zeitText(DUELL.zeit)+")":"");
+    d.textContent = gew===true ? "⚔️ Duell gewonnen! Gegner: "+gegen
+                  : gew===false ? "⚔️ Duell verloren. Gegner: "+gegen
+                  : "⚔️ Unentschieden! Gegner: "+gegen;
+  } else d.textContent="";
+
+  // Zeitstrahl der Runde
+  const liste=S.gespielt.slice().sort((a,b)=>a.k.y-b.k.y).map(g=>({
+    k:g.k, klasse: g.ok===null?"start":(g.ok?"ok":"falsch"), marke: g.ok===null?"Start":(g.ok?"✅":"❌")
+  }));
+  const c=$("rundenZeitstrahl");
+  c.innerHTML=zeitstrahlHTML(liste);
+  aufklappbar(c);
+  zeige("ende");
+}
+
+// ---------- Ganzer Zeitstrahl ----------
+let alleZeigen=false;
+function ganzerZeitstrahl(){
+  const g=gesehen();
+  const n=g.size;
+  $("entdecktLang").textContent=n+" von "+KARTEN.length+" Ereignissen entdeckt";
+  $("fortschrittBalken").style.width=Math.round(n/KARTEN.length*100)+"%";
+  $("btnAlleZeigen").textContent = alleZeigen ? "Nur entdeckte zeigen" : "Alle aufdecken";
+  const liste=KARTEN.slice().sort((a,b)=>a.y-b.y).map(k=>{
+    if(alleZeigen || g.has(k.y)) return {k, klasse:"", marke:""};
+    return {k, html:`<div class="zs-item zu"><div class="zj">????</div><div class="zt">Noch nicht entdeckt</div></div>`};
+  });
+  const c=$("ganzerZeitstrahl");
+  c.innerHTML=zeitstrahlHTML(liste);
+  aufklappbar(c);
+}
+let zurueckZu="start";
+function zeigeZeitstrahl(von){zurueckZu=von;ganzerZeitstrahl();zeige("zeitstrahl")}
+
+// ---------- Duell per Link ----------
+(function duellLesen(){
+  const p=new URLSearchParams(location.search);
+  const st=p.get("st"), m=p.get("m")||"runde";
+  const sd=parseInt(p.get("s")||"",10), pk=parseInt(p.get("p")||"",10), z=parseInt(p.get("z")||"0",10);
+  if(st && STUFEN[st] && (m==="runde"||m==="endlos") && Number.isFinite(sd) && Number.isFinite(pk)){
+    DUELL={stufe:st,seed:sd,punkte:pk,modus:m,zeit:Number.isFinite(z)&&z>0?z:0};
+    const b=$("duellBanner");
+    const ziel = m==="runde" ? `<b>${pk} von ${RUNDE_KARTEN}</b>${DUELL.zeit?" in "+zeitText(DUELL.zeit):""}` : `<b>${pk}</b> in Folge`;
+    b.innerHTML=`<b>⚔️ Du wurdest herausgefordert!</b><br>${m==="runde"?"10 Karten":"Endlos"}, Stufe ${STUFEN[st].name}, gleiche Karten.<br>Zu schlagen: ${ziel}
+      <button class="gross breit" id="btnDuellStart">Duell annehmen</button>`;
+    b.style.display="block";
+    $("btnDuellStart").onclick=()=>starte(st,sd,m);
+  }
+})();
+
+async function duellTeilen(){
+  let url=location.origin+location.pathname+"?m="+S.modus+"&st="+S.stufe+"&s="+S.seed+"&p="+S.punkte;
+  if(S.modus==="runde") url+="&z="+S.dauer;
+  const erg = S.modus==="runde" ? S.punkte+" von "+RUNDE_KARTEN : S.punkte+" in Folge";
+  const text="Badens Geschichte – Vorher oder nachher? Ich habe "+erg+" geschafft (Stufe "+STUFEN[S.stufe].name+"). Schaffst du mehr?";
+  if(navigator.share){
+    try{await navigator.share({title:"Vorher oder nachher?",text,url});return}catch(e){if(e&&e.name==="AbortError")return}
+  }
+  location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);
+}
+
+// ---------- Knöpfe ----------
+document.querySelectorAll("#modusWahl button").forEach(b=>b.onclick=()=>modusSetzen(b.dataset.modus));
+document.querySelectorAll(".stufe").forEach(b=>b.onclick=()=>starte(b.dataset.stufe));
+$("btnVorher").onclick=()=>antwort(true);
+$("btnNachher").onclick=()=>antwort(false);
+$("btnNochmal").onclick=()=>starte(S.stufe,null,S.modus);
+$("btnStufen").onclick=()=>{rekordeAnzeigen();zeige("start")};
+$("btnDuell").onclick=duellTeilen;
+$("btnZeitstrahl").onclick=()=>zeigeZeitstrahl("start");
+$("btnZeitstrahl2").onclick=()=>zeigeZeitstrahl("ende");
+$("btnAlleZeigen").onclick=()=>{alleZeigen=!alleZeigen;ganzerZeitstrahl()};
+$("btnZurueck").onclick=()=>{rekordeAnzeigen();zeige(zurueckZu)};
+function zurAuswahl(){rekordeAnzeigen();zeige("start")}
+$("btnAbbrechen").onclick=zurAuswahl;
+$("titel").onclick=zurAuswahl;
+modusSetzen("runde");
+</script>
+</body>
+</html>
