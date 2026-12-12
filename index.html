@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="badischquiz">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="description" content="Elf Spiele rund um den badischen Dialekt und das Land Baden – kostenlos, ohne Anmeldung.">
+<meta name="description" content="Zwölf Spiele rund um den badischen Dialekt, das Land Baden und seine Geschichte – kostenlos, ohne Anmeldung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,6 +67,11 @@
   .karte:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(29,26,22,.10)}
   .karte .sym{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--gelbhell)}
   .orte .karte .sym{background:var(--rothell)}
+  .geschichte .karte{background:var(--beige);border-color:#E3D4A8}
+  .geschichte .karte .sym{background:#fff}
+  .karte.breit{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+  .karte.breit .gtext{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .karte.breit .unter{font-size:13px;line-height:1.35;color:var(--muted)}
   .karte h3{font-size:15px;font-weight:600;line-height:1.25}
   .karte p,.karte .tag{display:none}
   .karte.gelb{background:var(--gelb);border-color:var(--gelb)}
@@ -138,6 +143,8 @@
     .karte h3{font-size:20px}
     .karte p{display:block;font-size:15px;line-height:1.5;color:var(--text)}
     .karte .tag{display:block;margin-top:auto;font-size:13px;font-weight:600;color:var(--rot)}
+    .karte.breit{grid-column:auto;flex-direction:column;align-items:stretch}
+    .karte.breit .unter{display:none}
     .karte.nur-handy{display:none}
     .mitnander{display:block}
     .mit-reihe{display:flex;flex-wrap:wrap;gap:18px}
@@ -184,6 +191,7 @@
     <nav>
       <a class="txt" href="#worte">Wörter</a>
       <a class="txt" href="#orte">Bilder &amp; Orte</a>
+      <a class="txt" href="#geschichte">Geschichte</a>
       <a class="txt" href="#mitnander">Mitnander</a>
       <a class="ikon" href="https://www.instagram.com/jesmandjosef/" aria-label="Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
     </nav>
@@ -198,8 +206,8 @@
       <div class="t">
         <p class="kicker">Jesmand-Josefs Spielstubb</p>
         <h1 class="display">Was spielsch heit?</h1>
-        <p class="kurz">11 Spiele · badisch · gratis · auch als Duell</p>
-        <p class="lang">Elf Spiele rund um den badischen Dialekt und unser schönes Land Baden – zum Rätseln, Raten und Gegeneinander-Antreten. Kostenlos, ohne Anmeldung, direkt im Browser.</p>
+        <p class="kurz">12 Spiele · badisch · gratis · auch als Duell</p>
+        <p class="lang">Zwölf Spiele rund um den badischen Dialekt, unser schönes Land Baden und seine Geschichte – zum Rätseln, Raten und Gegeneinander-Antreten. Kostenlos, ohne Anmeldung, direkt im Browser.</p>
         <div class="knoepfe">
           <a class="knopf rot" href="quiz.html">Quiz starten</a>
           <a class="knopf rand" href="#worte">Alle Spiele ansehen</a>
@@ -276,6 +284,21 @@
         <h3>Schnitzeljagd</h3>
         <p>Bring die Orte von Nord nach Süd in die richtige Reihenfolge.</p>
         <span class="tag">Allein · Duell</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="geschichte" class="geschichte">
+    <div class="kopfzeile"><h2>Badens Geschichte</h2><p>Von der Steinzeit bis heute</p></div>
+    <div class="raster">
+      <a class="karte breit" href="vorher-nachher/">
+        <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div class="gtext">
+          <h3>Vorher oder nachher?</h3>
+          <span class="unter">Was war zuerst? 49 Ereignisse von der Steinzeit bis heute</span>
+          <p>Was war zuerst? 49 Ereignisse von der Steinzeit bis heute – Runde für Runde entsteht dein eigener Zeitstrahl.</p>
+          <span class="tag">Allein · Duell</span>
+        </div>
       </a>
     </div>
   </section>
