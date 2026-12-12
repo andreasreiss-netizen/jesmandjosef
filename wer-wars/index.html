@@ -1,1 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wer war's? – Badische Persönlichkeiten</title>
+<meta name="description" content="Das Hinweis-Rätsel zu badischen Persönlichkeiten: Wer war's? Je weniger Hinweise, desto mehr Punkte.">
+<style>
+  :root{
+    --rot:#c8102e; --gelb:#f7d117; --gelb-hell:#fff6cc;
+    --text:#1f1f1f; --grau:#6b6b6b; --hg:#faf7ef; --karte:#ffffff;
+    --gruen:#2e7d32; --gruen-hell:#e8f5e9; --rot-hell:#fdecea; --rand:#e6dfcc;
+    --pergament:#f6efd9; --gold:#8a6a1f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--hg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;background:linear-gradient(180deg,var(--gelb) 0 33%,var(--rot) 33% 67%,var(--gelb) 67% 100%);padding:4px 0}
+  header .inner{background:var(--hg);max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  header a{color:var(--rot);text-decoration:none;font-weight:600;font-size:14px;min-width:80px}
+  header h1{margin:0;font-size:18px;text-align:center;cursor:pointer}
+  main{width:100%;max-width:560px;padding:16px;flex:1}
+  .screen{display:none}
+  .screen.aktiv{display:block}
+  p{line-height:1.5}
+  .stufen{display:grid;gap:10px;margin:14px 0}
+  .stufe{border:2px solid var(--rand);background:var(--karte);border-radius:14px;padding:14px 16px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+  .stufe b{display:block;font-size:17px;margin-bottom:2px}
+  .stufe span{color:var(--grau);font-size:14px}
+  .stufe small{float:right;color:var(--rot);font-weight:600}
+  .regeln{background:var(--pergament);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .duell-banner{background:var(--gelb-hell);border:2px solid var(--gelb);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:none}
+  .zur-auswahl{font:inherit;font-size:14px;font-weight:600;color:var(--rot);background:none;border:none;padding:0 0 10px;cursor:pointer}
+  .leiste{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--grau)}
+  .leiste b{color:var(--text);font-size:18px}
+  .fortschritt{height:8px;background:#ece6d4;border-radius:6px;overflow:hidden;margin:0 0 14px}
+  .fortschritt div{height:100%;background:linear-gradient(90deg,var(--gelb),var(--rot));transition:width .3s}
+  .raetsel{background:var(--karte);border:2px solid var(--rand);border-radius:16px;padding:14px 16px}
+  .raetsel .kopf{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .silhouette{width:52px;height:52px;border-radius:50%;background:var(--pergament);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;border:2px solid var(--rand)}
+  .raetsel .frage{font-weight:800;font-size:19px}
+  .raetsel .wert{font-size:13px;color:var(--grau)}
+  .hinweis{border-left:4px solid var(--gelb);background:var(--gelb-hell);border-radius:8px;padding:10px 12px;margin-top:10px;line-height:1.45}
+  .hinweis small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+  .hinweis.zu{border-left-color:#ddd;background:#f3efe3;color:#aaa;font-style:italic}
+  .optionen{display:grid;gap:8px;margin-top:14px}
+  .opt{font:inherit;font-size:16px;font-weight:600;text-align:left;border:2px solid var(--rand);background:#fff;border-radius:12px;padding:13px 14px;cursor:pointer;color:var(--text)}
+  .opt:disabled{cursor:default}
+  .opt.falsch{background:var(--rot-hell);border-color:var(--rot);color:#999;text-decoration:line-through}
+  .opt.richtig{background:var(--gruen-hell);border-color:var(--gruen)}
+  button.gross{font:inherit;font-size:17px;font-weight:700;border:none;border-radius:14px;padding:15px 10px;cursor:pointer;color:#fff;background:var(--rot)}
+  button.gross.zwei{background:#333}
+  button.gross.hell{background:var(--gelb);color:var(--text)}
+  button.gross.leer{background:#fff;color:var(--text);border:2px solid var(--rand)}
+  button.breit{width:100%;margin-top:10px}
+  .tipp{font:inherit;font-size:15px;font-weight:600;background:none;border:2px dashed var(--rand);border-radius:12px;padding:11px;width:100%;margin-top:10px;cursor:pointer;color:var(--gold)}
+  .aufloesung{margin-top:14px;border-radius:14px;padding:14px;display:none}
+  .aufloesung.richtig{background:var(--gruen-hell);border:2px solid var(--gruen)}
+  .aufloesung.falsch{background:var(--rot-hell);border:2px solid var(--rot)}
+  .aufloesung h3{margin:0 0 4px;font-size:18px}
+  .aufloesung .pers{display:flex;gap:12px;align-items:center;margin-top:8px}
+  .aufloesung .pers .silhouette{background:#fff}
+  .aufloesung .name{font-weight:800;font-size:18px}
+  .aufloesung .meta{font-size:14px;color:var(--grau)}
+  .ende-kopf{text-align:center}
+  .ende-kopf .punkte{font-size:60px;font-weight:800;color:var(--rot);line-height:1;margin:8px 0}
+  .ende-kopf .punkte small{font-size:24px;color:var(--grau)}
+  .abzeichen{display:inline-block;background:var(--gelb);border-radius:20px;padding:6px 14px;font-weight:800;margin:8px 0}
+  .grau{color:var(--grau)}
+  .duellergebnis{font-weight:700;margin:10px 0;font-size:17px}
+  h2{margin:8px 0}
+  h3.abschnitt{margin:22px 0 8px;font-size:16px}
+  .liste{display:grid;gap:8px;margin-top:8px}
+  .eintrag{background:#fff;border:2px solid var(--rand);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+  .eintrag .silhouette{width:40px;height:40px;font-size:22px}
+  .eintrag .info{flex:1;min-width:0}
+  .eintrag .nm{font-weight:800}
+  .eintrag .mt{font-size:13px;color:var(--grau)}
+  .eintrag .pk{font-weight:800;color:var(--rot);white-space:nowrap}
+  .eintrag .mehr{display:none;margin-top:8px;font-size:14px;line-height:1.45;color:#333}
+  .eintrag .mehr div{margin-top:4px}
+  .eintrag.offen .mehr{display:block}
+  .eintrag.zu{cursor:default;border-style:dashed;background:#f3efe3;color:var(--grau)}
+  .bereich{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--rot);margin:18px 0 4px}
+  .hinw{font-size:13px;color:var(--grau)}
+  .karte-box{margin-top:10px;background:#fff;border:2px solid var(--rand);border-radius:12px;overflow:hidden}
+  .karte-box svg{display:block;width:100%;height:380px;background:#f3efe3}
+  .legende{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 10px;font-size:12px;color:var(--grau)}
+  .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  footer{font-size:12px;color:var(--grau);padding:16px;text-align:center}
+  footer a{color:var(--grau)}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rein{animation:rein .25s ease-out}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <a href="../">‹ Startseite</a>
+  <h1 id="titel">Wer war's?</h1>
+  <span style="min-width:80px"></span>
+</div></header>
 
+<main>
+  <!-- Start -->
+  <section id="start" class="screen aktiv">
+    <div id="duellBanner" class="duell-banner"></div>
+    <p><b>Erkennst du die badischen Persönlichkeiten?</b><br>
+    Erfinder, Dichter, Fürsten, Künstler und Sportler – von Grimmelshausen bis Steffi Graf.</p>
+    <div class="regeln">
+      🔎 Du bekommst bis zu <b>drei Hinweise</b>, vom schweren zum leichten.<br>
+      Richtig nach Hinweis 1: <b>3 Punkte</b> · nach Hinweis 2: <b>2</b> · nach Hinweis 3: <b>1</b>.<br>
+      Ein falscher Tipp deckt den nächsten Hinweis auf. 10 Personen pro Runde – maximal 30 Punkte.
+    </div>
+    <div class="stufen">
+      <button class="stufe" data-stufe="leicht"><small id="rek-leicht"></small><b>Leicht</b><span>Bekanntere Persönlichkeiten</span></button>
+      <button class="stufe" data-stufe="mittel"><small id="rek-mittel"></small><b>Mittel</b><span>Alle Persönlichkeiten</span></button>
+      <button class="stufe" data-stufe="profi"><small id="rek-profi"></small><b>Profi</b><span>Alle – und die falschen Antworten kommen aus demselben Bereich</span></button>
+    </div>
+    <button class="gross leer breit" id="btnGalerie">🖼️ Galerie <span id="entdecktKurz"></span></button>
+  </section>
+
+  <!-- Spiel -->
+  <section id="spiel" class="screen">
+    <button class="zur-auswahl" id="btnAbbrechen">‹ Zur Auswahl</button>
+    <div class="leiste"><span>Person <b id="nr">1</b>/10</span><span>Punkte <b id="punkte">0</b></span></div>
+    <div class="fortschritt"><div id="balken" style="width:0"></div></div>
+    <div class="raetsel rein" id="raetsel"></div>
+    <div class="optionen" id="optionen"></div>
+    <button class="tipp" id="btnTipp">Nächster Hinweis aufdecken</button>
+    <div class="aufloesung" id="aufloesung"></div>
+  </section>
+
+  <!-- Ende -->
+  <section id="ende" class="screen">
+    <div class="ende-kopf">
+      <h2>Runde vorbei!</h2>
+      <div class="punkte" id="endPunkte">0</div>
+      <div class="grau" id="endUnter"></div>
+      <div id="endAbzeichen"></div>
+      <p class="grau" id="endRekord"></p>
+      <p class="duellergebnis" id="duellErgebnis"></p>
+    </div>
+    <button class="gross breit" id="btnNochmal">Nochmal spielen</button>
+    <button class="gross hell breit" id="btnDuell">⚔️ Zum Duell herausfordern</button>
+    <h3 class="abschnitt">Deine Runde</h3>
+    <div class="hinw">Tippe auf eine Person für alle Hinweise.</div>
+    <div class="liste" id="rundenListe"></div>
+    <button class="gross leer breit" id="btnGalerie2">🖼️ Galerie</button>
+    <button class="gross zwei breit" id="btnStufen">Zurück zur Auswahl</button>
+  </section>
+
+  <!-- Galerie -->
+  <section id="galerie" class="screen">
+    <button class="zur-auswahl" id="btnZurueckOben">‹ Zurück</button>
+    <h2>Badische Persönlichkeiten</h2>
+    <div class="grau" id="entdecktLang"></div>
+    <div class="fortschritt" style="margin-top:8px"><div id="galBalken" style="width:0"></div></div>
+    <div class="hinw">Wen du im Spiel erraten oder kennengelernt hast, wird hier aufgedeckt.</div>
+    <button class="gross leer breit" id="btnAlle">Alle aufdecken</button>
+    <div id="galListe"></div>
+    <button class="gross zwei breit" id="btnZurueck">Zurück</button>
+  </section>
+</main>
+
+<footer>badischquiz.de · <a href="../">Zur Startseite</a></footer>
+
+<script>
+// ---------- Persönlichkeiten ----------
+// n Name, h Hinweise (schwer→leicht), b Bereich, o Ort, l Lebensdaten, d Schwierigkeit, e Symbol
+const PERSONEN = [
+{n:"Karl Drais",h:["Ich war Forstbeamter und erfand auch eine frühe Schreibmaschine mit Tasten.","Meine erste Ausfahrt 1817 führte von Mannheim zum Schwetzinger Relaishaus.","Meine Laufmaschine ohne Pedale gilt als Urahn des Fahrrads."],b:"Erfinder & Technik",o:"Karlsruhe / Mannheim",l:"1785–1851",d:"leicht",e:"🚲"},
+{n:"Carl Benz",h:["Ich wurde in Mühlburg geboren, heute ein Stadtteil von Karlsruhe.","Mein Vater war Lokomotivführer.","1886 meldete ich in Mannheim meinen Motorwagen zum Patent an."],b:"Erfinder & Technik",o:"Karlsruhe / Mannheim",l:"1844–1929",d:"leicht",e:"🚗"},
+{n:"Bertha Benz",h:["Ich stammte aus Pforzheim und half mit meiner Mitgift, die Firma meines Mannes zu gründen.","Unterwegs reinigte ich eine Benzinleitung mit meiner Hutnadel.","1888 fuhr ich als Erste eine weite Strecke mit dem Auto."],b:"Erfinder & Technik",o:"Pforzheim / Mannheim",l:"1849–1944",d:"leicht",e:"📌"},
+{n:"Johann Gottfried Tulla",h:["Meine Ingenieurschule gehört zu den Vorläufern der Karlsruher Hochschule.","Durch meine Arbeit wurden Überschwemmungen und Malaria am Oberrhein seltener.","Ich ließ den Rhein begradigen."],b:"Erfinder & Technik",o:"Karlsruhe",l:"1770–1828",d:"mittel",e:"🌊"},
+{n:"Robert Gerwig",h:["Ich leitete die erste Uhrmacherschule in Furtwangen.","Später plante ich auch die Gotthardbahn in der Schweiz mit.","Meine Bahn windet sich mit vielen Kehren und Tunneln durch den Schwarzwald."],b:"Erfinder & Technik",o:"Karlsruhe / Furtwangen",l:"1820–1885",d:"schwer",e:"🚂"},
+{n:"Heinrich Hertz",h:["Ich wurde in Hamburg geboren und war Professor in Karlsruhe.","In Karlsruhe wies ich 1886 elektromagnetische Wellen nach.","Nach mir ist die Einheit für Schwingungen pro Sekunde benannt."],b:"Erfinder & Technik",o:"Karlsruhe",l:"1857–1894",d:"mittel",e:"📡"},
+{n:"Martin Waldseemüller",h:["Ich stammte aus der Gegend von Freiburg und studierte dort.","Ich war Kartograph und arbeitete im lothringischen Saint-Dié.","Auf meiner Weltkarte von 1507 steht zum ersten Mal der Name „America“."],b:"Erfinder & Technik",o:"Freiburg",l:"ca. 1470–1520",d:"schwer",e:"🗺️"},
+{n:"Ferdinand Graf von Zeppelin",h:["Ich wurde 1838 in Konstanz geboren und war zuerst Offizier.","Mein erstes Luftschiff stieg im Jahr 1900 über dem Bodensee auf.","Luftschiffe tragen bis heute meinen Namen."],b:"Erfinder & Technik",o:"Konstanz",l:"1838–1917",d:"leicht",e:"🎈"},
+{n:"Heinrich Lanz",h:["Ich gründete in Mannheim eine große Landmaschinenfabrik.","Meine Firma baute später einen der bekanntesten deutschen Traktoren.","Der „Lanz Bulldog“ trägt meinen Namen."],b:"Erfinder & Technik",o:"Mannheim",l:"1838–1905",d:"mittel",e:"🚜"},
+{n:"Karl Ludwig Nessler",h:["Ich war Sohn eines Schuhmachers aus dem Schwarzwald und arbeitete als Friseur in London und New York.","In meinem Geburtsort Todtnau erinnert eine Ausstellung im Stil eines Jugendstil-Friseursalons an mich.","1906 erfand ich die Dauerwelle."],b:"Erfinder & Technik",o:"Todtnau",l:"1872–1951",d:"mittel",e:"💇"},
+{n:"Carl Metz",h:["Ich wurde 1818 in Heidelberg geboren und baute in meiner Fabrik Löschspritzen.","Mit dem Durlacher Stadtbaumeister Christian Hengst gründete ich 1846 die älteste Freiwillige Feuerwehr Deutschlands.","Ich gelte als Vater der deutschen Freiwilligen Feuerwehren."],b:"Erfinder & Technik",o:"Heidelberg / Durlach",l:"1818–1877",d:"schwer",e:"🚒"},
+{n:"Friedrich Eisenlohr",h:["Ich wurde in Lörrach geboren und war Architekt und Professor in Karlsruhe.","Ich entwarf viele Bahnhöfe der badischen Eisenbahn, zum Beispiel in Offenburg.","Mein Entwurf von 1850 machte die Kuckucksuhr als „Bahnhäusle“ weltberühmt."],b:"Erfinder & Technik",o:"Lörrach / Karlsruhe",l:"1805–1854",d:"schwer",e:"🕰️"},
+{n:"Dario Fontanella",h:["Mein Vater kam aus den Dolomiten und eröffnete 1933 in Mannheim eine Eisdiele.","Für meine Erfindung benutzte ich 1969 eine Spätzlepresse.","Ich erfand das Spaghetti-Eis."],b:"Erfinder & Technik",o:"Mannheim",l:"geb. 1952",d:"leicht",e:"🍨"},
+{n:"Felix Wankel",h:["Ich wurde 1902 in Lahr geboren und baute ohne Abitur und Studium einen weltberühmten Motor.","Der NSU Ro 80 und später Sportwagen von Mazda fuhren mit meinem Motor.","Ich erfand den Kreiskolbenmotor, der meinen Namen trägt."],b:"Erfinder & Technik",o:"Lahr",l:"1902–1988",d:"mittel",e:"⚙️"},
+{n:"Max Himmelheber",h:["Ich wurde 1904 in Karlsruhe geboren und tüftelte an neuen Werkstoffen aus Holz.","Meine Erfindung von 1932 macht aus Holzresten wieder ein festes Brett.","Ich erfand die Spanplatte, aus der heute viele Möbel gebaut werden."],b:"Erfinder & Technik",o:"Karlsruhe",l:"1904–2000",d:"schwer",e:"🪵"},
+{n:"Hans Jakob Christoffel von Grimmelshausen",h:["Ich erlebte als Kind den Dreißigjährigen Krieg.","Später war ich Gastwirt, Burgvogt und Schultheiß in Renchen.","Ich schrieb den „Abenteuerlichen Simplicissimus“."],b:"Dichter & Denker",o:"Renchen (Ortenau)",l:"ca. 1622–1676",d:"mittel",e:"✒️"},
+{n:"Johann Peter Hebel",h:["Ich wuchs in Hausen im Wiesental auf und wurde Prälat der evangelischen Landeskirche.","Ich schrieb Kalendergeschichten für den „Rheinländischen Hausfreund“.","Meine „Alemannischen Gedichte“ machten den Dialekt literaturfähig."],b:"Dichter & Denker",o:"Hausen im Wiesental / Karlsruhe",l:"1760–1826",d:"leicht",e:"📅"},
+{n:"Joseph Victor von Scheffel",h:["Ich wurde in Karlsruhe geboren und arbeitete zuerst als Jurist.","Mein Roman „Ekkehard“ spielt am Hohentwiel.","Ich schrieb den „Trompeter von Säckingen“."],b:"Dichter & Denker",o:"Karlsruhe / Säckingen",l:"1826–1886",d:"mittel",e:"🎺"},
+{n:"Annette von Droste-Hülshoff",h:["Ich stammte aus Westfalen und kaufte am Bodensee ein Weinberghaus, das Fürstenhäusle.","Ich starb 1848 auf der Burg Meersburg.","Mein Bild war auf dem 20-D-Mark-Schein."],b:"Dichter & Denker",o:"Meersburg",l:"1797–1848",d:"mittel",e:"🏰"},
+{n:"Heinrich Hansjakob",h:["Ich war Pfarrer in Freiburg und saß auch im badischen Landtag.","Ich wurde in Haslach im Kinzigtal geboren.","Ich schrieb viele Erzählungen über Land und Leute im Schwarzwald."],b:"Dichter & Denker",o:"Haslach im Kinzigtal",l:"1837–1916",d:"schwer",e:"👒"},
+{n:"Philipp Melanchthon",h:["Ich wurde 1497 in Bretten geboren.","Ich war ein bedeutender Gelehrter in Wittenberg.","Ich war der wichtigste Mitstreiter Martin Luthers."],b:"Dichter & Denker",o:"Bretten",l:"1497–1560",d:"mittel",e:"📖"},
+{n:"Erasmus von Rotterdam",h:["1529 zog ich von Basel nach Freiburg und lebte dort sechs Jahre.","Ich war der berühmteste Gelehrte des Humanismus.","Meine Heimatstadt steht in meinem Namen: eine Hafenstadt in Holland."],b:"Dichter & Denker",o:"Freiburg",l:"ca. 1466–1536",d:"schwer",e:"🎓"},
+{n:"Abraham a Sancta Clara",h:["Ich wurde in Kreenheinstetten bei Meßkirch geboren.","Ich wurde in Wien ein berühmter Hofprediger.","Ich war Augustinermönch und für meine wortgewaltigen Predigten bekannt."],b:"Dichter & Denker",o:"Kreenheinstetten / Wien",l:"1644–1709",d:"schwer",e:"⛪"},
+{n:"Ludwig Wilhelm (Türkenlouis)",h:["Ich wurde in Paris geboren; mein Pate war König Ludwig XIV.","Ich ließ das Schloss in Rastatt bauen.","Wegen meiner Siege gegen die Osmanen bekam ich einen Spitznamen."],b:"Herrscher & Politik",o:"Rastatt",l:"1655–1707",d:"mittel",e:"⚔️"},
+{n:"Sibylla Augusta",h:["Ich wuchs in Böhmen auf und regierte nach dem Tod meines Mannes für meinen Sohn.","Ich ließ das Schloss Favorite bei Rastatt bauen.","Ich war die Frau des Türkenlouis."],b:"Herrscher & Politik",o:"Rastatt",l:"1675–1733",d:"schwer",e:"🫖"},
+{n:"Karl Wilhelm von Baden-Durlach",h:["Ich liebte Tulpen und ließ Tausende davon pflanzen.","Die Straßen meiner neuen Stadt laufen wie ein Fächer auf das Schloss zu.","1715 gründete ich Karlsruhe."],b:"Herrscher & Politik",o:"Karlsruhe",l:"1679–1738",d:"leicht",e:"🌷"},
+{n:"Karl Friedrich von Baden",h:["Ich regierte über 70 Jahre lang.","1783 schaffte ich die Leibeigenschaft ab.","Unter mir wurde Baden erst Kurfürstentum, dann Großherzogtum."],b:"Herrscher & Politik",o:"Karlsruhe",l:"1728–1811",d:"mittel",e:"👑"},
+{n:"Kurfürst Carl Theodor",h:["Unter mir wurde Mannheim eine Stadt der Musik und des Theaters.","Ich ließ den Schlossgarten in Schwetzingen prächtig ausbauen.","Ich war Kurfürst der Pfalz und zog 1778 nach München."],b:"Herrscher & Politik",o:"Mannheim / Schwetzingen",l:"1724–1799",d:"schwer",e:"🎼"},
+{n:"Großherzogin Luise",h:["Ich war die Tochter des späteren Kaisers Wilhelm I.","Ich gründete den Badischen Frauenverein für Kranke und Arme.","Ich war die Frau von Großherzog Friedrich I."],b:"Herrscher & Politik",o:"Karlsruhe",l:"1838–1923",d:"mittel",e:"🏥"},
+{n:"Friedrich Hecker",h:["Ich war Rechtsanwalt in Mannheim und Abgeordneter im Landtag.","Nach der Revolution wanderte ich nach Amerika aus und kämpfte im Bürgerkrieg.","1848 rief ich in Konstanz die Republik aus."],b:"Herrscher & Politik",o:"Mannheim / Konstanz",l:"1811–1881",d:"leicht",e:"🎩"},
+{n:"Gustav Struve",h:["Ich war Rechtsanwalt in Mannheim und lebte als Vegetarier.","Im September 1848 rief ich in Lörrach die Deutsche Republik aus.","Mit Friedrich Hecker war ich ein Anführer der Badischen Revolution."],b:"Herrscher & Politik",o:"Mannheim / Lörrach",l:"1805–1870",d:"schwer",e:"📜"},
+{n:"Friedrich Ebert",h:["Ich wurde in Heidelberg als Sohn eines Schneiders geboren.","Ich lernte das Handwerk des Sattlers.","1919 wurde ich der erste Reichspräsident Deutschlands."],b:"Herrscher & Politik",o:"Heidelberg",l:"1871–1925",d:"mittel",e:"🎤"},
+{n:"Prinz Max von Baden",h:["Ich gründete die Schule Schloss Salem.","Ich war Thronfolger in Baden.","1918 verkündete ich als Reichskanzler die Abdankung des Kaisers."],b:"Herrscher & Politik",o:"Salem / Karlsruhe",l:"1867–1929",d:"schwer",e:"🔔"},
+{n:"Hans Baldung Grien",h:["Ich arbeitete zeitweise in der Werkstatt von Albrecht Dürer.","Ich malte den Hochaltar im Freiburger Münster.","Mein Beiname „Grien“ kommt wohl von meiner Vorliebe für die Farbe Grün."],b:"Kunst & Musik",o:"Freiburg",l:"ca. 1485–1545",d:"schwer",e:"🖌️"},
+{n:"Hans Thoma",h:["Ich lernte zuerst Uhrenschildmaler.","Ich leitete die Kunsthalle in Karlsruhe.","Ich malte Schwarzwaldlandschaften; in meinem Geburtsort Bernau gibt es ein Museum über mich."],b:"Kunst & Musik",o:"Bernau / Karlsruhe",l:"1839–1924",d:"mittel",e:"🎨"},
+{n:"Johannes Brahms",h:["Ich stammte aus Hamburg und verbrachte zehn Sommer in Lichtental bei Baden-Baden.","Mein Wohnhaus dort ist heute ein Museum.","Mein „Guten Abend, gut' Nacht“ kennt fast jedes Kind."],b:"Kunst & Musik",o:"Baden-Baden",l:"1833–1897",d:"mittel",e:"🌙"},
+{n:"Clara Schumann",h:["Ich hatte ein Sommerhaus in Lichtental bei Baden-Baden.","Mein Bild war auf dem 100-D-Mark-Schein.","Ich war eine gefeierte Pianistin und mit Robert Schumann verheiratet."],b:"Kunst & Musik",o:"Baden-Baden",l:"1819–1896",d:"mittel",e:"🎹"},
+{n:"Steffi Graf",h:["Ich wurde in Mannheim geboren und wuchs in Brühl auf.","1988 gewann ich alle vier großen Turniere und dazu Olympiagold.","Ich gewann 22 Grand-Slam-Titel im Tennis."],b:"Sport",o:"Mannheim / Brühl",l:"geb. 1969",d:"leicht",e:"🎾"},
+{n:"Boris Becker",h:["Ich komme aus Leimen bei Heidelberg.","Mit 17 Jahren gewann ich als Jüngster das Turnier in Wimbledon.","Man nannte mich „Bum-Bum-Boris“."],b:"Sport",o:"Leimen",l:"geb. 1967",d:"leicht",e:"🏆"},
+{n:"Joachim Löw",h:["Ich wurde in Schönau im Schwarzwald geboren und spielte beim SC Freiburg.","Ich war zuerst Co-Trainer der Nationalmannschaft.","2014 wurde Deutschland unter mir Fußball-Weltmeister."],b:"Sport",o:"Schönau / Freiburg",l:"geb. 1960",d:"leicht",e:"⚽"},
+{n:"Oliver Kahn",h:["Ich begann meine Karriere beim Karlsruher SC.","Bei der WM 2002 wurde ich als erster Torwart bester Spieler des Turniers.","Man nannte mich „Titan“."],b:"Sport",o:"Karlsruhe",l:"geb. 1969",d:"leicht",e:"🧤"}
+];
+PERSONEN.forEach((p,i)=>p.id=i);
+
+
+// ---------- Orte auf der goldenen Badenkarte (Koordinaten wie in „Wo isch'n des?“) ----------
+const KARTE_ORTE={"Karlsruhe": [716, 898], "Durlach": [762, 908], "Mannheim": [778, 351], "Heidelberg": [915, 450], "Schwetzingen": [846, 470], "Pforzheim": [902, 1018], "Bretten": [919, 860], "Rastatt": [575, 1067], "Baden-Baden": [595, 1169], "Lahr": [335, 1604], "Renchen": [436, 1353], "Haslach": [472, 1662], "Furtwangen": [538, 1876], "Freiburg": [300, 1928], "Todtnau": [359, 2082], "Schönau": [323, 2120], "Bernau": [414, 2106], "Hausen": [284, 2212], "Lörrach": [169, 2270], "Bad Säckingen": [344, 2322], "Konstanz": [1108, 2209], "Meersburg": [1169, 2176], "Salem": [1180, 2113], "Kreenheinstetten": [1062, 1859], "Brühl": [821, 450], "Leimen": [925, 507], "Offenburg": [387, 1471]};
+const PERSON_ORTE={"Karl Drais": [["Karlsruhe", "g"], ["Mannheim", "w"]], "Carl Benz": [["Karlsruhe", "g"], ["Mannheim", "w"]], "Bertha Benz": [["Pforzheim", "g"], ["Mannheim", "w"]], "Johann Gottfried Tulla": [["Karlsruhe", "gw"]], "Robert Gerwig": [["Karlsruhe", "g"], ["Furtwangen", "w"]], "Heinrich Hertz": [["Karlsruhe", "w"]], "Martin Waldseemüller": [["Freiburg", "g"]], "Ferdinand Graf von Zeppelin": [["Konstanz", "g"]], "Heinrich Lanz": [["Mannheim", "w"]], "Karl Ludwig Nessler": [["Todtnau", "g"]], "Carl Metz": [["Heidelberg", "gw"], ["Durlach", "w"]], "Friedrich Eisenlohr": [["Lörrach", "g"], ["Karlsruhe", "w"], ["Offenburg", "w"]], "Dario Fontanella": [["Mannheim", "gw"]], "Felix Wankel": [["Lahr", "g"]], "Max Himmelheber": [["Karlsruhe", "g"]], "Hans Jakob Christoffel von Grimmelshausen": [["Renchen", "w"]], "Johann Peter Hebel": [["Hausen", "g"], ["Karlsruhe", "w"]], "Joseph Victor von Scheffel": [["Karlsruhe", "g"], ["Bad Säckingen", "w"]], "Annette von Droste-Hülshoff": [["Meersburg", "w"]], "Heinrich Hansjakob": [["Haslach", "g"], ["Freiburg", "w"]], "Philipp Melanchthon": [["Bretten", "g"]], "Erasmus von Rotterdam": [["Freiburg", "w"]], "Abraham a Sancta Clara": [["Kreenheinstetten", "g"]], "Ludwig Wilhelm (Türkenlouis)": [["Baden-Baden", "w"], ["Rastatt", "w"]], "Sibylla Augusta": [["Rastatt", "w"]], "Karl Wilhelm von Baden-Durlach": [["Durlach", "w"], ["Karlsruhe", "w"]], "Karl Friedrich von Baden": [["Karlsruhe", "gw"]], "Kurfürst Carl Theodor": [["Mannheim", "w"], ["Schwetzingen", "w"]], "Großherzogin Luise": [["Karlsruhe", "w"]], "Friedrich Hecker": [["Mannheim", "w"], ["Konstanz", "w"]], "Gustav Struve": [["Mannheim", "w"], ["Lörrach", "w"]], "Friedrich Ebert": [["Heidelberg", "g"]], "Prinz Max von Baden": [["Karlsruhe", "g"], ["Salem", "w"]], "Hans Baldung Grien": [["Freiburg", "w"]], "Hans Thoma": [["Bernau", "g"], ["Karlsruhe", "w"]], "Johannes Brahms": [["Baden-Baden", "w"]], "Clara Schumann": [["Baden-Baden", "w"]], "Steffi Graf": [["Mannheim", "g"], ["Brühl", "w"]], "Boris Becker": [["Leimen", "g"]], "Joachim Löw": [["Schönau", "g"], ["Freiburg", "w"]], "Oliver Kahn": [["Karlsruhe", "gw"]]};
+
+function karteHTML(p){
+  const liste=(PERSON_ORTE[p.n]||[]).filter(o=>KARTE_ORTE[o[0]]);
+  if(!liste.length) return "";
+  const W=1756,H=2475;
+  const x0=0,y0=0,w=W,h=H;
+  const farbe={g:"#c8102e",w:"#2B3A9E",gw:"#7a1fa2"};
+  let pins="";
+  liste.forEach(([ort,art])=>{
+    const [x,y]=KARTE_ORTE[ort];
+    const rechts = x < x0+w*0.62;
+    pins+=`<circle cx="${x}" cy="${y}" r="34" fill="${farbe[art]}" stroke="#fff" stroke-width="10"/>
+      <text x="${rechts?x+52:x-52}" y="${y+28}" text-anchor="${rechts?"start":"end"}" font-size="88" font-weight="800" fill="#1f1f1f" stroke="#fff" stroke-width="18" paint-order="stroke" font-family="system-ui,sans-serif">${ort}</text>`;
+  });
+  const arten=new Set(liste.map(o=>o[1]));
+  const leg=[["g","Geburtsort / Herkunft"],["w","Wirkungsstätte"],["gw","geboren & gewirkt"]]
+    .filter(a=>arten.has(a[0])).map(a=>`<span><i style="background:${farbe[a[0]]}"></i>${a[1]}</span>`).join("");
+  return `<div class="karte-box"><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Orte auf der Badenkarte">
+    <image href="../woisch/karte.webp" x="0" y="0" width="${W}" height="${H}"/>${pins}</svg>
+    <div class="legende">${leg}</div></div>`;
+}
+
+const RUNDE = 10;
+const BEREICHE = ["Erfinder & Technik","Dichter & Denker","Herrscher & Politik","Kunst & Musik","Sport"];
+const STUFEN = {
+  leicht:{name:"Leicht", pool:p=>p.d!=="schwer", gleicherBereich:false},
+  mittel:{name:"Mittel", pool:()=>true, gleicherBereich:false},
+  profi: {name:"Profi",  pool:()=>true, gleicherBereich:true}
+};
+
+// ---------- Zufall mit Startwert (Duell = gleiche Personen & Antworten) ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mischen(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---------- Speicher ----------
+function lese(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function schreibe(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function rekord(s){return parseInt(lese("ww-rekord-"+s)||"0",10)}
+function entdeckt(){try{return new Set(JSON.parse(lese("ww-entdeckt")||"[]"))}catch(e){return new Set()}}
+function merke(p){const g=entdeckt();if(!g.has(p.n)){g.add(p.n);schreibe("ww-entdeckt",JSON.stringify([...g]))}}
+
+const $=id=>document.getElementById(id);
+function zeige(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("aktiv",s.id===id));window.scrollTo(0,0)}
+function zeitText(ms){const s=ms/1000;return s<60?s.toFixed(1).replace(".",",")+" s":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")+" min"}
+
+let S=null, DUELL=null;
+
+function rekordeAnzeigen(){
+  for(const s of Object.keys(STUFEN)){const r=rekord(s);$("rek-"+s).textContent=r?"Bestwert: "+r+"/30":""}
+  $("entdecktKurz").textContent="("+entdeckt().size+"/"+PERSONEN.length+" entdeckt)";
+}
+
+// ---------- Runde vorbereiten ----------
+function starte(stufe,seed){
+  const st=STUFEN[stufe];
+  const s=seed||Math.floor(Math.random()*1e9);
+  const rnd=mulberry32(s);
+  const pool=PERSONEN.filter(st.pool);
+  const auswahl=mischen(pool,rnd).slice(0,RUNDE);
+  const fragen=auswahl.map(p=>{
+    let kandidaten=PERSONEN.filter(q=>q!==p && (!st.gleicherBereich || q.b===p.b));
+    if(kandidaten.length<3) kandidaten=PERSONEN.filter(q=>q!==p);
+    const falsche=mischen(kandidaten,rnd).slice(0,3);
+    return {p, optionen:mischen([p,...falsche],rnd)};
+  });
+  S={stufe,seed:s,fragen,i:0,punkte:0,stufeHinweis:1,ergebnisse:[],t0:Date.now(),dauer:0};
+  zeige("spiel");
+  frageZeigen();
+}
+
+function frageZeigen(){
+  const f=S.fragen[S.i];
+  S.stufeHinweis=1; S.falsch=new Set(); S.fertig=false;
+  $("nr").textContent=S.i+1;
+  $("punkte").textContent=S.punkte;
+  $("balken").style.width=(S.i/RUNDE*100)+"%";
+  $("aufloesung").style.display="none";
+  $("btnTipp").style.display="block";
+  raetselZeichnen();
+  const o=$("optionen");
+  o.innerHTML=f.optionen.map(p=>`<button class="opt" data-id="${p.id}">${p.n}</button>`).join("");
+  o.querySelectorAll(".opt").forEach(b=>b.onclick=()=>tipp(parseInt(b.dataset.id,10),b));
+}
+
+function raetselZeichnen(){
+  const f=S.fragen[S.i], r=$("raetsel");
+  const wert=S.fertig?"":`Jetzt raten: <b>${4-S.stufeHinweis} ${4-S.stufeHinweis===1?"Punkt":"Punkte"}</b>`;
+  let html=`<div class="kopf"><div class="silhouette">${S.fertig?f.p.e:"❓"}</div><div><div class="frage">Wer war's?</div><div class="wert">${wert}</div></div></div>`;
+  for(let k=0;k<3;k++){
+    if(k<S.stufeHinweis) html+=`<div class="hinweis"><small>Hinweis ${k+1}</small>${f.p.h[k]}</div>`;
+    else html+=`<div class="hinweis zu">Hinweis ${k+1} – noch verdeckt</div>`;
+  }
+  r.innerHTML=html;
+  r.classList.remove("rein");void r.offsetWidth;r.classList.add("rein");
+}
+
+function naechsterHinweis(){
+  if(S.fertig)return;
+  if(S.stufeHinweis<3){S.stufeHinweis++;raetselZeichnen();if(S.stufeHinweis===3)$("btnTipp").style.display="none"}
+}
+
+function tipp(id,btn){
+  if(S.fertig)return;
+  const f=S.fragen[S.i];
+  if(id===f.p.id){
+    const pk=4-S.stufeHinweis;
+    aufloesen(true,pk);
+    btn.classList.add("richtig");
+  } else {
+    btn.classList.add("falsch"); btn.disabled=true; S.falsch.add(id);
+    if(S.stufeHinweis<3){S.stufeHinweis++;raetselZeichnen();if(S.stufeHinweis===3)$("btnTipp").style.display="none"}
+    else aufloesen(false,0);
+  }
+}
+
+function aufloesen(richtig,pk){
+  const f=S.fragen[S.i];
+  S.fertig=true; S.punkte+=pk;
+  S.ergebnisse.push({p:f.p,pk});
+  merke(f.p);
+  $("punkte").textContent=S.punkte;
+  $("btnTipp").style.display="none";
+  document.querySelectorAll("#optionen .opt").forEach(b=>{b.disabled=true;if(parseInt(b.dataset.id,10)===f.p.id)b.classList.add("richtig")});
+  // alle Hinweise zeigen
+  S.stufeHinweis=3; raetselZeichnen();
+  const letzte=S.i===RUNDE-1;
+  if(letzte) S.dauer=Date.now()-S.t0;
+  const a=$("aufloesung");
+  a.className="aufloesung "+(richtig?"richtig":"falsch");
+  a.innerHTML=`<h3>${richtig?"✅ Richtig! +"+pk+(pk===1?" Punkt":" Punkte"):"❌ Leider nicht"}</h3>
+    <div class="pers"><div class="silhouette">${f.p.e}</div>
+      <div><div class="name">${f.p.n}</div><div class="meta">${f.p.l} · ${f.p.o}<br>${f.p.b}</div></div></div>
+    ${karteHTML(f.p)}
+    <button class="gross breit ${letzte?"zwei":""}" id="btnWeiter">${letzte?"Ergebnis ansehen":"Nächste Person"}</button>`;
+  a.style.display="block";
+  $("btnWeiter").onclick=()=>{ if(letzte) ende(); else {S.i++;frageZeigen();window.scrollTo(0,0)} };
+  a.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function eintragHTML(p,rechts){
+  return `<div class="eintrag"><div class="silhouette">${p.e}</div><div class="info">
+    <div class="nm">${p.n}</div><div class="mt">${p.l} · ${p.o}</div>
+    <div class="mehr">${p.h.map((h,k)=>`<div><b>${k+1}.</b> ${h}</div>`).join("")}${karteHTML(p)}</div></div>
+    ${rechts?`<div class="pk">${rechts}</div>`:""}</div>`;
+}
+function aufklappbar(c){c.querySelectorAll(".eintrag:not(.zu)").forEach(el=>el.onclick=()=>el.classList.toggle("offen"))}
+
+function ende(){
+  const alt=rekord(S.stufe);
+  if(S.punkte>alt) schreibe("ww-rekord-"+S.stufe,String(S.punkte));
+  $("endPunkte").innerHTML=S.punkte+"<small> / 30</small>";
+  const richtig=S.ergebnisse.filter(e=>e.pk>0).length;
+  $("endUnter").textContent=richtig+" von "+RUNDE+" erkannt · Stufe "+STUFEN[S.stufe].name+" · "+zeitText(S.dauer);
+  const ab = S.punkte===30 ? "🏅 Alle zehn schon beim ersten Hinweis!" : (richtig===RUNDE ? "🎖️ Alle zehn erkannt!" : "");
+  $("endAbzeichen").innerHTML=ab?`<span class="abzeichen">${ab}</span>`:"";
+  $("endRekord").textContent = S.punkte>alt&&S.punkte>0 ? "🎉 Neuer Bestwert!" : (alt?"Dein Bestwert: "+alt+"/30":"");
+  const d=$("duellErgebnis");
+  if(DUELL && DUELL.stufe===S.stufe && DUELL.seed===S.seed){
+    let gew = S.punkte!==DUELL.punkte ? S.punkte>DUELL.punkte : (DUELL.zeit ? (S.dauer<DUELL.zeit?true:S.dauer>DUELL.zeit?false:null) : null);
+    const gegen=DUELL.punkte+" Punkte"+(DUELL.zeit?" ("+zeitText(DUELL.zeit)+")":"");
+    d.textContent = gew===true?"⚔️ Duell gewonnen! Gegner: "+gegen : gew===false?"⚔️ Duell verloren. Gegner: "+gegen : "⚔️ Unentschieden! Gegner: "+gegen;
+  } else d.textContent="";
+  const c=$("rundenListe");
+  c.innerHTML=S.ergebnisse.map(e=>eintragHTML(e.p, e.pk?"+"+e.pk:"✗")).join("");
+  aufklappbar(c);
+  zeige("ende");
+}
+
+// ---------- Galerie ----------
+let alle=false, zurueckZu="start";
+function galerie(){
+  const g=entdeckt();
+  $("entdecktLang").textContent=g.size+" von "+PERSONEN.length+" Persönlichkeiten entdeckt";
+  $("galBalken").style.width=Math.round(g.size/PERSONEN.length*100)+"%";
+  $("btnAlle").textContent=alle?"Nur entdeckte zeigen":"Alle aufdecken";
+  let html="";
+  for(const b of BEREICHE){
+    html+=`<div class="bereich">${b}</div><div class="liste">`;
+    for(const p of PERSONEN.filter(p=>p.b===b)){
+      html+= (alle||g.has(p.n)) ? eintragHTML(p,"") :
+        `<div class="eintrag zu"><div class="silhouette">❓</div><div class="info"><div class="nm">????</div><div class="mt">Noch nicht entdeckt</div></div></div>`;
+    }
+    html+="</div>";
+  }
+  const c=$("galListe"); c.innerHTML=html; aufklappbar(c);
+}
+function zeigeGalerie(von){zurueckZu=von;galerie();zeige("galerie")}
+
+// ---------- Duell ----------
+(function(){
+  const q=new URLSearchParams(location.search);
+  const st=q.get("st"), sd=parseInt(q.get("s")||"",10), pk=parseInt(q.get("p")||"",10), z=parseInt(q.get("z")||"0",10);
+  if(st&&STUFEN[st]&&Number.isFinite(sd)&&Number.isFinite(pk)){
+    DUELL={stufe:st,seed:sd,punkte:pk,zeit:Number.isFinite(z)&&z>0?z:0};
+    const b=$("duellBanner");
+    b.innerHTML=`<b>⚔️ Du wurdest herausgefordert!</b><br>Stufe ${STUFEN[st].name}, gleiche Personen.<br>Zu schlagen: <b>${pk} von 30 Punkten</b>${DUELL.zeit?" in "+zeitText(DUELL.zeit):""}
+      <button class="gross breit" id="btnDuellStart">Duell annehmen</button>`;
+    b.style.display="block";
+    $("btnDuellStart").onclick=()=>starte(st,sd);
+  }
+})();
+async function duellTeilen(){
+  const url=location.origin+location.pathname+"?st="+S.stufe+"&s="+S.seed+"&p="+S.punkte+"&z="+S.dauer;
+  const text="Wer war's? – Badische Persönlichkeiten. Ich habe "+S.punkte+" von 30 Punkten geschafft (Stufe "+STUFEN[S.stufe].name+"). Schaffst du mehr?";
+  if(navigator.share){try{await navigator.share({title:"Wer war's?",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);
+}
+
+// ---------- Knöpfe ----------
+function zurAuswahl(){rekordeAnzeigen();zeige("start")}
+document.querySelectorAll(".stufe").forEach(b=>b.onclick=()=>starte(b.dataset.stufe));
+$("btnTipp").onclick=naechsterHinweis;
+$("btnNochmal").onclick=()=>starte(S.stufe);
+$("btnDuell").onclick=duellTeilen;
+$("btnStufen").onclick=zurAuswahl;
+$("btnAbbrechen").onclick=zurAuswahl;
+$("titel").onclick=zurAuswahl;
+$("btnGalerie").onclick=()=>zeigeGalerie("start");
+$("btnGalerie2").onclick=()=>zeigeGalerie("ende");
+$("btnAlle").onclick=()=>{alle=!alle;galerie()};
+$("btnZurueck").onclick=()=>{rekordeAnzeigen();zeige(zurueckZu)};
+$("btnZurueckOben").onclick=()=>{rekordeAnzeigen();zeige(zurueckZu)};
+rekordeAnzeigen();
+</script>
+</body>
+</html>
