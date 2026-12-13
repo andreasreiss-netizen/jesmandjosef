@@ -87,6 +87,15 @@
   .karte-box svg{display:block;width:100%;height:380px;background:#f3efe3}
   .legende{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 10px;font-size:12px;color:var(--grau)}
   .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .herzen{font-size:18px}
+  .quiz{margin-top:12px;background:#fff;border:2px dashed var(--gelb);border-radius:14px;padding:12px}
+  .quiz .qh{font-weight:800;font-size:17px;color:var(--rot)}
+  .quiz .qtext{margin:6px 0;font-size:15px}
+  .quiz .qw{font-size:24px;font-weight:800;margin:2px 0 10px}
+  .quiz .qo{display:block;width:100%;text-align:left;font:inherit;font-size:15px;border:2px solid var(--rand);background:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;color:var(--text)}
+  .quiz .qo.ok{background:var(--gruen-hell);border-color:var(--gruen)}
+  .quiz .qo.bad{background:var(--rot-hell);border-color:var(--rot)}
+  .quiz .qt{font-size:13px;color:var(--grau);margin:8px 0 0}
   footer{font-size:12px;color:var(--grau);padding:16px;text-align:center}
   footer a{color:var(--grau)}
   @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -109,7 +118,7 @@
     <div class="regeln">
       🔎 Du bekommst bis zu <b>drei Hinweise</b>, vom schweren zum leichten.<br>
       Richtig nach Hinweis 1: <b>3 Punkte</b> · nach Hinweis 2: <b>2</b> · nach Hinweis 3: <b>1</b>.<br>
-      Ein falscher Tipp deckt den nächsten Hinweis auf. 10 Personen pro Runde – maximal 30 Punkte.
+      Ein falscher Tipp deckt den nächsten Hinweis auf. 10 Personen pro Runde – maximal 30 Punkte.<br>❤️ Du hast <b>ein Leben</b>: Erkennst du eine Person gar nicht, ist es weg. Mit einem badischen Wort kannst du es <b>einmal pro Runde</b> zurückholen.
     </div>
     <div class="stufen">
       <button class="stufe" data-stufe="leicht"><small id="rek-leicht"></small><b>Leicht</b><span>Bekanntere Persönlichkeiten</span></button>
@@ -122,7 +131,7 @@
   <!-- Spiel -->
   <section id="spiel" class="screen">
     <button class="zur-auswahl" id="btnAbbrechen">‹ Zur Auswahl</button>
-    <div class="leiste"><span>Person <b id="nr">1</b>/10</span><span>Punkte <b id="punkte">0</b></span></div>
+    <div class="leiste"><span>Person <b id="nr">1</b>/10</span><span class="herzen" id="herzen">❤️</span><span>Punkte <b id="punkte">0</b></span></div>
     <div class="fortschritt"><div id="balken" style="width:0"></div></div>
     <div class="raetsel rein" id="raetsel"></div>
     <div class="optionen" id="optionen"></div>
@@ -133,7 +142,7 @@
   <!-- Ende -->
   <section id="ende" class="screen">
     <div class="ende-kopf">
-      <h2>Runde vorbei!</h2>
+      <h2 id="endTitel">Runde vorbei!</h2>
       <div class="punkte" id="endPunkte">0</div>
       <div class="grau" id="endUnter"></div>
       <div id="endAbzeichen"></div>
@@ -164,6 +173,7 @@
 
 <footer>badischquiz.de · <a href="../">Zur Startseite</a></footer>
 
+<script src="../data/woerterbuch.js"></script>
 <script>
 // ---------- Persönlichkeiten ----------
 // n Name, h Hinweise (schwer→leicht), b Bereich, o Ort, l Lebensdaten, d Schwierigkeit, e Symbol
@@ -281,7 +291,7 @@ function starte(stufe,seed){
     const falsche=mischen(kandidaten,rnd).slice(0,3);
     return {p, optionen:mischen([p,...falsche],rnd)};
   });
-  S={stufe,seed:s,fragen,i:0,punkte:0,stufeHinweis:1,ergebnisse:[],t0:Date.now(),dauer:0};
+  S={leben:1,rettungFrei:true,rettung:null,stufe,seed:s,fragen,i:0,punkte:0,stufeHinweis:1,ergebnisse:[],t0:Date.now(),dauer:0};
   zeige("spiel");
   frageZeigen();
 }
@@ -290,6 +300,7 @@ function frageZeigen(){
   const f=S.fragen[S.i];
   S.stufeHinweis=1; S.falsch=new Set(); S.fertig=false;
   $("nr").textContent=S.i+1;
+  $("herzen").textContent=S.leben>0?"❤️":"🤍";
   $("punkte").textContent=S.punkte;
   $("balken").style.width=(S.i/RUNDE*100)+"%";
   $("aufloesung").style.display="none";
@@ -341,18 +352,58 @@ function aufloesen(richtig,pk){
   document.querySelectorAll("#optionen .opt").forEach(b=>{b.disabled=true;if(parseInt(b.dataset.id,10)===f.p.id)b.classList.add("richtig")});
   // alle Hinweise zeigen
   S.stufeHinweis=3; raetselZeichnen();
+  if(!richtig){ S.leben=0; $("herzen").textContent="🤍"; }
   const letzte=S.i===RUNDE-1;
-  if(letzte) S.dauer=Date.now()-S.t0;
+  const rettung = !richtig && !letzte && S.rettungFrei && wbBereit();
+  const aus = !richtig && !rettung;          // Leben weg, keine Rettung mehr → Rundenende
+  if(letzte||aus) S.dauer=Date.now()-S.t0;
   const a=$("aufloesung");
   a.className="aufloesung "+(richtig?"richtig":"falsch");
   a.innerHTML=`<h3>${richtig?"✅ Richtig! +"+pk+(pk===1?" Punkt":" Punkte"):"❌ Leider nicht"}</h3>
     <div class="pers"><div class="silhouette">${f.p.e}</div>
       <div><div class="name">${f.p.n}</div><div class="meta">${f.p.l} · ${f.p.o}<br>${f.p.b}</div></div></div>
     ${karteHTML(f.p)}
-    <button class="gross breit ${letzte?"zwei":""}" id="btnWeiter">${letzte?"Ergebnis ansehen":"Nächste Person"}</button>`;
+    ${rettung?'<div id="rettung"></div>':`<button class="gross breit ${letzte||aus?"zwei":""}" id="btnWeiter">${letzte||aus?"Ergebnis ansehen":"Nächste Person"}</button>`}`;
   a.style.display="block";
-  $("btnWeiter").onclick=()=>{ if(letzte) ende(); else {S.i++;frageZeigen();window.scrollTo(0,0)} };
+  if(rettung){ S.rettungFrei=false; quizRettung(); }
+  else $("btnWeiter").onclick=()=>{ if(letzte||aus) ende(); else {S.i++;frageZeigen();window.scrollTo(0,0)} };
   a.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// ---------- Quiz-Rettung mit dem Dialekt-Wörterbuch ----------
+const QSEK=20;
+function wbBereit(){return typeof WOERTERBUCH!=="undefined" && WOERTERBUCH.length>3}
+function quizMachen(){
+  const W=WOERTERBUCH, n=W.length;
+  const w=Math.floor(Math.random()*n), tw=W[w].hochdeutsch.toLowerCase(), seen=new Set([tw]), cand=[];
+  for(let g=0;g<300&&cand.length<14;g++){const i=Math.floor(Math.random()*n),t=W[i].hochdeutsch.toLowerCase();if(!seen.has(t)){seen.add(t);cand.push(i)}}
+  const L0=W[w].hochdeutsch.length; cand.sort((a,b)=>Math.abs(W[a].hochdeutsch.length-L0)-Math.abs(W[b].hochdeutsch.length-L0));
+  const o=[w,cand[0],cand[1]]; for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  return {w,o};
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function quizRettung(){
+  const q=quizMachen(), W=WOERTERBUCH, box=$("rettung");
+  let rest=QSEK, fertig=false;
+  box.innerHTML=`<div class="quiz"><div class="qh">🛟 Quiz-Rettung!</div>
+    <p class="qtext">Dein Leben ist weg – aber wenn du das badische Wort kennst, bekommst du es zurück.</p>
+    <p class="qtext" style="margin-bottom:2px">Was heißt</p><div class="qw">„${esc(W[q.w].dialekt)}“?</div>
+    ${q.o.map((i,k)=>`<button class="qo" data-k="${k}">${esc(W[i].hochdeutsch)}</button>`).join("")}
+    <p class="qt" id="qt">⏱ ${rest} s</p><div id="qErg"></div></div>`;
+  box.querySelectorAll(".qo").forEach(b=>b.onclick=()=>fertigMachen(parseInt(b.dataset.k,10)));
+  const timer=setInterval(()=>{rest--; const t=$("qt"); if(t) t.textContent="⏱ "+rest+" s"; if(rest<=0) fertigMachen(-1)},1000);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  function fertigMachen(k){
+    if(fertig)return; fertig=true; clearInterval(timer);
+    const ok = k>=0 && q.o[k]===q.w;
+    box.querySelectorAll(".qo").forEach((b,i)=>{b.disabled=true; if(q.o[i]===q.w) b.classList.add("ok"); else if(i===k) b.classList.add("bad")});
+    $("qt").textContent = k<0 ? "⏱ Zeit abgelaufen!" : "";
+    S.rettung = ok ? "ok" : "nein";
+    if(ok){ S.leben=1; $("herzen").textContent="❤️"; } else S.dauer=Date.now()-S.t0;
+    $("qErg").innerHTML = `<p class="qtext"><b>${ok?"✅ Richtig – dein Leben ist zurück!":"❌ Schade – das war's."}</b></p>
+      <button class="gross breit ${ok?"":"zwei"}" id="btnWeiter">${ok?"Nächste Person":"Ergebnis ansehen"}</button>`;
+    $("btnWeiter").onclick=()=>{ if(!ok){ende();return} S.i++; frageZeigen(); window.scrollTo(0,0); };
+  }
 }
 
 function eintragHTML(p,rechts){
@@ -368,7 +419,9 @@ function ende(){
   if(S.punkte>alt) schreibe("ww-rekord-"+S.stufe,String(S.punkte));
   $("endPunkte").innerHTML=S.punkte+"<small> / 30</small>";
   const richtig=S.ergebnisse.filter(e=>e.pk>0).length;
-  $("endUnter").textContent=richtig+" von "+RUNDE+" erkannt · Stufe "+STUFEN[S.stufe].name+" · "+zeitText(S.dauer);
+  const gespielt=S.ergebnisse.length;
+  $("endTitel").textContent = gespielt<RUNDE ? "Keine Leben mehr!" : "Runde geschafft!";
+  $("endUnter").textContent=richtig+" von "+RUNDE+" erkannt"+(gespielt<RUNDE?" (nach "+gespielt+" Personen)":"")+" · Stufe "+STUFEN[S.stufe].name+" · "+zeitText(S.dauer)+(S.rettung==="ok"?" · 🛟 gerettet":"");
   const ab = S.punkte===30 ? "🏅 Alle zehn schon beim ersten Hinweis!" : (richtig===RUNDE ? "🎖️ Alle zehn erkannt!" : "");
   $("endAbzeichen").innerHTML=ab?`<span class="abzeichen">${ab}</span>`:"";
   $("endRekord").textContent = S.punkte>alt&&S.punkte>0 ? "🎉 Neuer Bestwert!" : (alt?"Dein Bestwert: "+alt+"/30":"");
@@ -440,6 +493,5 @@ $("btnZurueck").onclick=()=>{rekordeAnzeigen();zeige(zurueckZu)};
 $("btnZurueckOben").onclick=()=>{rekordeAnzeigen();zeige(zurueckZu)};
 rekordeAnzeigen();
 </script>
-<script src="/zaehler.js" defer></script>
 </body>
 </html>
