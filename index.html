@@ -74,6 +74,10 @@
   .karte.breit .unter{font-size:13px;line-height:1.35;color:var(--muted)}
   .karte h3{font-size:15px;font-weight:600;line-height:1.25}
   .karte p,.karte .tag{display:none}
+  .karte .hinweis{display:block;font-size:12.5px;line-height:1.3;margin-top:-6px;color:var(--muted)}
+  .karte.gelb .hinweis,.karte.rot .hinweis,.karte.blau .hinweis{color:inherit;opacity:.8}
+  .raster.drei .hinweis{font-size:12px}
+  .gtext .hinweis{margin-top:3px}
   .karte.gelb{background:var(--gelb);border-color:var(--gelb)}
   .karte.gelb .sym{background:#fff}
   .karte.blau{background:#2B3A9E;border-color:#2B3A9E;color:#fff}
@@ -146,6 +150,7 @@
     .karte.breit{grid-column:auto;flex-direction:column;align-items:stretch}
     .karte.breit .unter{display:none}
     .karte.nur-handy{display:none}
+    .karte .hinweis{display:none}
     .mitnander{display:block}
     .mit-reihe{display:flex;flex-wrap:wrap;gap:18px}
     .wuerfle{flex:3 1 420px;background:var(--gelb);border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;transition:transform .15s}
@@ -234,24 +239,28 @@
       <a class="karte" href="quiz.html">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div>
         <h3>Badisch-Quiz</h3>
+        <span class="hinweis">Was heißt des?</span>
         <p>Der Klassiker: Was bedeutet das Dialektwort? Vier Antworten, eine stimmt.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="erfunge/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/></svg></div>
         <h3>Badisch oder erfunge?</h3>
+        <span class="hinweis">Echt oder gschwindelt?</span>
         <p>Echtes Dialektwort – oder frei erfunden? Bauchgefühl gefragt.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="wortsuche/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
         <h3>Wortsuche</h3>
+        <span class="hinweis">Wörter im Gitter</span>
         <p>Badische Begriffe im Buchstabengitter aufspüren – waagrecht, senkrecht, schräg.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="daa.html">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
         <h3>Wort vum Daa</h3>
+        <span class="hinweis">Jeden Daa neu</span>
         <p>Das tägliche Rätsel – für alle gleich, einmal am Tag.</p>
         <span class="tag">Täglich · Teilen</span>
       </a>
@@ -264,24 +273,28 @@
       <a class="karte" href="memory/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="11" height="15" rx="2"/><rect x="11" y="3" width="11" height="15" rx="2"/></svg></div>
         <h3>Memory</h3>
+        <span class="hinweis">Paare finde</span>
         <p>Finde die Paare – mit über 50 Sehenswürdigkeiten aus ganz Baden.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="puzzle/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v2a2 2 0 1 0 4 0V4h6v6h-2a2 2 0 1 0 0 4h2v6h-6v-2a2 2 0 1 0-4 0v2H4z"/></svg></div>
         <h3>Puzzle</h3>
+        <span class="hinweis">Bilder zammesetze</span>
         <p>Vom Kaiserstuhl bis zum Mummelsee – Bild für Bild zusammensetzen.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="woisch/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
         <h3>Wo isch'n des?</h3>
+        <span class="hinweis">Orte uff de Kart</span>
         <p>Die Sehenswürdigkeit auf der goldenen Badenkarte antippen.</p>
         <span class="tag">Allein · Duell</span>
       </a>
       <a class="karte" href="schnitzeljagd/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></svg></div>
         <h3>Schnitzeljagd</h3>
+        <span class="hinweis">Vun Nord noch Süd</span>
         <p>Bring die Orte von Nord nach Süd in die richtige Reihenfolge.</p>
         <span class="tag">Allein · Duell</span>
       </a>
@@ -295,6 +308,7 @@
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
         <div class="gtext">
           <h3>Vorher oder nachher?</h3>
+        <span class="hinweis">Was kam zuerst?</span>
                     <p>Was war zuerst? 49 Ereignisse von der Steinzeit bis heute – Runde für Runde entsteht dein eigener Zeitstrahl.</p>
           <span class="tag">Allein · Duell</span>
         </div>
@@ -303,6 +317,7 @@
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></div>
         <div class="gtext">
           <h3>Wer war's?</h3>
+        <span class="hinweis">Persönlichkeiten erraten</span>
           <p>Erfinder, Dichter, Fürsten und Sportler aus Baden erraten – je weniger Hinweise, desto mehr Punkte.</p>
           <span class="tag">Allein · Duell</span>
         </div>
@@ -316,14 +331,17 @@
       <a class="karte gelb nur-handy" href="wettrennen.html">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
         <h3>Online geggenonner</h3>
+        <span class="hinweis">Quiz-Wettrennen live</span>
       </a>
       <a class="karte rot nur-handy" href="wuerfle.html">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg></div>
         <h3>Badisch würfle</h3>
+        <span class="hinweis">'s Handy als Würfel</span>
       </a>
       <a class="karte gelb nur-handy" href="maexel/">
         <div class="sym"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B3121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9" width="12" height="12" rx="2.5"/><path d="M10 9V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6"/><path d="M5.5 12.5h.01M10.5 17.5h.01M8 15h.01M16 6h.01M19 11h.01" stroke-width="3"/></svg></div>
         <h3>Badisch Mäxle</h3>
+        <span class="hinweis">Bluffe mit'm Becher</span>
       </a>
     </div>
   </section>
