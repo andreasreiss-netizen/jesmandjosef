@@ -118,7 +118,7 @@
     <div class="regeln">
       🔎 Du bekommst bis zu <b>drei Hinweise</b>, vom schweren zum leichten.<br>
       Richtig nach Hinweis 1: <b>3 Punkte</b> · nach Hinweis 2: <b>2</b> · nach Hinweis 3: <b>1</b>.<br>
-      Ein falscher Tipp deckt den nächsten Hinweis auf. 10 Personen pro Runde – maximal 30 Punkte.<br>❤️ Du hast <b>ein Leben</b>: Erkennst du eine Person gar nicht, ist es weg. Mit einem badischen Wort kannst du es <b>einmal pro Runde</b> zurückholen.
+      Ein falscher Tipp deckt den nächsten Hinweis auf. 5 Personen pro Runde – maximal 15 Punkte.<br>❤️ Du hast <b>ein Leben</b>: Erkennst du eine Person gar nicht, ist es weg. Mit einem badischen Wort kannst du es <b>einmal pro Runde</b> zurückholen.
     </div>
     <div class="stufen">
       <button class="stufe" data-stufe="leicht"><small id="rek-leicht"></small><b>Leicht</b><span>Bekanntere Persönlichkeiten</span></button>
@@ -131,7 +131,7 @@
   <!-- Spiel -->
   <section id="spiel" class="screen">
     <button class="zur-auswahl" id="btnAbbrechen">‹ Zur Auswahl</button>
-    <div class="leiste"><span>Person <b id="nr">1</b>/10</span><span class="herzen" id="herzen">❤️</span><span>Punkte <b id="punkte">0</b></span></div>
+    <div class="leiste"><span>Person <b id="nr">1</b>/5</span><span class="herzen" id="herzen">❤️</span><span>Punkte <b id="punkte">0</b></span></div>
     <div class="fortschritt"><div id="balken" style="width:0"></div></div>
     <div class="raetsel rein" id="raetsel"></div>
     <div class="optionen" id="optionen"></div>
@@ -171,7 +171,7 @@
   </section>
 </main>
 
-<footer>badischquiz.de · <a href="../">Zur Startseite</a></footer>
+<footer>badischquiz.de · <a href="../">Zur Startseite</a> · Version 13.12.26-b</footer>
 
 <script src="../data/woerterbuch.js"></script>
 <script>
@@ -248,7 +248,8 @@ function karteHTML(p){
     <div class="legende">${leg}</div></div>`;
 }
 
-const RUNDE = 10;
+const RUNDE = 5;
+const MAXP = RUNDE*3;
 const BEREICHE = ["Erfinder & Technik","Dichter & Denker","Herrscher & Politik","Kunst & Musik","Sport"];
 const STUFEN = {
   leicht:{name:"Leicht", pool:p=>p.d!=="schwer", gleicherBereich:false},
@@ -263,7 +264,7 @@ function mischen(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){cons
 // ---------- Speicher ----------
 function lese(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function schreibe(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function rekord(s){return parseInt(lese("ww-rekord-"+s)||"0",10)}
+function rekord(s){return parseInt(lese("ww5-rekord-"+s)||"0",10)}
 function entdeckt(){try{return new Set(JSON.parse(lese("ww-entdeckt")||"[]"))}catch(e){return new Set()}}
 function merke(p){const g=entdeckt();if(!g.has(p.n)){g.add(p.n);schreibe("ww-entdeckt",JSON.stringify([...g]))}}
 
@@ -274,7 +275,7 @@ function zeitText(ms){const s=ms/1000;return s<60?s.toFixed(1).replace(".",",")+
 let S=null, DUELL=null;
 
 function rekordeAnzeigen(){
-  for(const s of Object.keys(STUFEN)){const r=rekord(s);$("rek-"+s).textContent=r?"Bestwert: "+r+"/30":""}
+  for(const s of Object.keys(STUFEN)){const r=rekord(s);$("rek-"+s).textContent=r?"Bestwert: "+r+"/"+MAXP:""}
   $("entdecktKurz").textContent="("+entdeckt().size+"/"+PERSONEN.length+" entdeckt)";
 }
 
@@ -416,15 +417,15 @@ function aufklappbar(c){c.querySelectorAll(".eintrag:not(.zu)").forEach(el=>el.o
 
 function ende(){
   const alt=rekord(S.stufe);
-  if(S.punkte>alt) schreibe("ww-rekord-"+S.stufe,String(S.punkte));
-  $("endPunkte").innerHTML=S.punkte+"<small> / 30</small>";
+  if(S.punkte>alt) schreibe("ww5-rekord-"+S.stufe,String(S.punkte));
+  $("endPunkte").innerHTML=S.punkte+"<small> / "+MAXP+"</small>";
   const richtig=S.ergebnisse.filter(e=>e.pk>0).length;
   const gespielt=S.ergebnisse.length;
   $("endTitel").textContent = gespielt<RUNDE ? "Keine Leben mehr!" : "Runde geschafft!";
   $("endUnter").textContent=richtig+" von "+RUNDE+" erkannt"+(gespielt<RUNDE?" (nach "+gespielt+" Personen)":"")+" · Stufe "+STUFEN[S.stufe].name+" · "+zeitText(S.dauer)+(S.rettung==="ok"?" · 🛟 gerettet":"");
-  const ab = S.punkte===30 ? "🏅 Alle zehn schon beim ersten Hinweis!" : (richtig===RUNDE ? "🎖️ Alle zehn erkannt!" : "");
+  const ab = S.punkte===MAXP ? "🏅 Alle schon beim ersten Hinweis!" : (richtig===RUNDE ? "🎖️ Alle "+RUNDE+" erkannt!" : "");
   $("endAbzeichen").innerHTML=ab?`<span class="abzeichen">${ab}</span>`:"";
-  $("endRekord").textContent = S.punkte>alt&&S.punkte>0 ? "🎉 Neuer Bestwert!" : (alt?"Dein Bestwert: "+alt+"/30":"");
+  $("endRekord").textContent = S.punkte>alt&&S.punkte>0 ? "🎉 Neuer Bestwert!" : (alt?"Dein Bestwert: "+alt+"/"+MAXP:"");
   const d=$("duellErgebnis");
   if(DUELL && DUELL.stufe===S.stufe && DUELL.seed===S.seed){
     let gew = S.punkte!==DUELL.punkte ? S.punkte>DUELL.punkte : (DUELL.zeit ? (S.dauer<DUELL.zeit?true:S.dauer>DUELL.zeit?false:null) : null);
@@ -464,7 +465,7 @@ function zeigeGalerie(von){zurueckZu=von;galerie();zeige("galerie")}
   if(st&&STUFEN[st]&&Number.isFinite(sd)&&Number.isFinite(pk)){
     DUELL={stufe:st,seed:sd,punkte:pk,zeit:Number.isFinite(z)&&z>0?z:0};
     const b=$("duellBanner");
-    b.innerHTML=`<b>⚔️ Du wurdest herausgefordert!</b><br>Stufe ${STUFEN[st].name}, gleiche Personen.<br>Zu schlagen: <b>${pk} von 30 Punkten</b>${DUELL.zeit?" in "+zeitText(DUELL.zeit):""}
+    b.innerHTML=`<b>⚔️ Du wurdest herausgefordert!</b><br>Stufe ${STUFEN[st].name}, gleiche Personen.<br>Zu schlagen: <b>${pk} von ${MAXP} Punkten</b>${DUELL.zeit?" in "+zeitText(DUELL.zeit):""}
       <button class="gross breit" id="btnDuellStart">Duell annehmen</button>`;
     b.style.display="block";
     $("btnDuellStart").onclick=()=>starte(st,sd);
@@ -472,7 +473,7 @@ function zeigeGalerie(von){zurueckZu=von;galerie();zeige("galerie")}
 })();
 async function duellTeilen(){
   const url=location.origin+location.pathname+"?st="+S.stufe+"&s="+S.seed+"&p="+S.punkte+"&z="+S.dauer;
-  const text="Wer war's? – Badische Persönlichkeiten. Ich habe "+S.punkte+" von 30 Punkten geschafft (Stufe "+STUFEN[S.stufe].name+"). Schaffst du mehr?";
+  const text="Wer war's? – Badische Persönlichkeiten. Ich habe "+S.punkte+" von "+MAXP+" Punkten geschafft (Stufe "+STUFEN[S.stufe].name+"). Schaffst du mehr?";
   if(navigator.share){try{await navigator.share({title:"Wer war's?",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
   location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);
 }
