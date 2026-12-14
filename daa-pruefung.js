@@ -16,9 +16,24 @@
       window.navigator.standalone === true;
   }
 
-  function hinweis(titel, text, knopf) {
+  // Sucht die Karte „Derf i di erinnere?“ der Seite (Frage nach der Erinnerung).
+  function frageKarte() {
+    var kandidaten = document.querySelectorAll("h1,h2,h3,h4,strong,b,p,div");
+    for (var i = 0; i < kandidaten.length; i++) {
+      var k = kandidaten[i];
+      if (k.children.length === 0 && /Derf i di erinnere/.test(k.textContent)) {
+        var el = k;
+        while (el.parentElement && el.parentElement !== document.body &&
+               !/Nei, danke/.test(el.textContent)) el = el.parentElement;
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function hinweis(titel, text, knopf, ziel) {
     if (document.getElementById("jj-pruef")) return;
-    var ende = document.getElementById("end");
+    var ende = ziel || document.getElementById("end");
     var box = document.createElement("div");
     box.id = "jj-pruef";
     box.setAttribute("role", "alert");
@@ -75,13 +90,23 @@
     var kannPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
     // iPhone/iPad im normalen Safari: dort gehen Erinnerungen grundsätzlich nicht.
+    // Die Frage der Seite ausblenden (sie würde nur zu „Hoppla“ führen) und
+    // stattdessen erklären, wie's übers Symbol geht.
     if (istIOS() && !istHomescreen()) {
-      if (eingeschaltet || !kannPush) {
-        hinweis(
-          "Erinnerung nur übers Symbol",
-          "Uffem iPhone un iPad kummt d'Erinnerung nur, wenn du „Wort vum Daa“ übers Symbol uffem Home-Bildschirm uffmachsch. " +
-          "So gehts: In Safari uff Teile tippe → „Zum Home-Bildschirm“ → dann übers neie Symbol spiele un d'Erinnerung aaschalte."
-        );
+      var karte = frageKarte();
+      if (karte) {
+        for (var i = 0; i < karte.children.length; i++) karte.children[i].style.display = "none";
+      }
+      hinweis(
+        "Erinnerung nur übers Symbol",
+        "Uffem iPhone un iPad kummt d'Erinnerung nur, wenn du „Wort vum Daa“ übers Symbol uffem Home-Bildschirm uffmachsch. " +
+        "So gehts: In Safari uff Teile tippe → „Zum Home-Bildschirm“ → dann übers neie Symbol spiele un d'Erinnerung aaschalte.",
+        null,
+        karte
+      );
+      if (karte) {
+        var b = document.getElementById("jj-pruef");
+        if (b) { b.style.margin = "0"; b.style.boxShadow = "none"; }
       }
       return;
     }
