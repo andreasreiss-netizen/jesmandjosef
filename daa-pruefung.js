@@ -18,16 +18,18 @@
 
   function hinweis(titel, text, knopf) {
     if (document.getElementById("jj-pruef")) return;
+    var ende = document.getElementById("end");
     var box = document.createElement("div");
     box.id = "jj-pruef";
     box.setAttribute("role", "alert");
     box.style.cssText = [
-      "position:fixed", "left:12px", "right:12px", "bottom:12px", "z-index:9999",
-      "max-width:520px", "margin:0 auto", "padding:14px 16px",
+      "max-width:520px", "margin:18px auto 0", "padding:14px 16px", "text-align:left",
       "background:#FFF8E1", "color:#222", "border:2px solid #F5C400",
       "border-radius:14px", "box-shadow:0 6px 24px rgba(0,0,0,.18)",
       "font:15px/1.4 system-ui,-apple-system,sans-serif"
     ].join(";");
+    // Ohne Endbildschirm (sollte nicht vorkommen) unten am Rand einblenden.
+    if (!ende) box.style.cssText += ";position:fixed;left:12px;right:12px;bottom:12px;z-index:9999";
 
     var h = document.createElement("strong");
     h.textContent = titel;
@@ -57,7 +59,7 @@
     box.appendChild(h);
     box.appendChild(p);
     box.appendChild(zeile);
-    document.body.appendChild(box);
+    (ende || document.body).appendChild(box);
   }
 
   // Gerät war angemeldet, ist es aber nicht mehr: alte Einstellung löschen,
@@ -109,9 +111,23 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setTimeout(pruefe, 600); });
-  } else {
+  // Erst prüfen, wenn das Rätsel fertig ist – nicht mitten im Spiel.
+  var geprueft = false;
+  function amEnde() {
+    if (geprueft) return;
+    geprueft = true;
     setTimeout(pruefe, 600);
+  }
+  document.addEventListener("daa-fertig", amEnde);
+
+  // Heute schon gespielt: Endbildschirm ist beim Laden schon sichtbar.
+  function schonFertig() {
+    var ende = document.getElementById("end");
+    if (ende && !ende.hidden) amEnde();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schonFertig);
+  } else {
+    schonFertig();
   }
 })();
