@@ -1,0 +1,117 @@
+/* daa-pruefung.js – prüft beim Öffnen von „Wort vum Daa“, ob die Erinnerung
+   auf diesem Gerät wirklich angemeldet ist. Ändert nichts am Spiel selbst. */
+(function () {
+  "use strict";
+  var KEY = "jj-daa-push";
+
+  function lies() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  }
+  function istIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function istHomescreen() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function hinweis(titel, text, knopf) {
+    if (document.getElementById("jj-pruef")) return;
+    var box = document.createElement("div");
+    box.id = "jj-pruef";
+    box.setAttribute("role", "alert");
+    box.style.cssText = [
+      "position:fixed", "left:12px", "right:12px", "bottom:12px", "z-index:9999",
+      "max-width:520px", "margin:0 auto", "padding:14px 16px",
+      "background:#FFF8E1", "color:#222", "border:2px solid #F5C400",
+      "border-radius:14px", "box-shadow:0 6px 24px rgba(0,0,0,.18)",
+      "font:15px/1.4 system-ui,-apple-system,sans-serif"
+    ].join(";");
+
+    var h = document.createElement("strong");
+    h.textContent = titel;
+    h.style.cssText = "display:block;margin-bottom:4px;font-size:16px";
+    var p = document.createElement("div");
+    p.textContent = text;
+
+    var zeile = document.createElement("div");
+    zeile.style.cssText = "display:flex;gap:8px;margin-top:10px;justify-content:flex-end";
+
+    var zu = document.createElement("button");
+    zu.type = "button";
+    zu.textContent = "Schließe";
+    zu.style.cssText = "padding:8px 12px;border-radius:10px;border:1px solid #ccc;background:#fff;font:inherit";
+    zu.onclick = function () { box.remove(); };
+    zeile.appendChild(zu);
+
+    if (knopf) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = knopf.text;
+      b.style.cssText = "padding:8px 12px;border-radius:10px;border:0;background:#C8102E;color:#fff;font:inherit;font-weight:600";
+      b.onclick = knopf.tun;
+      zeile.appendChild(b);
+    }
+
+    box.appendChild(h);
+    box.appendChild(p);
+    box.appendChild(zeile);
+    document.body.appendChild(box);
+  }
+
+  // Gerät war angemeldet, ist es aber nicht mehr: alte Einstellung löschen,
+  // damit die Seite beim nächsten Mal wieder die Frage nach der Erinnerung zeigt.
+  function neuAnmelden() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  }
+
+  async function pruefe() {
+    var cfg = lies();
+    var eingeschaltet = !!(cfg && cfg.id && cfg.h != null && !cfg.nei);
+    var kannPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+    // iPhone/iPad im normalen Safari: dort gehen Erinnerungen grundsätzlich nicht.
+    if (istIOS() && !istHomescreen()) {
+      if (eingeschaltet || !kannPush) {
+        hinweis(
+          "Erinnerung nur übers Symbol",
+          "Uffem iPhone un iPad kummt d'Erinnerung nur, wenn du „Wort vum Daa“ übers Symbol uffem Home-Bildschirm uffmachsch. " +
+          "So gehts: In Safari uff Teile tippe → „Zum Home-Bildschirm“ → dann übers neie Symbol spiele un d'Erinnerung aaschalte."
+        );
+      }
+      return;
+    }
+
+    if (!eingeschaltet || !kannPush) return;
+
+    var ok = Notification.permission === "granted";
+    if (ok) {
+      try {
+        var reg = await navigator.serviceWorker.getRegistration("/daa");
+        var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+        ok = !!sub;
+      } catch (e) {
+        ok = false;
+      }
+    }
+
+    if (!ok) {
+      var gesperrt = Notification.permission === "denied";
+      hinweis(
+        "Erinnerung isch nit aktiv",
+        gesperrt
+          ? "Uff dem Grät sin Mitteilunge für „Wort vum Daa“ gsperrt. Schalt sie in de Iistellunge unter Mitteilunge wieder aa un meld dich dann nei aa."
+          : "Die Seite hät gmeint, d'Erinnerung wär aa – uff dem Grät isch sie aber nit aagmeldet. Tipp uff „Nei aamelde“ un schalt sie nomol aa.",
+        { text: "Nei aamelde", tun: neuAnmelden }
+      );
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(pruefe, 600); });
+  } else {
+    setTimeout(pruefe, 600);
+  }
+})();
