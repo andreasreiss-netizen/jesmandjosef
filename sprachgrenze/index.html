@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprochgrenze in Mittelbade – badischquiz.de</title>
+<meta name="description" content="Interaktive Karte: Wo in Mittelbaden Haus zu Huus und gwä zu gsi wird – mit Rätsel und Fakten zu den alemannischen Sprachgrenzen.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffaf0;color:#2a2116;line-height:1.55}
+.flag{height:8px;background:linear-gradient(#ffd400 0 33%,#e2001a 33% 67%,#ffd400 67%)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+a.back{display:inline-block;color:#e2001a;text-decoration:none;font-size:15px;margin-bottom:6px}
+h1{font-size:24px;margin:4px 0 4px;line-height:1.2}
+h2{font-size:19px;margin:28px 0 10px;border-left:5px solid #e2001a;padding-left:10px}
+.sub{color:#6b5c48;margin:0 0 14px;font-size:15px}
+.card{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:20px;border:2px solid var(--c);background:var(--c);color:#fff;cursor:pointer}
+.chip.off{background:#fff;color:var(--c)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;font-size:12px;fill:#5a4c3a}
+.town{cursor:pointer}
+.town circle.hit{fill:transparent}
+.town:hover circle.dot,.town.sel circle.dot{fill:#e2001a}
+.iso{cursor:pointer}
+#info{position:sticky;top:0;z-index:2;margin-bottom:10px;background:#fff6d6;border-radius:10px;padding:10px 12px;min-height:56px;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#info b{display:block;margin-bottom:2px}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.feat span{background:#fff;border:2px solid var(--c);border-radius:8px;padding:3px 4px;text-align:center;font-size:15px;font-weight:600;color:var(--c)}
+.feat span small{display:block;font-size:11px;font-weight:400;color:#6b5c48}
+.q{margin:12px 0}
+.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;gap:8px}
+.opts button{flex:1;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:2px solid #e2001a;background:#fff;color:#e2001a;cursor:pointer}
+.opts button.on{background:#e2001a;color:#fff}
+#result{margin-top:12px;background:#ffd400;border-radius:10px;padding:12px;font-size:16px;display:none}
+#qerr{color:#b00;font-size:14px;margin-top:8px;display:none}
+.go{font:inherit;font-size:16px;padding:10px 18px;border-radius:10px;border:none;background:#2a2116;color:#fff;cursor:pointer}
+.facts{display:grid;gap:10px}
+.fact{background:#fff;border:1px solid #eadfcb;border-radius:12px;padding:10px 12px}
+.fact b{display:block;margin-bottom:2px;color:#e2001a}
+.note{font-size:13px;color:#6b5c48;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main>
+<a class="back" href="../">‹ Zrugg zur Startseit</a>
+<h1>Sprochgrenze in Mittelbade</h1>
+<p class="sub">Vun Rastatt bis Friburg: Wo wird <i>Haus</i> zu <i>Huus</i> un <i>gwä</i> zu <i>gsi</i>? Tipp uff e Ort oder e Linie.</p>
 
+<div class="card">
+<div class="chips" id="chips"></div>
+<div id="info"><b>Tipp uff e Ort!</b>Dann siehsch, wie mr dort schwätzt – un uff welcher Sitt vun jeder Linie dr Ort liegt. D'gelb-rote Punkte sin Sprochbsunderheite.</div>
+<svg viewBox="0 0 550 640" role="img" aria-label="Schematische Karte Mittelbadens mit Dialektgrenzen">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#1f6fc5" stroke-width="1.6"/></marker></defs>
+<path d="M235 20 L380 20 L385 620 L230 620 L215 520 L225 400 L215 300 L225 200 L235 120 Z" fill="#5c8f2a" fill-opacity="0.15"/>
+<path d="M380 20 L545 20 L545 620 L385 620 Z" fill="#c9a227" fill-opacity="0.08"/>
+<path d="M150 20 Q130 120 120 200 Q110 300 100 380 Q88 500 80 620" fill="none" stroke="#3b8ad9" stroke-width="4"/>
+<text x="52" y="560" style="fill:#3b8ad9">Rhein</text>
+<text x="262" y="612" style="fill:#4d7a22">Schwarzwald</text>
+<text x="100" y="40" style="fill:#8a7a62">Elsass</text>
+<g fill="none" stroke="#3b8ad9" stroke-width="1.3">
+<path d="M190 70 Q250 75 290 85 Q315 105 330 130 Q360 160 395 190"/>
+<path d="M215 170 Q240 172 265 182"/>
+<path d="M200 222 Q235 224 270 232"/>
+<path d="M222 275 Q265 270 310 268"/>
+<path d="M190 320 Q240 340 290 370 Q320 372 345 365"/>
+<path d="M195 485 Q220 488 255 492"/>
+</g>
+<text x="300" y="118" style="fill:#3b8ad9">Murgtal</text>
+<text x="300" y="286" style="fill:#3b8ad9">Renchtal</text>
+<text x="226" y="356" style="fill:#3b8ad9">Kinzigtal</text>
+
+<g id="iso-haus" class="iso"><path d="M140 40 Q175 92 220 98 Q300 100 330 128 Q360 150 390 150" fill="none" stroke="#d85a30" stroke-width="3" stroke-dasharray="7 5"/><text x="398" y="142" style="fill:#d85a30">↑ Haus</text><text x="398" y="164" style="fill:#d85a30">↓ Huus</text></g>
+<g id="iso-gwae" class="iso"><path d="M125 195 Q200 192 265 196 Q330 200 385 200" fill="none" stroke="#6a5fd0" stroke-width="3" stroke-dasharray="7 5"/><text x="398" y="194" style="fill:#6a5fd0">↑ gwä/gwese</text><text x="398" y="214" style="fill:#6a5fd0">↓ gsi</text></g>
+<g id="iso-sage" class="iso"><path d="M115 250 Q200 248 260 252 Q330 256 385 256" fill="none" stroke="#148a63" stroke-width="3" stroke-dasharray="7 5"/><text x="398" y="250" style="fill:#148a63">↑ saache</text><text x="398" y="270" style="fill:#148a63">↓ sage</text></g>
+<g id="iso-chind" class="iso"><path d="M82 585 Q200 575 300 580 Q350 582 385 578" fill="none" stroke="#c43c6d" stroke-width="3" stroke-dasharray="7 5"/><text x="398" y="572" style="fill:#c43c6d">↑ Kind</text><text x="398" y="594" style="fill:#c43c6d">↓ Chind</text></g>
+<g id="iso-schranke" class="iso"><path d="M382 30 L388 200 L388 400 L384 600" fill="none" stroke="#b07a10" stroke-width="4"/><text x="398" y="40" style="fill:#b07a10">Schwarzwald-</text><text x="398" y="56" style="fill:#b07a10">schranke</text><text x="420" y="430" style="fill:#b07a10">Schwäbisch</text></g>
+<g id="iso-ebene" class="iso"><path d="M237 30 L235 120 L225 200 L215 300 L225 400 L215 520 L228 620" fill="none" stroke="#6b8e23" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><text x="180" y="22" style="fill:#6b8e23">asse ←</text><text x="244" y="22" style="fill:#6b8e23">→ ässe</text></g>
+<g id="iso-strass" class="iso"><path d="M78 298 Q120 278 172 312" fill="none" stroke="#1f6fc5" stroke-width="2.5" marker-end="url(#ar)"/><text x="22" y="262" style="fill:#1f6fc5">Straßburger</text><text x="22" y="277" style="fill:#1f6fc5">Einfluss</text></g>
+
+<g id="towns"></g>
+</svg>
+</div>
+
+<h2>Wo kummsch her?</h2>
+<p class="sub" style="margin-bottom:0">Sag, wie du's sagsch – un mir rote, wo in Mittelbade du dahoim bisch.</p>
+<div class="card" id="quiz"></div>
+
+<h2>Gut zu wisse</h2>
+<div class="facts" id="facts"></div>
+
+<p class="note">Die Karte isch vereinfacht: Dialektgrenze sin kei scharfe Strich, sondern Übergangszone, un vun Dorf zu Dorf kann's anderschd klinge. Grundlage: Aufsätze zur Dialektgeografie vun Baden un dr Ortenau (Badische Landesbibliothek, Uni Friburg).</p>
+</main>
+
+<script>
+var ISO={
+haus:{c:"#d85a30",t:"Haus / Huus",d:"Nördlich vun dr Murg wird – wie im Hochdeutsche – diphthongiert: Haus, Ais (südfränkisch). Südlich bleibt dr alte lange Vokal: Huus, Iis. Am Rhein liegt d'Grenz e Stück nördlicher: Au am Rhein sagt noch Huus, s'Nochberdorf Neuburgweier schun Haus."},
+gwae:{c:"#6a5fd0",t:"gwä / gsi",d:"S'Partizip vun 'sein': Nördlich vum Bühlertal sagt mr gwä oder gwese, südlich davun gsi – wie im Breisgau un in dr Schwiz."},
+sage:{c:"#148a63",t:"saache / sage",d:"Im Norde wird s'g zwische zwei Vokal weich: saache, saaje – do spürt mr noch s'Südfränkische. Ab dr mittlere Ortenau un im mittlere Schwarzwald heißt's sage, broet wird zu breit, un d'Kartoffle sin Erdäpfel. Die gleich Linie gilt au für Mage (im Norde eher Maaje oder Maache). Lage ungefähr am Renchtal. Ganz ähnlich verlauft au d'Grenz bei dr Kartoffel: Im Norde Grumbiire, in dr Ortenau (H)erdapfel."},
+chind:{c:"#c43c6d",t:"Kind / Chind",d:"D'Grenz zum Hochalemannische: Südlich davun wird s'k zum ch – Chind, Chopf, Chalb, Chuä. Un s'alte ü bliibt erhalte: Füür für Feuer. Die Linie liegt erscht südlich vun Friburg, Mittelbade bleibt beim Kind."},
+schranke:{c:"#b07a10",t:"Schwarzwaldschranke",d:"Dr Schwarzwaldkamm isch e alti Sprochgrenz un hält schwäbische Einflüss vum Oschte ab. Do laufe gleich e paar Linie zamme: Huus / Hous, Iis / Eis, Bruuder / Bruader, breit / broat – jeweils links alemannisch, rechts schwäbisch (z.B. Freudenstadt, Baiersbronn)."},
+ebene:{c:"#6b8e23",t:"Ebene / Schwarzwald",d:"Au zwische Rheinebene un Schwarzwald klingt's anderschd: In dr Ebene isch s'a heller, im Schwarzwald wird's zum ä – asse in dr Ebene, ässe im Schwarzwald für 'essen'. D'Vorbergzone isch so e Art Grenz vun West nach Oscht."},
+strass:{c:"#1f6fc5",t:"Straßburger Einfluss",d:"Vieles isch vun Straßburg über de Rhein in d'Ortenau kumme. Drum gilt d'Ortenau als Übergangslandschaft zwische Fränkisch un Alemannisch. E Beispiel: Im Elsass heißt dr Mage Maawe."}
+};
+var TOWNS=[
+["Rastatt",190,70,150,62,["Haus","gwese","saache","Kind"],"Nördlich vun dr Haus/Huus-Linie: eher südfränkisch g'färbt."],
+["Gernsbach",290,85,296,80,["Haus / Huus","gwese","saache","Kind"],"Im Murgtal – genau uff dr Haus/Huus-Grenz."],
+["Baden-Baden",240,120,248,124,["Huus","gwä","saache","Kind"],"Südlich vun dr Murg: Alemannisch mit fränkischem Einschlag."],
+["Bühl",215,170,176,164,["Huus","gwä","saache","Kind"],"Mittelbadisch, wie's im Buech stoht: gwä, nit gsi."],
+["Bühlertal",265,182,272,186,["Huus","gwä / gsi","saache","Kind"],"Do verlauft d'Grenz zwische gwä un gsi."],
+["Achern",200,222,152,218,["Huus","gsi","saache","Kind"],"Südlich vum Bühlertal: schun gsi, aber s'g isch noch weich."],
+["Oberkirch",222,275,152,272,["Huus","gsi","sage","Kind"],"Renchtal: ab do heißt's sage."],
+["Kehl",120,305,128,298,["Huus","gsi","sage","Kind"],"Direkt gegenüber vun Straßburg – dr Einfluss vum Elsass war do immer stark."],
+["Offenburg",190,320,196,314,["Huus","gsi","sage","Kind"],"Herz vun dr Ortenau, Übergangslandschaft zwische Fränkisch un Alemannisch."],
+["Haslach",290,370,262,390,["Huus","gsi","sage","Kind"],"Kinzigtal: Schwarzwälder Alemannisch."],
+["Wolfach",345,365,328,352,["Huus","gsi","sage","Kind"],"Hinte im Kinzigtal, kurz vor dr Schwarzwaldschranke."],
+["Lahr",190,405,150,400,["Huus","gsi","sage","Kind"],"Südliche Ortenau."],
+["Emmendingen",195,485,114,481,["Huus","gsi","sage","Kind"],"Breisgau, Oberrhein-Alemannisch."],
+["Waldkirch",255,492,262,496,["Huus","gsi","sage","Kind"],"Elztal, Breisgau."],
+["Friburg",205,545,150,541,["Huus","gsi","sage","Kind"],"Breisgau. E Stück weiter südlich fangt s'Chind a."],
+["Freudenstadt",440,320,448,324,["Hous","gwä","sage","Kind"],"Hinter dr Schwarzwaldschranke: Schwäbisch."],
+["Straßburg",70,310,20,330,null,"Elsässisch – nooch verwandt mit unserm Alemannisch. Für 'Magen' sagt mr do Maawe, uff dr badische Sitt Mage oder Maache. Vun Straßburg sin viele Lautunge in d'Ortenau kumme."],
+["Wintersdorf",150,88,62,100,null,"Plittersdorf, Ottersdorf un Wintersdorf am Rhein bilde e kleini Sprochinsel: S'g zwische zwei Vokal isch ganz verschwunde – us 'Wage' wird ebbes wie 'Waa'. Des kennt mr sunscht us Lothringe."],
+["Lichtenau",134,240,66,244,null,"Do lieje viele Mundartlinie dicht beieinander – e richtigs Bündel. Wer vun dr Rheinfähre Greffern nach Lichtenau radelt, fahrt drüber un au über e alti Grenz: S'Hanauerland isch erscht 1803 badisch wore."]
+];
+var info=document.getElementById("info");
+function setInfo(title,text,feats){
+  info.innerHTML="";var b=document.createElement("b");b.textContent=title;info.appendChild(b);
+  if(feats&&feats.length===4){
+    var keys=["haus","gwae","sage","chind"],lab=["Haus","gewesen","sagen","Kind"],f=document.createElement("div");f.className="feat";
+    feats.forEach(function(x,i){var s=document.createElement("span");s.style.setProperty("--c",ISO[keys[i]].c);s.textContent=x;var sm=document.createElement("small");sm.textContent="für „"+lab[i]+"“";s.appendChild(sm);f.appendChild(s)});
+    info.appendChild(f);
+  }
+  var p=document.createElement("div");p.textContent=text;info.appendChild(p);
+  var r=info.getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)info.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+var NS="http://www.w3.org/2000/svg",tg=document.getElementById("towns"),sel=null;
+TOWNS.forEach(function(t){
+  var g=document.createElementNS(NS,"g");g.setAttribute("class","town");
+  var d=document.createElementNS(NS,"circle");d.setAttribute("class","dot");d.setAttribute("cx",t[1]);d.setAttribute("cy",t[2]);d.setAttribute("r",4.5);d.setAttribute("fill","#2a2116");
+  if(!t[5]){d.setAttribute("r",6);d.setAttribute("fill","#ffd400");d.setAttribute("stroke","#e2001a");d.setAttribute("stroke-width","2.5")}
+  var h=document.createElementNS(NS,"circle");h.setAttribute("class","hit");h.setAttribute("cx",t[1]);h.setAttribute("cy",t[2]);h.setAttribute("r",16);
+  var tx=document.createElementNS(NS,"text");tx.setAttribute("x",t[3]);tx.setAttribute("y",t[4]);tx.textContent=t[0];
+  g.appendChild(d);g.appendChild(h);g.appendChild(tx);
+  g.addEventListener("click",function(){if(sel)sel.classList.remove("sel");sel=g;g.classList.add("sel");setInfo(t[0],t[6],t[5])});
+  tg.appendChild(g);
+});
+var chips=document.getElementById("chips");
+Object.keys(ISO).forEach(function(k){
+  var o=ISO[k],g=document.getElementById("iso-"+k);
+  g.addEventListener("click",function(){setInfo(o.t,o.d)});
+  var c=document.createElement("button");c.className="chip";c.textContent=o.t;c.style.setProperty("--c",o.c);
+  c.addEventListener("click",function(){var off=g.style.display==="none";g.style.display=off?"":"none";c.classList.toggle("off",!off);if(off)setInfo(o.t,o.d)});
+  chips.appendChild(c);
+});
+
+var QS=[["Wie sagsch zum Gebäude, wo de wohnsch?","Haus","Huus"],["Ich bin geschtern dort …","gwä / gwese","gsi"],["Was hesch du gerad …?","saache / saaje","sage"],["Des isch e liebs …","Kind","Chind"]];
+var ans=[null,null,null,null],quiz=document.getElementById("quiz");
+QS.forEach(function(q,i){
+  var w=document.createElement("div");w.className="q";var p=document.createElement("p");p.textContent=(i+1)+". "+q[0];w.appendChild(p);
+  var o=document.createElement("div");o.className="opts";
+  [1,2].forEach(function(j){var b=document.createElement("button");b.textContent=q[j];b.addEventListener("click",function(){ans[i]=j;o.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");err.style.display="none"});o.appendChild(b)});
+  w.appendChild(o);quiz.appendChild(w);
+});
+var go=document.createElement("button");go.className="go";go.textContent="Wo kumm ich her?";quiz.appendChild(go);
+var err=document.createElement("div");err.id="qerr";err.textContent="Erscht alli vier Froge beantworte!";quiz.appendChild(err);
+var res=document.createElement("div");res.id="result";quiz.appendChild(res);
+go.addEventListener("click",function(){
+  if(ans.indexOf(null)>-1){err.style.display="block";return}
+  var r;
+  if(ans[3]===2)r="Südlich vun Friburg – Markgräflerland oder Richtung Schwiz! Do isch's Hochalemannisch.";
+  else if(ans[0]===1)r="Nördlich vun dr Murg – Rastatt oder Richtung Karlsruh. Do schwätzt mr eher südfränkisch.";
+  else if(ans[1]===1&&ans[2]===1)r="Baden-Baden, Bühl un Umgebung – mittelbadisch wie's im Buech stoht!";
+  else if(ans[1]===2&&ans[2]===1)r="Achern un d'nördliche Ortenau – zwische Bühlertal un Renchtal.";
+  else if(ans[1]===2&&ans[2]===2)r="Mittlere oder südliche Ortenau bis in de Breisgau – Offenburg, Lahr, Kinzigtal oder Friburg.";
+  else r="E echter Grenzgänger! Gwä, aber sage – des passt am ehschde ins Gebiet zwische Bühl un Oberkirch, oder hinter d'Schwarzwaldschranke.";
+  res.textContent=r;res.style.display="block";
+});
+
+var FACTS=[
+["Drei Hiiser in Baden","S'gleiche Wort, drei Klang: Fränkisch Haus, Alemannisch Huus, Schwäbisch Hous. Zwische Ortenau un Markgräflerland klingt's oft sogar wie Hüüs – mit ü."],
+["Grenze zwische Nochberdörfer","In Au am Rhein sagt mr Huus, im Nochberdorf Neuburgweier schun Haus. E Dialektgrenz kann mitte zwische zwei Dörfer durchgeh."],
+["Was isch e Isoglosse?","So heißt d'Linie, wo e Wort oder e Laut wechselt. Je mehr Isoglosse beieinander laufe, umso eher redt mr vun ere Dialektgrenz."],
+["D'Täler als Grenze","D'Seitentäler vum Rhein – Murg, Bühlertal, Rench, Kinzig – sin oft au Sprochgrenze, weil d'Lüt früher eher s'Tal nuff un nunter Kontakt ghet hän als über d'Berg."],
+["D'Schwarzwaldschranke","Dr Kamm vum Schwarzwald isch e alti Sprochgrenz. Wer vun Oppenau nach Freudenstadt fahrt, hört plötzlich Schwäbisch."],
+["Straßburg war d'Metropol","Für d'Ortenau war Straßburg lang d'groß Stadt. Viele Lautunge sin vun dort über de Rhein kumme – drum isch d'Ortenau e Übergangslandschaft."],
+["Erkennungszeiche Ortenau","Wer sage (nit saache), breit (nit broet) un Erdäpfel sagt, kummt sehr wahrscheinlich us dr Ortenau oder em mittlere Schwarzwald."],
+["Wo s'g ganz verschwindet","In Plittersdorf, Ottersdorf un Wintersdorf am Rhein bi Rastatt isch s'g zwische zwei Vokal ganz weg: Us 'Wage' wird ebbes wie 'Waa'. Des kennt mr sunscht us Lothringe."],
+["Maawe im Elsass","Gegenüber vun dr Ortenau sagt mr im Elsass Maawe für 'Magen'. Uff dr badische Sitt heißt's Mage oder Maache – je nachdem, wie weit nördlich mr isch."],
+["E dicks Bündel bi Lichtenau","Wer vun dr Rheinfähre Greffern südlich nach Lichtenau radelt, fahrt über e ganzes Bündel vun Mundartlinie – un über e alti politischi Grenz: Bis 1803 hat do s'Hanauerland agfange."],
+["Grumbiire oder Erdäpfel?","Im Norde sagt mr zur Kartoffel Grumbiire, in dr Ortenau Erdäpfel oder Herdäpfel. E schöne Test, wo mr bim Kaffee am Tisch mache kann."],
+["Dr Rhein wird zur Grenz","Früher hän Baden un s'Elsass fascht gleich g'schwätzt. Heit entwickle sich d'Mundarte uff beide Seite auseinander – dr Rhein wird immer meh au zur Dialektgrenz."]
+];
+var fe=document.getElementById("facts");
+FACTS.forEach(function(f){var d=document.createElement("div");d.className="fact";var b=document.createElement("b");b.textContent=f[0];var p=document.createElement("div");p.textContent=f[1];d.appendChild(b);d.appendChild(p);fe.appendChild(d)});
+</script>
+</body>
+</html>
