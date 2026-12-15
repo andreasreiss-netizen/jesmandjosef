@@ -1,1 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D'Dialekte vum Badnerland – badischquiz.de</title>
+<meta name="description" content="Interaktive Übersichtskarte: Von Kurpfälzisch in Mannheim bis Hochalemannisch am Hochrhein – alle Dialekte Badens mit typischen Wörtern, Rätsel und Fakten.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffaf0;color:#2a2116;line-height:1.55}
+.flag{height:8px;background:linear-gradient(#ffd400 0 33%,#e2001a 33% 67%,#ffd400 67%)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+a.back{display:inline-block;color:#e2001a;text-decoration:none;font-size:15px;margin-bottom:6px}
+h1{font-size:24px;margin:4px 0 4px;line-height:1.2}
+h2{font-size:19px;margin:28px 0 10px;border-left:5px solid #e2001a;padding-left:10px}
+.sub{color:#6b5c48;margin:0 0 14px;font-size:15px}
+.card{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:20px;border:2px solid var(--c);background:var(--c);color:#fff;cursor:pointer}
+.chip.off{background:#fff;color:var(--c)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;font-size:12px;fill:#5a4c3a}
+svg text.rn{font-size:14px;font-weight:700;fill:#2a2116;pointer-events:none}
+.reg{cursor:pointer;stroke:#fff;stroke-width:2;fill-opacity:.38;transition:fill-opacity .15s}
+.reg:hover,.reg.sel{fill-opacity:.7}
+.iso{cursor:pointer}
+.city{pointer-events:none}
+#info{position:sticky;top:0;z-index:2;margin-bottom:10px;background:#fff6d6;border-radius:10px;padding:10px 12px;min-height:56px;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#info b{display:block;margin-bottom:2px}
+#info .wo{color:#6b5c48;font-size:14px;margin-bottom:6px}
+#info .satz{font-style:italic;margin-top:6px}
+#info a{color:#e2001a}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.feat span{background:#fff;border:2px solid var(--c);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:600;color:#2a2116}
+.feat span small{font-weight:400;color:#6b5c48}
+.q{margin:12px 0}
+.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 40%;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:2px solid #e2001a;background:#fff;color:#e2001a;cursor:pointer}
+.opts button.on{background:#e2001a;color:#fff}
+#result{margin-top:12px;background:#ffd400;border-radius:10px;padding:12px;font-size:16px;display:none}
+#qerr{color:#b00;font-size:14px;margin-top:8px;display:none}
+.go{font:inherit;font-size:16px;padding:10px 18px;border-radius:10px;border:none;background:#2a2116;color:#fff;cursor:pointer}
+.facts{display:grid;gap:10px}
+.fact{background:#fff;border:1px solid #eadfcb;border-radius:12px;padding:10px 12px}
+.fact b{display:block;margin-bottom:2px;color:#e2001a}
+.tip{display:block;background:#fff;border:2px solid #e2001a;border-radius:12px;padding:12px;text-decoration:none;color:#2a2116;margin-top:14px}
+.tip b{color:#e2001a}
+.note{font-size:13px;color:#6b5c48;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main>
+<a class="back" href="../">‹ Zrugg zur Startseit</a>
+<h1>D'Dialekte vum Badnerland</h1>
+<p class="sub">Vun Mannheim bis an de Bodesee: Baden schwätzt mindeschdens sechs verschiedene Dialekte. Tipp uff e Gebiet oder e Linie.</p>
 
+<div class="card">
+<div class="chips" id="chips"></div>
+<div id="info"><b>Tipp uff e Farbfläch!</b>Dann siehsch, wie mr dort schwätzt un an was mr de Dialekt erkennt.</div>
+<svg viewBox="0 0 560 800" role="img" aria-label="Schematische Übersichtskarte der Dialekte in Baden">
+<path d="M220 110 L225 170 L215 250 L200 320 L190 380 L150 460 L135 540 L120 620 L110 700 L110 760" fill="none" stroke="#3b8ad9" stroke-width="5"/>
+<path d="M110 760 L200 775 L300 775 L400 760 L470 745" fill="none" stroke="#3b8ad9" stroke-width="4"/>
+<path d="M400 20 L470 25" fill="none" stroke="#3b8ad9" stroke-width="4"/>
+<text x="60" y="400" style="fill:#3b8ad9">Rhein</text>
+<text x="40" y="560" style="fill:#8a7a62">Elsass</text>
+<text x="40" y="160" style="fill:#8a7a62">Pfalz</text>
+<text x="160" y="795" style="fill:#8a7a62">Schwiz</text>
+<text x="405" y="14" style="fill:#3b8ad9">Main</text>
+<text x="380" y="420" style="fill:#8a7a62">Württeberg</text>
+<text x="380" y="436" style="fill:#8a7a62">(Schwäbisch)</text>
+
+<g id="regions">
+<path id="r-rf" class="reg" fill="#8e6bbf" d="M220 110 L250 60 L320 40 L345 92 L320 132 L270 152 L225 152 Z"/>
+<path id="r-sf" class="reg" fill="#e2a33b" d="M225 152 L270 152 L320 132 L345 92 L320 40 L400 20 L395 60 L410 100 L430 150 L470 150 L420 170 L390 200 L360 230 L340 270 L325 300 L300 290 L285 345 L270 345 L240 335 L198 315 L205 250 L215 180 Z"/>
+<path id="r-of" class="reg" fill="#c9573a" d="M400 20 L440 22 L450 45 L480 40 L500 60 L490 110 L470 150 L430 150 L410 100 L395 60 Z"/>
+<path id="r-uof" class="reg" fill="#7d2f22" d="M440 22 L470 25 L480 40 L450 45 Z"/>
+<path id="r-sfs" class="reg" fill="#a08a5c" d="M300 290 L325 300 L335 340 L300 370 L285 345 Z"/>
+<path id="r-ora" class="reg" fill="#4f9a5b" d="M198 315 L240 335 L270 345 L285 345 L300 370 L290 410 L300 460 L330 500 L360 540 L355 590 L350 640 L260 620 L190 625 L120 630 L120 620 L135 540 L150 460 L190 380 Z"/>
+<path id="r-ba" class="reg" fill="#3b8ac4" d="M360 540 L400 555 L430 600 L470 620 L530 640 L548 668 L492 690 L475 700 L440 680 L350 640 L355 590 Z"/>
+<path id="r-ha" class="reg" fill="#2f5f8f" d="M120 630 L190 625 L260 620 L350 640 L440 680 L475 700 L488 722 L470 745 L400 760 L300 775 L200 775 L110 760 L110 700 Z"/>
+</g>
+<path d="M478 694 L548 668 L552 712 L505 732 Z" fill="#9cc8ec" stroke="#3b8ad9" stroke-width="1"/>
+<text x="500" y="708" style="fill:#1f5f99">Bodesee</text>
+
+<g id="iso-speyer" class="iso"><path d="M222 152 L270 153 L320 133 L346 92" fill="none" stroke="#5b3f8f" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g id="iso-haus" class="iso"><path d="M198 315 L240 335 L270 345 L285 345 L300 370" fill="none" stroke="#d85a30" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g id="iso-braat" class="iso"><path d="M400 20 L395 60 L410 100 L430 150 L470 150" fill="none" stroke="#9c2f1a" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g id="iso-schranke" class="iso"><path d="M300 370 L290 410 L300 460 L330 500 L360 540" fill="none" stroke="#b07a10" stroke-width="4"/></g>
+<g id="iso-broat" class="iso"><path d="M360 540 L355 590 L350 640" fill="none" stroke="#1d5f9a" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g id="iso-chind" class="iso"><path d="M112 630 L190 625 L260 620 L350 640 L440 680 L478 702" fill="none" stroke="#c43c6d" stroke-width="3" stroke-dasharray="7 5"/></g>
+
+<g class="city">
+<circle cx="232" cy="95" r="3.5" fill="#2a2116"/><text x="238" y="92">Mannheim</text>
+<circle cx="285" cy="115" r="3.5" fill="#2a2116"/><text x="291" y="119">Heidelberg</text>
+<circle cx="272" cy="142" r="2.5" fill="#2a2116"/><text x="278" y="148">Wiesloch</text>
+<circle cx="225" cy="250" r="3.5" fill="#2a2116"/><text x="232" y="254">Karlsruh</text>
+<circle cx="252" cy="200" r="2.5" fill="#2a2116"/><text x="258" y="204">Bruchsal</text>
+<circle cx="372" cy="172" r="2.5" fill="#2a2116"/><text x="340" y="166">Mosbach</text>
+<circle cx="465" cy="85" r="2.5" fill="#2a2116"/><text x="418" y="80">Tauberbischofsheim</text>
+<circle cx="468" cy="30" r="2.5" fill="#2a2116"/><text x="482" y="34">Wertheim</text>
+<circle cx="315" cy="330" r="3" fill="#2a2116"/><text x="322" y="326">Pforzheim</text>
+<circle cx="212" cy="310" r="3" fill="#2a2116"/><text x="160" y="304">Rastatt</text>
+<circle cx="245" cy="355" r="2.5" fill="#2a2116"/><text x="252" y="359">Bade-Bade</text>
+<circle cx="185" cy="440" r="3" fill="#2a2116"/><text x="192" y="444">Offeburg</text>
+<circle cx="185" cy="600" r="3.5" fill="#2a2116"/><text x="192" y="604">Friburg</text>
+<circle cx="395" cy="565" r="3" fill="#2a2116"/><text x="402" y="569">Villinge</text>
+<circle cx="515" cy="650" r="2.5" fill="#2a2116"/><text x="470" y="670">Überlinge</text>
+<circle cx="497" cy="730" r="3" fill="#2a2116"/><text x="505" y="748">Konstanz</text>
+<circle cx="450" cy="722" r="2.5" fill="#2a2116"/><text x="418" y="738">Singe</text>
+<circle cx="132" cy="742" r="3" fill="#2a2116"/><text x="139" y="738">Lörrach</text>
+<circle cx="300" cy="762" r="2.5" fill="#2a2116"/><text x="284" y="752">Waldshut</text>
+</g>
+<g>
+<text class="rn" x="245" y="78">Kurpfälzisch</text>
+<text class="rn" x="262" y="230">Südfränkisch</text>
+<text class="rn" x="418" y="120">Ost-</text>
+<text class="rn" x="418" y="136">fränkisch</text>
+<text class="rn" x="200" y="520">Oberrhein-</text>
+<text class="rn" x="200" y="536">Alemannisch</text>
+<text class="rn" x="398" y="626">Bodesee-</text>
+<text class="rn" x="398" y="642">Alemannisch</text>
+<text class="rn" x="180" y="712">Hochalemannisch</text>
+</g>
+</svg>
+</div>
+
+<a class="tip" href="../sprachgrenze/"><b>Genauer hiigucke:</b> D'Sprochgrenze in Mittelbade – vun Haus/Huus bis gwä/gsi ›</a>
+
+<h2>Wo kummsch her?</h2>
+<p class="sub" style="margin-bottom:0">Vier Froge – un mir rote, wo in Baden du dahoim bisch.</p>
+<div class="card" id="quiz"></div>
+
+<h2>Gut zu wisse</h2>
+<div class="facts" id="facts"></div>
+
+<p class="note">Die Karte isch stark vereinfacht: D'Grenze sin Übergangszone, kei scharfe Strich, un d'Gebiet sin nur ungefähr eigezeichnet. Grundlage: Aufsätze vun Hubert Klausmann, Rudolf Bühler, Renate Schrambke un Ewald Hall (Badische Heimat, Badische Landesbibliothek), dr Sprachatlas vun Baden-Württeberg (Uni Tübinge) un d'„Sprachreise Baden-Württemberg“ vum Kultusministerium.</p>
+</main>
+
+<script>
+var REG={
+rf:{c:"#8e6bbf",t:"Kurpfälzisch (Rheinfränkisch)",w:"Mannheim, Heidelberg, Schwetzingen – südlich bis Wiesloch, östlich in de Odewald",f:["Appel <small>Apfel</small>","Knääscht <small>Knecht</small>","Räschä <small>Rechen</small>","isch <small>ich</small>"],d:"Dr einzig Dialekt in Baden, wo zum Mitteldeutsche zählt – also näher am Hessische als am Alemannische. S'p bleibt unverschobe: Appel statt Apfel."},
+sf:{c:"#e2a33b",t:"Südfränkisch",w:"Karlsruh, Bruchsal, Kraichgau, Mosbach, bis Rastatt an d'Murg",f:["Kinner <small>Kinder</small>","fescht <small>fest</small>","Woscht <small>Wurst</small>","breet <small>breit</small>","Haus"],s:"Die Kinner halte die Äpfel fescht.",d:"Des isch des, was d'Karlsruher 'Badisch' nenne. S'r vor eme Konsonant verschwindet gern: Woscht statt Wurscht. Un wie im Hochdeutsche heißt's Haus, nit Huus."},
+of:{c:"#c9573a",t:"Ostfränkisch",w:"Tauberfranke: Tauberbischofsheim, Boxberg, bis an de Main",f:["braat <small>breit</small>","Saal <small>Seil</small>","Gaaß <small>Geiß</small>","Groowä <small>Graben</small>"],s:"Die Kinder haldn die Äbfl fesd.",d:"Do wird's ai zum langen a: braat, Saal, Gaaß. Un t un p klinge weich wie d un b. Klingt scho fascht wie in Würzburg."},
+uof:{c:"#7d2f22",t:"Unterostfränkisch",w:"E kleiner Zipfel am Main bi Wertheim",f:["wie in Unterfranke"],d:"Ganz im Nordoschde reicht des Unterostfränkische – also d'Sproch vun Würzburg un Aschaffeburg – e Stückle uff badisches Gebiet."},
+sfs:{c:"#a08a5c",t:"Übergang Fränkisch–Schwäbisch",w:"Pforzheim, Enz",f:["fränkisch un schwäbisch gmischt"],d:"Um Pforzheim treffe Südfränkisch un Schwäbisch uffenander. Schwäbische Laute reiche do weit ins fränkische Gebiet nei."},
+ora:{c:"#4f9a5b",t:"Oberrhein-Alemannisch",w:"Vun Rastatt/Bade-Bade über d'Ortenau bis zum Breisgau un in de mittlere Schwarzwald",f:["Huus <small>Haus</small>","Iis <small>Eis</small>","brait <small>breit</small>","Kind","gwä / gsi"],d:"Des isch unser Mittelbadisch! S'alte lange u un i bliebt: Huus, Iis. Aber s'k bleibt k: Kind, nit Chind. Ganz im Norde vum Gebiet spürt mr noch Fränkisches.",l:true},
+ba:{c:"#3b8ac4",t:"Bodensee-Alemannisch",w:"D'Baar (Villinge, Donaueschinge), nördlicher Hegau, Überlinge un s'Bodenseeufer",f:["broat <small>breit</small>","Soal <small>Seil</small>","Goaß <small>Geiß</small>","Kind"],d:"Do wird's ai zum oa: broat, Soal, Goaß – fascht wie im Schwäbische. Aber s'k bleibt, wie bi uns: Kind. D'Baar ghört au dezu."},
+ha:{c:"#2f5f8f",t:"Hochalemannisch",w:"Südlich vun Friburg: Markgräflerland, Wiesetal, Hotzewald, Hochrhein, südlicher Hegau",f:["Chind <small>Kind</small>","Chopf <small>Kopf</small>","Chuä <small>Kuh</small>","Füür <small>Feuer</small>","Höi <small>Heu</small>"],d:"S'k wird zum ch – wie in dr Schwiz: Chind, Chopf, Chuä. Un s'ü bleibt erhalte: Füür. Des isch dr Dialekt, wo am nächschte am Schwizerdütsch isch."}
+};
+var ISO={
+speyer:{c:"#5b3f8f",t:"Appel / Apfel",d:"D'Speyerer Linie: Nördlich sagt mr Appel, südlich Apfel. Sie trennt s'Mitteldeutsche vum Oberdeutsche un geht bi Speyer über de Rhein – genau zwische Kurpfalz un Kraichgau durch."},
+haus:{c:"#d85a30",t:"Haus / Huus",d:"D'große Grenz zwische Fränkisch un Alemannisch, ungefähr an dr Murg: Nördlich Haus, Ais (wie im Hochdeutsche), südlich Huus, Iis. Im Fränkische wird außerdem s'g in Wage un Mage zum ch oder r."},
+braat:{c:"#9c2f1a",t:"breet / braat",d:"Grenz zum Ostfränkische: Im Südfränkische sagt mr breet, in Tauberfranke braat."},
+schranke:{c:"#b07a10",t:"Schwarzwaldschranke",d:"Dr Schwarzwaldkamm isch e alti Sprochgrenz zum Schwäbische: Huus / Hous, Iis / Eis, Bruuder / Bruader."},
+broat:{c:"#1d5f9a",t:"brait / broat",d:"Zwische Schwarzwald un Baar: Im Oberrhein-Alemannische sagt mr brait, Sail, Gaiß – im Bodensee-Alemannische broat, Soal, Goaß."},
+chind:{c:"#c43c6d",t:"Kind / Chind",d:"D'Sundgau-Bodesee-Schranke, ungefähr uff dr Linie Friburg–Konstanz: Südlich wird s'k zum ch – Chind, Chopf, Chuä. Bi Konstanz geht s'Bodensee-Alemannische ins Hochalemannische über."}
+};
+var info=document.getElementById("info"),sel=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function showReg(k){
+  var r=REG[k];info.innerHTML="";info.appendChild(el("b",null,r.t));info.appendChild(el("div","wo",r.w));
+  var f=el("div","feat");r.f.forEach(function(x){var s=document.createElement("span");s.style.setProperty("--c",r.c);var m=x.split(" <small>");s.textContent=m[0];if(m[1]){s.appendChild(document.createTextNode(" "));s.appendChild(el("small",null,m[1].replace("</small>","")))}f.appendChild(s)});info.appendChild(f);
+  info.appendChild(el("div",null,r.d));
+  if(r.s)info.appendChild(el("div","satz","„"+r.s+"“"));
+  if(r.l){var a=el("a",null,"Mehr zu Mittelbade ›");a.href="../sprachgrenze/";var d=el("div");d.style.marginTop="6px";d.appendChild(a);info.appendChild(d)}
+  vis();
+}
+function showIso(k){var o=ISO[k];info.innerHTML="";info.appendChild(el("b",null,o.t));info.appendChild(el("div",null,o.d));vis()}
+function vis(){var r=info.getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)info.scrollIntoView({behavior:"smooth",block:"nearest"})}
+Object.keys(REG).forEach(function(k){var p=document.getElementById("r-"+k);p.addEventListener("click",function(){if(sel)sel.classList.remove("sel");sel=p;p.classList.add("sel");showReg(k)})});
+var chips=document.getElementById("chips");
+Object.keys(ISO).forEach(function(k){
+  var o=ISO[k],g=document.getElementById("iso-"+k);
+  g.addEventListener("click",function(){showIso(k)});
+  var c=el("button","chip",o.t);c.style.setProperty("--c",o.c);
+  c.addEventListener("click",function(){var off=g.style.display==="none";g.style.display=off?"":"none";c.classList.toggle("off",!off);if(off)showIso(k)});
+  chips.appendChild(c);
+});
+
+var QS=[["Was wachst am Baum?",["Appel","Apfel"]],["Wo wohnsch?",["Haus","Huus","Hous"]],["Wie sagsch zu 'breit'?",["breet","braat","brait","broat"]],["Wie sagsch zu 'Kind'?",["Kind","Chind"]]];
+var ans=[null,null,null,null],quiz=document.getElementById("quiz");
+var err=el("div",null,"Erscht alli vier Froge beantworte!");err.id="qerr";
+QS.forEach(function(q,i){
+  var w=el("div","q");w.appendChild(el("p",null,(i+1)+". "+q[0]));var o=el("div","opts");
+  q[1].forEach(function(t){var b=el("button",null,t);b.addEventListener("click",function(){ans[i]=t;o.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");err.style.display="none"});o.appendChild(b)});
+  w.appendChild(o);quiz.appendChild(w);
+});
+var go=el("button","go","Wo kumm ich her?");quiz.appendChild(go);quiz.appendChild(err);
+var res=el("div");res.id="result";quiz.appendChild(res);
+go.addEventListener("click",function(){
+  if(ans.indexOf(null)>-1){err.style.display="block";return}
+  var r,k=null;
+  if(ans[0]==="Appel"){r="Kurpfalz – Mannheim, Heidelberg oder Schwetzinge!";k="rf"}
+  else if(ans[3]==="Chind"){r="Südlich vun Friburg – Markgräflerland, Hotzewald oder Hochrhein. Hochalemannisch!";k="ha"}
+  else if(ans[1]==="Hous"){r="Do schwätzt einer schwäbisch – oder kummt us dr Gegend um Pforzheim un d'Enz.";k="sfs"}
+  else if(ans[1]==="Haus"&&ans[2]==="braat"){r="Tauberfranke – Tauberbischofsheim un Umgebung. Ostfränkisch!";k="of"}
+  else if(ans[1]==="Haus"){r="Nordbade – Karlsruh, Bruchsal, Kraichgau oder Rastatt. Südfränkisch!";k="sf"}
+  else if(ans[2]==="broat"){r="D'Baar oder de Bodesee – Villinge, Donaueschinge, Überlinge. Bodensee-Alemannisch!";k="ba"}
+  else if(ans[2]==="brait"){r="Mittelbade bis Breisgau – Bade-Bade, Ortenau oder Friburg. Oberrhein-Alemannisch!";k="ora"}
+  else{r="E echter Grenzgänger! Huus, aber "+ans[2]+" – du kummsch vermutlich vun irgendwo, wo zwei Dialekte zammestoße."}
+  res.textContent=r;res.style.display="block";
+  if(k){var p=document.getElementById("r-"+k);if(sel)sel.classList.remove("sel");sel=p;p.classList.add("sel")}
+});
+
+var FACTS=[
+["S'Badische gibt's gar nit","Baden isch dialektologisch e Flickedeppich: Im Norde schwätzt mr fränkisch, im Süde alemannisch. Wenn d'Karlsruher 'Badisch' sage, meine se eigentlich Südfränkisch."],
+["Mannheim isch fascht Hesse","S'Kurpfälzische ghört als einzigs badisches Gebiet zum Mitteldeutsche. Dr Grund: s'p isch nit verschobe worre – Appel statt Apfel."],
+["Zwei Welte in einem Land","Zwische em Ostfränkische in Tauberfranke un em Hochalemannische am Hochrhein gibt's kaum noch Gemeinsamkeite. Un trotzdem isch beides Baden."],
+["D'Murg als Grenz","Ungefähr an dr Murg geht s'Fränkische ins Alemannische über. Nördlich Haus, südlich Huus – un s'g in Wage un Mage wird im Norde zum ch oder r."],
+["S'k macht d'Grenz","Uff dr Linie Friburg–Konstanz wird us Kind Chind. Wer Chind sagt, isch sprochlich schun halb in dr Schwiz."],
+["D'Baar isch nit schwäbisch","Villinge un Donaueschinge schwätze Bodensee-Alemannisch – un nit Schwäbisch, au wenn's mit broat un Goaß e bissle so klingt."],
+["Pforzheim, s'Zwischending","Um Pforzheim mische sich Südfränkisch un Schwäbisch. Schwäbische Laute sin do weit ins fränkische Gebiet vorgedrunge."],
+["Ein Satz, drei Dialekte","Südfränkisch: Die Kinner halte die Äpfel fescht. Ostfränkisch: Die Kinder haldn die Äbfl fesd. Schwäbisch: D'Kender haltet die Äpfel fescht."]
+];
+var fe=document.getElementById("facts");
+FACTS.forEach(function(f){var d=el("div","fact");d.appendChild(el("b",null,f[0]));d.appendChild(el("div",null,f[1]));fe.appendChild(d)});
+</script>
+</body>
+</html>
