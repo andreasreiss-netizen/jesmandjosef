@@ -34,6 +34,11 @@ input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;
 .chart{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:6px;border-bottom:2px solid var(--line)}
 .chart i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;position:relative}
 .chart i.heute{background:var(--gold);outline:2px solid var(--ink);outline-offset:-2px}
+.chart i{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chart i::before{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:140px}
+.chart i.sel{outline:3px solid var(--red);outline-offset:-3px}
+.tagbox{margin-top:12px}
+.tagbox h3{font-size:16px;margin:0}
 .achse{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
 .schalter{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
 .schalter button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer}
@@ -95,6 +100,7 @@ pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding
     <h2>Besucher pro Tag (30 Tage)</h2>
     <div class="chart" id="chart" role="img"></div>
     <div class="achse"><span id="achseL"></span><span>heute</span></div>
+    <div class="tagbox note" id="tagBox">Tippe auf einen Balken, um die Zahlen dieses Tages zu sehen.</div>
   </div>
   <div class="card">
     <h2>Nach Seiten</h2>
@@ -125,7 +131,7 @@ const $=s=>document.querySelector(s);
 const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
 const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
-let key=LS("jj-zahlen-key")||"AIzaSyBrXmyszwOOs5_bKNVa8eCgpnWotlx6J5w",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b";
+let key=LS("jj-zahlen-key")||"AIzaSyBrXmyszwOOs5_bKNVa8eCgpnWotlx6J5w",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b",gewaehlt=null;
 
 function zeig(v){["vEinrichten","vLogin","vRegeln","vStat"].forEach(x=>$("#"+x).hidden=x!==v);$("#fAll").textContent=""}
 
@@ -176,6 +182,21 @@ function summe(seite,feld,liste){let s=0;for(const t of liste){const v=daten[t]&
 
 function kachel(box,titel,wert,unter){const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("b"),u=document.createElement("span");d.className="kachel";s.textContent=titel;b.textContent=fmt(wert);u.textContent=unter||"";d.append(s,b,u);box.appendChild(d)}
 
+function datumLang(t){const [y,m,d]=t.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function waehle(t){gewaehlt=(gewaehlt===t)?null:t;tagAnzeige()}
+function tagAnzeige(){
+  const box=$("#tagBox");
+  [...$("#chart").children].forEach(x=>x.classList.toggle("sel",x.dataset.tag===gewaehlt));
+  box.textContent="";
+  if(!gewaehlt||!daten){box.className="tagbox note";box.textContent="Tippe auf einen Balken, um die Zahlen dieses Tages zu sehen.";return}
+  box.className="tagbox";
+  const h=document.createElement("h3"),g=document.createElement("div");
+  h.textContent=datumLang(gewaehlt);g.className="kacheln";g.style.marginTop="8px";
+  kachel(g,"Besucher",summe("_alle","b",[gewaehlt]));
+  kachel(g,"Aufrufe",summe("_alle","a",[gewaehlt]));
+  box.append(h,g);
+}
+
 function zeichne(){
   const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten);
   const k=$("#kacheln");k.textContent="";
@@ -184,7 +205,8 @@ function zeichne(){
   kachel(k,"7 Tage",summe("_alle","b",T7),fmt(summe("_alle","a",T7))+" Aufrufe");
   kachel(k,"Gesamt",summe("_alle","b",ALLE),fmt(summe("_alle","a",ALLE))+" Aufrufe");
   const werte=T30.slice().reverse().map(t=>summe("_alle","b",[t])),mx=Math.max(1,...werte),c=$("#chart");c.textContent="";
-  werte.forEach((v,i)=>{const b=document.createElement("i");b.style.height=(v/mx*100)+"%";b.title=T30[29-i]+": "+v;if(i===29)b.className="heute";c.appendChild(b)});
+  werte.forEach((v,i)=>{const t=T30[29-i],b=document.createElement("i");b.style.height=(v/mx*100)+"%";b.title=t+": "+v;b.dataset.tag=t;b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label",datumLang(t)+": Tageszahlen anzeigen");if(i===29)b.className="heute";b.onclick=()=>waehle(t);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();waehle(t)}};c.appendChild(b)});
+  tagAnzeige();
   c.setAttribute("aria-label","Besucher der letzten 30 Tage, höchster Wert "+mx);
   const ersterTag=T30[29].split("-");$("#achseL").textContent=ersterTag[2]+"."+ersterTag[1]+".";
   tabelle();
