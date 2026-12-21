@@ -57,44 +57,10 @@ pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding
 <body>
 <main>
 <div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Zahlen</h1></div>
-<p class="note" style="margin-top:0">Nur für dich. Diese Seite ist nirgends verlinkt, und ohne Anmeldung gibt die Datenbank nichts heraus.</p>
-
-<!-- 1. Einrichtung: Web-API-Schlüssel -->
-<section class="card" id="vEinrichten" hidden>
-  <h2>Einmalig einrichten</h2>
-  <p class="note">Firebase-Konsole → Zahnrad → Projekteinstellungen → Reiter „Allgemein“ → unten bei deiner Web-App „Badischquiz“ steht <b>apiKey</b> (beginnt mit „AIza…“). Diesen Wert hier einfügen:</p>
-  <label for="iKey">Web-API-Schlüssel</label>
-  <input type="text" id="iKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
-  <button class="btn" id="bKey">Speichern</button>
-  <p class="fehler" id="fKey" role="status"></p>
-</section>
-
-<!-- 2. Anmelden -->
-<section class="card" id="vLogin" hidden>
-  <h2>Anmelden</h2>
-  <form id="fLogin">
-    <label for="iMail">E-Mail</label>
-    <input type="email" id="iMail" autocomplete="username" required>
-    <label for="iPw">Passwort</label>
-    <input type="password" id="iPw" autocomplete="current-password" required>
-    <button class="btn" type="submit">Anmelden</button>
-  </form>
-  <p class="fehler" id="fLoginMsg" role="status"></p>
-  <button class="btn zwei" id="bKeyNeu">API-Schlüssel ändern</button>
-</section>
-
-<!-- 3. Zugriff fehlt: Regeln mit UID -->
-<section class="card" id="vRegeln" hidden>
-  <h2>Noch ein letzter Schritt</h2>
-  <p class="note">Du bist angemeldet, aber die Datenbank kennt dich noch nicht. Ersetze in der Firebase-Konsole unter <b>Realtime Database → Regeln</b> den kompletten Text durch diesen hier und tippe auf <b>Veröffentlichen</b>. Darin stehen deine bisherigen Regeln (Wettrennen, Erinnerung) plus der Zähler.</p>
-  <pre id="regelText"></pre>
-  <button class="btn" id="bKopier">Regeln kopieren</button>
-  <button class="btn zwei" id="bNochmal">Fertig – neu laden</button>
-  <p class="note">Deine Kennung: <code id="uid"></code></p>
-</section>
+<p class="note" style="margin-top:0">Nur für dich. Diese Seite ist nirgends verlinkt.</p>
 
 <!-- 4. Statistik -->
-<section id="vStat" hidden>
+<section id="vStat">
   <div class="kacheln" id="kacheln"></div>
   <div class="card">
     <h2>Besucher pro Tag (30 Tage)</h2>
@@ -118,7 +84,6 @@ pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding
     <div class="zeile"><input type="checkbox" id="cSelbst"><label for="cSelbst" style="margin:0">Dieses Gerät nicht mitzählen</label></div>
     <p class="note">Gilt nur für diesen Browser. Auf dem iPhone hat jedes Home-Bildschirm-Icon einen eigenen Speicher – dort einmal diese Seite öffnen, falls du auch die nicht mitzählen willst.</p>
     <button class="btn zwei" id="bNeu">Aktualisieren</button>
-    <button class="btn zwei" id="bAus">Abmelden</button>
     <p class="note" id="stand"></p>
   </div>
 </section>
@@ -131,48 +96,15 @@ const $=s=>document.querySelector(s);
 const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
 const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
-let key=LS("jj-zahlen-key")||"AIzaSyBrXmyszwOOs5_bKNVa8eCgpnWotlx6J5w",tok=null,uid=LS("jj-zahlen-uid")||"",daten=null,modus="b",gewaehlt=null;
-
-function zeig(v){["vEinrichten","vLogin","vRegeln","vStat"].forEach(x=>$("#"+x).hidden=x!==v);$("#fAll").textContent=""}
-
-async function post(url,body,form){
-  const r=await fetch(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},body:form?new URLSearchParams(body):JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||("Fehler "+r.status));
-  return j;
-}
-async function frischesToken(){
-  const rt=LS("jj-zahlen-rt");if(!rt)return null;
-  try{const j=await post("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(key),{grant_type:"refresh_token",refresh_token:rt},true);
-    LS("jj-zahlen-rt",j.refresh_token);uid=j.user_id;LS("jj-zahlen-uid",uid);return j.id_token}
-  catch(e){LS("jj-zahlen-rt",null);return null}
-}
-const MELD={EMAIL_NOT_FOUND:"Diese E-Mail ist nicht angelegt.",INVALID_PASSWORD:"Falsches Passwort.",INVALID_LOGIN_CREDENTIALS:"E-Mail oder Passwort stimmt nicht.",USER_DISABLED:"Dieses Konto ist gesperrt.",OPERATION_NOT_ALLOWED:"In Firebase ist die Anmeldung mit E-Mail/Passwort noch nicht aktiviert.",CONFIGURATION_NOT_FOUND:"In Firebase ist Authentication noch nicht eingerichtet (Authentication → Jetzt starten).","API key not valid. Please pass a valid API key.":"Der API-Schlüssel stimmt nicht."};
-const meld=e=>{const m=String(e.message||e);for(const k in MELD)if(m.startsWith(k))return MELD[k];return m.startsWith("TOO_MANY")?"Zu viele Versuche – bitte kurz warten.":m};
+let daten=null,modus="b",gewaehlt=null;
 
 async function laden(){
-  if(!key){zeig("vEinrichten");return}
-  if(!tok)tok=await frischesToken();
-  if(!tok){zeig("vLogin");return}
-  let r=await fetch(DB+"/zaehler.json?auth="+encodeURIComponent(tok));
-  if(r.status===401){tok=await frischesToken();if(!tok){zeig("vLogin");return}r=await fetch(DB+"/zaehler.json?auth="+encodeURIComponent(tok))}
-  if(r.status===401||r.status===403){regeln();return}
+  const r=await fetch(DB+"/zaehler.json");
+  if(r.status===401||r.status===403){$("#fAll").textContent="Die Datenbank erlaubt das Lesen noch nicht. In Firebase unter Realtime Database → Regeln muss bei „zaehler“ stehen: \".read\": true";return}
   if(!r.ok){$("#fAll").textContent="Die Datenbank antwortet nicht ("+r.status+"). Später nochmal probieren.";return}
   daten=(await r.json())||{};
-  zeichne();zeig("vStat");
-}
-
-function regeln(){
-  $("#uid").textContent=uid;
-  const t={rules:{
-    daaPush:{"$id":{".write":"$id.matches(/^[0-9a-f]{32}$/)",".validate":"!newData.exists() || newData.hasChildren(['sub','h'])"}},
-    zaehler:{".read":"auth != null && auth.uid === '"+uid+"'","$tag":{"$seite":{"$feld":{
-      ".write":"newData.exists() && $tag.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && $seite.matches(/^[a-z0-9_-]+$/) && ($feld === 'a' || $feld === 'b' || $feld === 'g')",
-      ".validate":"newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"}}}},
-    raeume:{"$raum":{".read":"$raum.matches(/^[A-Z0-9]{5}$/)",".write":"$raum.matches(/^[A-Z0-9]{5}$/)","spieler":{"$id":{"name":{".validate":"newData.isString() && newData.val().length <= 16"}}}}}
-  }};
-  $("#regelText").textContent=JSON.stringify(t,null,2);
-  zeig("vRegeln");
+  $("#fAll").textContent="";
+  zeichne();
 }
 
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -224,21 +156,12 @@ function tabelle(){
   reihen.forEach(r=>{const tr=document.createElement("tr");r.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i?fmt(v):(NAMEN[v]||v);tr.appendChild(td)});tb.appendChild(tr)});
 }
 
-$("#bKey").onclick=()=>{const v=$("#iKey").value.trim();if(!/^AIza[0-9A-Za-z_-]{20,}$/.test(v)){$("#fKey").textContent="Das sieht nicht nach einem API-Schlüssel aus (beginnt mit „AIza“).";return}key=v;LS("jj-zahlen-key",v);laden()};
-$("#bKeyNeu").onclick=()=>{$("#iKey").value=key;zeig("vEinrichten")};
-$("#fLogin").onsubmit=async e=>{e.preventDefault();const m=$("#fLoginMsg");m.textContent="";
-  try{const j=await post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(key),{email:$("#iMail").value.trim(),password:$("#iPw").value,returnSecureToken:true});
-    tok=j.idToken;uid=j.localId;LS("jj-zahlen-uid",uid);LS("jj-zahlen-rt",j.refreshToken);LS("jj-nicht-zaehlen","1");$("#iPw").value="";laden()}
-  catch(err){m.textContent=meld(err)}};
-$("#bKopier").onclick=async()=>{try{await navigator.clipboard.writeText($("#regelText").textContent);$("#bKopier").textContent="Kopiert ✓"}catch(e){const r=document.createRange();r.selectNodeContents($("#regelText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#bKopier").textContent="Markiert – jetzt kopieren"}};
-$("#bNochmal").onclick=()=>{tok=null;laden()};
 $("#bNeu").onclick=()=>laden();
-$("#bAus").onclick=()=>{LS("jj-zahlen-rt",null);tok=null;zeig("vLogin")};
 $("#cSelbst").onchange=e=>LS("jj-nicht-zaehlen",e.target.checked?"1":null);
 $("#sB").onclick=()=>{modus="b";$("#sB").setAttribute("aria-pressed","true");$("#sA").setAttribute("aria-pressed","false");tabelle()};
 $("#sA").onclick=()=>{modus="a";$("#sA").setAttribute("aria-pressed","true");$("#sB").setAttribute("aria-pressed","false");tabelle()};
 
-laden().catch(e=>{$("#fAll").textContent="Hoppla: "+meld(e)});
+laden().catch(e=>{$("#fAll").textContent="Hoppla: "+(e.message||e)});
 }
 </script>
 </body>
