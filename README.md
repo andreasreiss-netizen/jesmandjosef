@@ -39,12 +39,11 @@ Ein Quiz für den mittelbadischen Dialekt (Dialekt ⇄ Hochdeutsch).
 Welche Zeilen ins Quiz kommen (Spalte `status`):
 
 - `freigegeben` oder leer: kommt ins Quiz.
-- `neu`: kommt ins Quiz, aber nur, wenn der Text keine Scan-Fehler-Zeichen enthält.
+- `neu`: kommt ins Quiz, aber nur, wenn der Text keine fehlerhaften Zeichen enthält.
 - `in Prüfung`, `abgelehnt`: kommt nicht ins Quiz.
 
 Das Skript zeigt am Ende, welche Zeilen aus welchem Grund fehlen. Das Quiz braucht mindestens 4 Einträge. Die Spaltenüberschriften in Zeile 2 und der Blattname „Wörterbuch“ müssen bleiben.
 
 ## Hinweise vor der Veröffentlichung
 
-- **Urheberrecht:** Die Startdaten stammen aus einem Buch-Scan. Die im Quiz verwendeten Wörter sind auf der öffentlichen Seite für jeden sichtbar. Vor der Veröffentlichung klären, ob du sie so nutzen darfst.
 - **Datenschutz/Impressum:** Die App lädt keine externen Schriften und speichert nur das beste Ergebnis auf dem Gerät. GitHub selbst protokolliert Zugriffe. Ob für eine öffentliche Seite ein Impressum oder eine Datenschutzerklärung nötig ist, solltest du prüfen.
