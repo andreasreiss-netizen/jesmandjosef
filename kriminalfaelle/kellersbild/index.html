@@ -44,11 +44,12 @@ details{border-top:1px solid #4c4566;margin-top:14px}summary{min-height:46px;pad
 .gesch{line-height:2.1}.gesch button{display:inline;min-height:0;padding:3px 7px;margin:0 1px;background:#35304a;text-align:left;line-height:1.35}.gesch .raus{text-decoration:line-through;background:#5e1529;opacity:.75}.gesch .wahr{background:#2f5a3e}
 .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.drei button{background:#35304a;padding:6px;font-size:16px}.drei svg{width:100%;height:74px;display:block}
 .notiz{background:#f1e7cc;color:#2a2118;border-radius:4px;padding:10px 14px;margin:0 0 12px;clear:both}.stand{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px;font-size:15px}.stand span{background:#35304a;border-radius:6px;padding:6px 4px;text-align:center}
-#intro{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px 20px;background:linear-gradient(#0b0a1400 22%,#0b0a14d9 50%,#0b0a14)}
+#intro{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;padding:22px 20px 8px;background:linear-gradient(#0b0a1400 22%,#0b0a14d9 50%,#0b0a14)}
 #intro h1{font-size:clamp(40px,12.5vw,56px);margin-bottom:6px}#intro .sub{color:var(--glow);font-size:18px}#intro .go{width:100%;margin-top:6px}#intro small{font-size:14px;color:var(--dim);margin-top:10px;text-align:center}
 .sprung{display:flex;gap:7px;align-items:center;margin-top:8px}.sprung span{color:var(--dim);font-size:15px}.sprung .alt{flex:1;margin:0;padding:8px 0;text-align:center}
 #haende{position:absolute;left:12px;right:12px;bottom:92px;display:grid;grid-template-columns:1fr 1fr;gap:12px}#haende .go{min-height:62px;padding:8px}
 .wehl{animation:wl .5s ease-in-out infinite alternate}.wehr{animation:wr .5s ease-in-out infinite alternate}@keyframes wl{from{transform:translateX(-14px)}to{transform:translateX(8px)}}@keyframes wr{from{transform:translateX(14px)}to{transform:translateX(-8px)}}
+#intro h1{margin-top:auto}#intro>*{flex:none}.legal{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.legal a{color:var(--glow);font-size:15px;padding:11px 10px}
 </style>
 </head>
 <body>
@@ -66,7 +67,8 @@ details{border-top:1px solid #4c4566;margin-top:14px}summary{min-height:46px;pad
 <p>Du bist der Büttel, der Ermittler des Markgrafen. Heute früh lag im Wald ein Toter. Und alle reden von einem Geist.</p>
 <button class="go" id="weiter" hidden></button><button class="go" id="start">In den Wald gehen</button>
 <div class="sprung"><span>Szene</span><button class="alt" id="start2" aria-label="Szene 2">2</button><button class="alt" id="start3" aria-label="Szene 3">3</button><button class="alt" id="start4" aria-label="Szene 4">4</button><button class="alt" id="start5" aria-label="Szene 5">5</button><button class="alt" id="start6" aria-label="Szene 6">6</button><button class="alt" id="start7" aria-label="Szene 7">7</button></div>
-<small>Am schönsten mit Ton · Testfassung 2</small>
+<small>Am schönsten mit Ton · Testfassung 3</small>
+<div id="fusszeile"></div>
 </section>
 </main>
 <script>
@@ -282,8 +284,9 @@ const rede=(k,auf)=>{spiel.r[k]=1;sichern();return`<details class="rede"${auf?' 
 const NOTIZ={bett:'Kastellan: „In de Nacht war i im Bett un nitt im Wald.“',woche:'Flori: Der Junker hat die verschleierte Frau schon vor drei Wochen gesehen. Da war noch gar nichts ausgegraben.',nacht:'Walli: „I war bloß die ei Nacht dort.“'};
 const notiz=k=>{spiel.n[k]=1;sichern();return`<p class="notiz"><strong>Ins Notizbuch:</strong><br>${NOTIZ[k]}</p>`};
 const heft=()=>{const r=Object.entries(REDEN).filter(([k,q])=>spiel.r[k]&&q[0]<=S.sc);return r.length?`<details><summary>Merkheft: alte Redensarten</summary>${r.map(([,q])=>`<h3>${q[1]}</h3>${rtext(q)}`).join('')}</details>`:''};
-const own=/(badischquiz|badenquiz)\.de$|github\.io$/.test(location.hostname),wurzel=/github\.io$/.test(location.hostname)?'/jesmandjosef/':'/';
-const legal=own?`<p class="legal"><a href="${wurzel}">Startseite</a> · <a href="${wurzel}impressum.html">Impressum</a> · <a href="${wurzel}datenschutz.html">Datenschutz</a></p>`:'';
+/* Auf der eigenen Seite relative Wege, sonst (Vorschau) feste Adresse. Unabhängig vom Unterordner des Spiels. */
+const wurzel=/github\.io$/.test(location.hostname)?'/jesmandjosef/':/(badischquiz|badenquiz)\.de$/.test(location.hostname)?'/':'https://badischquiz.de/';
+const legal=`<p class="legal"><a href="${wurzel}">Startseite</a><a href="${wurzel}datenschutz.html">Datenschutz</a><a href="${wurzel}impressum.html">Impressum</a></p>`;$('fusszeile').innerHTML=legal;
 const RANG=['Laternenträger','Laternenträger','Spürnase','Fährtenleser','Meisterschnüffler'];
 /* Aktenseite nach jeder Szene: vier Punkte [geschafft, Text ja, Text nein] */
 const akte=(pk,text,sage)=>{const p=pk.filter(q=>q[0]).length;spiel.p[S.sc]=Math.max(spiel.p[S.sc]||0,p);sichern();S.phase='karte';wisp=null;
@@ -410,6 +413,5 @@ const los=n=>()=>{audio();musikStart();SZENE[n]()};
 seed=2;$('bild').innerHTML=wald({seed:17,c:['#0e1228','#2c3c66','#5a6c8c'],f1:'#2a3c58',f2:'#1a2840',b:['#3a4436','#4a3428','#1c1210'],mx:290,my:90})+stamm(34,34,500)+fig('weisse',110,120,.5)+stamm(376,30,470)+eule(330,250);Object.assign(L,{r:0,tr:0,td:.12,dark:.5});lampen=[];fogK=1.1;requestAnimationFrame(frame);
 }
 </script>
-<script src="/zaehler.js" defer></script>
 </body>
 </html>
