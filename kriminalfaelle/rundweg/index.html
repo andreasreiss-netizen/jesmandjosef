@@ -34,7 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}#figuren{touch-action:none;
 .wer{font-weight:700;margin:0;color:var(--licht)}.wer.Merkur{color:#e9b59c}.wer.Spieler{color:#b8d2e8}.satz{font-size:21px;line-height:1.35;margin-bottom:14px}
 .wort{display:inline;min-height:0;padding:0 3px;background:none;border-bottom:2px dotted var(--licht);border-radius:0;font:inherit}.satz small{font-size:16px;color:var(--licht)}
 .fund{height:min(38vh,300px);margin:-4px 0 10px;border-radius:10px;overflow:hidden;background:radial-gradient(#8a5a48,#37203a 75%)}.fund svg{display:block;height:100%;width:100%;overflow:visible}.stift{transition:transform .5s cubic-bezier(.5,0,.8,.4)}.stift.drin{transform:translateY(175px)}.stift.halb{transform:translateY(110px)}.holz{color:var(--licht)}
-#vorspann{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(#4a2d5c,#140c1c 72%);transition:opacity .7s}#vorspann.weg{opacity:0;pointer-events:none}#vorspann img{width:min(80vw,58vh);animation:lo .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes lo{from{transform:scale(.7);opacity:0}}
+#titelbild{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:#101a12;transition:opacity .7s}#titelbild.weg{opacity:0;pointer-events:none}#titelbild .grund{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(16px) brightness(.55)}.rahm{position:relative;height:min(100vh,177.8vw);height:min(100dvh,177.8vw);aspect-ratio:1449/2576}.plakat{display:block;width:100%;height:100%}.lade{position:absolute;left:0;right:0;bottom:9%;display:flex;align-items:center;justify-content:center;gap:11px;color:#ffe9b8;font-weight:700;font-size:19px;text-shadow:0 1px 4px #000,0 0 12px #000}.lade i{width:32px;height:32px;border-radius:50%;border:4px solid #ffe9b855;border-top-color:#ffd77f;filter:drop-shadow(0 1px 4px #000);animation:rd .9s linear infinite}#vorspann{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(#4a2d5c,#140c1c 72%);transition:opacity .7s}#vorspann.weg{opacity:0;pointer-events:none}#vorspann img{width:min(80vw,58vh);animation:lo .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes lo{from{transform:scale(.7);opacity:0}}
 .marke{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding-top:14px;border-top:1px solid #463257}.marke img{width:92px;flex:none}
 .etappe{display:block;width:100%;text-align:left;margin-top:9px;padding:9px 16px;color:#fff}.etappe b{display:block;font-size:20px}.etappe small{font-size:15px}.etappe.wald{background:#a5304f}.etappe.dorf{background:#2d5c88}.etappe.beides{background:#6b4a86}.etappe.tal{background:#3f6b46}.etappe.alles{background:#8a5a24}.mk.tal b{background:#3f6b46}.holzstueck{height:84px}.ke{cursor:pointer;outline:none}.ke:focus-visible path{stroke:#ffd77f}#ke,#ro{display:block;width:100%;border-radius:10px;margin-bottom:8px}#ro{position:static;touch-action:none;cursor:grab}#weiterspielen{background:var(--licht);color:#2a1a12;box-shadow:0 3px 0 #a8853c;margin-bottom:6px}
 #legal{display:flex;gap:18px;margin:10px 0 0;font-size:14px}#legal a{color:var(--schrift);padding:8px 0}
@@ -73,6 +73,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}#figuren{touch-action:none;
 </style>
 </head>
 <body>
+<div id="titelbild"><img class="grund" alt="" src="szene-titelbild.webp"><div class="rahm"><img class="plakat" alt="Der Kopf des Merkur. Der Rätsel-Rundweg Haueneberstein. Das mystische Outdoor-Rätsel-Abenteuer, badischquiz.de" src="szene-titelbild.webp"><div class="lade" role="status"><i></i><span>Lade …</span></div></div></div>
 <div id="vorspann"><img alt="JJ Games" src="szene-logo.webp"></div>
 <canvas id="welt" aria-hidden="true"></canvas>
 <canvas id="figuren" aria-label="Rundumbild. Wischen oder Pfeiltasten zum Umschauen, Tippen zum Untersuchen."></canvas>
@@ -777,7 +778,10 @@ startseite();
 try{glStart();groesse();requestAnimationFrame(lauf);Promise.all([bildLaden(0,'heute-wald'),bildLaden(1,'3')]).then(()=>{horiz=[650/1288,650/1288]}).catch(()=>{})}catch(e){P=null;console.error(e)}
 
 window.probe={get PL(){return PL},get FI(){return FI},get SZ(){return SZ},get S(){return S},get T(){return T},get ziel(){return ziel},proj,setzeOrt,oeffne,TAKTE,uhr:()=>uhrzeit,blick:(g,p=-5)=>{yaw=g*RAD;pitch=p*RAD;vy=0}};
-$('vorspann').onclick=()=>$('vorspann').classList.add('weg');setTimeout($('vorspann').onclick,2500);
+/* Vorspann: erst das Logo, dann das Titelbild. Die drei Sekunden zählen erst, wenn das Bild da ist und das Logo weg ist. Tippen überspringt */
+{const v=$('vorspann'),t=$('titelbild'),b=t.querySelector('.plakat'),fort=()=>t.classList.add('weg');let an=0;
+const titel=()=>{if(an)return;an=1;v.classList.add('weg');if(b.complete)return b.naturalWidth?setTimeout(fort,3700):fort();const not=setTimeout(fort,9000);b.onload=()=>{clearTimeout(not);setTimeout(fort,3000)};b.onerror=fort};
+v.onclick=titel;t.onclick=fort;setTimeout(titel,2500)}
 </script>
 <script src="/zaehler.js" defer></script>
 </body>
