@@ -30,7 +30,7 @@ button:focus-visible,#stage:focus-visible{outline:3px solid var(--glow);outline-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:7px;align-items:center}
 #slots{display:flex;gap:5px;margin-right:auto}#slots i{width:42px;height:42px;border-radius:50%;background:#14111f;border:1.5px solid #5b5475;display:grid;place-items:center;overflow:hidden}
-#slots i.on{border-color:var(--glow);background:#403a58}#slots svg{width:38px;height:38px}
+#slots i.on{border-color:var(--glow);background:#403a58}#slots svg{width:38px;height:38px}#slots i.geheim{width:36px;height:36px;align-self:center;border:2px dashed #ffd76a;background:#4a3a1c}#slots i.geheim svg{width:28px;height:28px}@media(max-width:388px){#slots.eng{gap:4px}#slots.eng i{width:34px;height:34px}#slots.eng svg{width:30px;height:30px}#slots.eng i.geheim{width:32px;height:32px}#slots.eng i.geheim svg{width:25px;height:25px}}
 #hud button{background:#1d1a2be6;font-size:15px;white-space:nowrap;padding:8px 10px;min-height:44px}
 #say{position:absolute;left:12px;right:12px;bottom:14px;margin:0 auto;width:fit-content;padding:7px 14px;border-radius:12px;background:#0b0a14d9;text-align:center;text-wrap:balance;pointer-events:none}
 #knopf{position:absolute;left:18px;right:18px;bottom:84px}
@@ -97,7 +97,7 @@ v.onclick=titel;t.onclick=()=>{fort();donner.leise?.()};v.onkeydown=e=>{if(e.key
 <p>Du bist der Büttel, der Ermittler des Markgrafen. Heute früh lag im Wald ein Toter. Und alle reden von einem Geist.</p>
 <button class="go" id="weiter" hidden></button><button class="go" id="start">In den Wald gehen</button>
 <div class="sprung"><span>Szene</span><button class="alt" id="start2" aria-label="Szene 2">2</button><button class="alt" id="start3" aria-label="Szene 3">3</button><button class="alt" id="start4" aria-label="Szene 4">4</button><button class="alt" id="start5" aria-label="Szene 5">5</button><button class="alt" id="start6" aria-label="Szene 6">6</button><button class="alt" id="start7" aria-label="Szene 7">7</button></div>
-<small>Am schönsten mit Ton · Testfassung 17</small>
+<small>Am schönsten mit Ton · Testfassung 18</small>
 <div id="fusszeile"></div>
 </section>
 </main>
@@ -294,7 +294,7 @@ const nies=()=>laute('nies',.85),iah=k=>laute(k?'eselk':'esel',.7),klopp=()=>sch
 /* ---------- Grundgerüst ---------- */
 let timers=[];const later=(fn,ms)=>timers.push(setTimeout(fn,ms)),stopp=()=>{timers.forEach(clearTimeout);timers=[]};
 let spiel={p:{},f:{},r:{},n:{}};try{const a=JSON.parse(localStorage.getItem('kellersbild')||'{}');for(const k in spiel)Object.assign(spiel[k],a[k])}catch(e){}
-const sichern=()=>{try{localStorage.setItem('kellersbild',JSON.stringify(spiel))}catch(e){}},fund=k=>{spiel.f[k]=1;sichern()};
+const sichern=()=>{try{localStorage.setItem('kellersbild',JSON.stringify(spiel))}catch(e){}},fund=k=>{spiel.f[k]=1;sichern();slots()};
 const say=t=>{$('say').innerHTML=t;$('say').hidden=!t},btn=(id,fn)=>$(id).addEventListener('click',fn),klasse=(id,k,an)=>$(id)&&$(id).classList.toggle(k,an),zeig=(id,an)=>klasse(id,'weg',!an);
 const mische=a=>{for(let i=a.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[a[i],a[k]]=[a[k],a[i]]}return a};
 const N={k:'Kastellan',d:'Du',f:'Flori',m:'Müller',z:'Zacharias, der Krämer',v:'Vogt',w:'Walli',b:'Nachtwächter'};
@@ -302,7 +302,9 @@ const d=(w,t,s)=>`<p class="d"><b>${N[w]}</b><q${s?` style="font-size:${s}px;lin
 const card=(html,pic)=>{const c=$('card');c.innerHTML=(pic?`<div class="pic">${P[pic]||kopfbild(pic)}</div>`:'')+html;c.hidden=false;c.scrollTop=0;$('say').hidden=true;$('knopf').hidden=true;const b=c.querySelector('button');b&&b.focus({preventScroll:true})};
 const ok=t=>`<button class="go" id="ok">${t}</button>`;
 const zu=()=>{$('welt').className='';$('card').hidden=true;stage.focus({preventScroll:true})};
-const slots=()=>{const n=S.n||4;$('slots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${S.found[i]?'on':''}">${S.found[i]?P[S.found[i]]:''}</i>`).join('');$('slots').setAttribute('aria-label',`${S.found.length} von ${n} Spuren gefunden`)};
+/* Versteckte Funde: eigener goldener Platz, erst wenn man sie hat */
+const GEHEIM={ring:'<svg viewBox="0 0 100 100"><circle cx="50" cy="60" r="25" fill="none" stroke="#ffd76a" stroke-width="9"/><path d="M36 22H64L70 32L50 48L30 32Z" fill="#6fa8ff" stroke="#dbe8ff" stroke-width="3" stroke-linejoin="round"/></svg>',frau:'<svg viewBox="0 0 100 100"><path d="M50 12Q72 14 72 40Q74 66 86 88Q68 82 58 90Q50 82 42 90Q32 82 14 88Q26 66 28 40Q28 14 50 12Z" fill="#e6e2f2"/><ellipse cx="50" cy="38" rx="13" ry="17" fill="#8d86a8"/></svg>',teller:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="42" ry="16" fill="#efe6d2"/><ellipse cx="50" cy="63" rx="29" ry="9" fill="#cdbf9f"/><path d="M26 60Q26 34 50 34Q74 34 74 60Q50 68 26 60Z" fill="#c07f3a"/><path d="M40 42l6 9M52 40l6 9" stroke="#f3d9a0" stroke-width="4" stroke-linecap="round"/></svg>',lat:'<svg viewBox="0 0 100 100"><path d="M36 28Q50 4 64 28" fill="none" stroke="#c98a4c" stroke-width="5"/><path d="M30 28H70L66 38H34Z M30 78H70V88H30Z" fill="#c98a4c"/><rect x="34" y="38" width="32" height="40" fill="#34505c"/><path d="M34 52L48 58L42 68L56 78M48 58L66 44" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>',haar:'<svg viewBox="0 0 100 100"><path d="M20 84Q10 48 40 46Q68 44 58 26Q48 12 38 28Q32 48 64 54Q92 60 78 86" fill="none" stroke="#ffd76a" stroke-width="6" stroke-linecap="round"/></svg>',haube:'<svg viewBox="0 0 100 100"><path d="M20 66Q14 20 52 18Q86 20 80 62Q66 44 46 48Q30 52 20 66Z" fill="#fbf6ea" stroke="#cfc6dd" stroke-width="3"/><path d="M22 66Q28 78 20 90M78 62Q76 78 84 90" fill="none" stroke="#e26a6a" stroke-width="6" stroke-linecap="round"/></svg>'};
+const slots=()=>{const n=S.n||4,g=Object.keys(GEHEIM).filter(k=>S[k]===true);$('slots').classList.toggle('eng',n+g.length>4);$('slots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${S.found[i]?'on':''}">${S.found[i]?P[S.found[i]]:''}</i>`).join('')+g.map(k=>`<i class="on geheim">${GEHEIM[k]}</i>`).join('');$('slots').setAttribute('aria-label',`${S.found.length} von ${n} Spuren gefunden`+(g.length?`, dazu ${g.length>1?g.length+' versteckte':'eine versteckte'}`:''))};
 const nimm=k=>{if(!S.found.includes(k))S.found.push(k);slots();bell()};
 /* Frage mit gemischten Antworten: [Text, Rückmeldung oder '' wenn richtig] */
 const frage=(kopf,a,richtig,pic)=>{S.phase='karte';mische(a);card(kopf+'<p class="no" id="no" hidden></p>'+a.map((q,i)=>`<button class="alt" id="q${i}">${q[0]}</button>`).join(''),pic);a.forEach((q,i)=>btn('q'+i,()=>{if(!q[1]){bell();return richtig()}S.miss++;tone('sine',180,120,.25,.3);$('no').textContent=q[1];$('no').hidden=false;$('q'+i).disabled=true;$('card').scrollTop=0}))};
