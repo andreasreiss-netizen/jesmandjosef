@@ -700,7 +700,9 @@ const FOLGE={wald:['1','2','3','4','5'],dorf:['6','7','8','9','10','11'],tal:['e
 const START=[48.80625,8.23446],KX=111320*Math.cos(48.802*RAD),KY=111200,NAH=40;
 let PL={etappe:null,gps:null,fertig:[],heft:[],da:[]},wahl=null,ort=null,kurs=null,test=false,wache=null,falsch={},gemeldet={};
 let probeF=null;/* Finale testen: der echte Spielstand liegt solange zur Seite und wird nicht überschrieben */
-const merken=()=>{if(probeF)return;try{localStorage.setItem('rundweg-stand',JSON.stringify(PL))}catch(e){}};
+/* Für die Zahlen-Seite: meldet an /zaehler.js, wie weit gespielt wurde. Jedes Gerät zählt je Stufe einmal. Mit #alle wird nicht gezählt */
+const stufe=k=>{if(location.hash!='#alle')try{document.dispatchEvent(new CustomEvent('jj-stufe',{detail:k}))}catch(e){}};
+const merken=()=>{if(probeF)return;if(PL.etappe){stufe('start');stufe('e-'+PL.etappe);PL.fertig.forEach(k=>stufe('st-'+k));FOLGE[PL.etappe].every(k=>PL.fertig.includes(k))&&stufe('z-'+PL.etappe)}try{localStorage.setItem('rundweg-stand',JSON.stringify(PL))}catch(e){}};
 try{const q=JSON.parse(localStorage.getItem('rundweg-stand'));if(q&&FOLGE[q.etappe])PL={etappe:q.etappe,gps:!!q.gps,fertig:(q.fertig||[]).map(String).filter(k=>STAT[k]),heft:(q.heft||[]).map(String),da:(q.da||[]).map(String).filter(k=>STAT[k])}}catch(e){}
 const zeige=n=>{for(const i of['intro','frage','plan'])$(i).hidden=i!==n;const s=n===null;aktiv=s;if(n!==null){lauf_nr++;ziel=null}if(n=='intro')T=1;$('leiste').hidden=$('unten').hidden=!s;if(n=='plan'){planAuf()}else ortung(false)};
 const offen=()=>FOLGE[PL.etappe].find(k=>!PL.fertig.includes(k));
