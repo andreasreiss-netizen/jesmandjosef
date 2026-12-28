@@ -97,7 +97,7 @@ v.onclick=titel;t.onclick=()=>{fort();donner.leise?.()};v.onkeydown=e=>{if(e.key
 <p>Du bist der Büttel, der Ermittler des Markgrafen. Heute früh lag im Wald ein Toter. Und alle reden von einem Geist.</p>
 <button class="go" id="weiter" hidden></button><button class="go" id="start">In den Wald gehen</button>
 <div class="sprung"><span>Szene</span><button class="alt" id="start2" aria-label="Szene 2">2</button><button class="alt" id="start3" aria-label="Szene 3">3</button><button class="alt" id="start4" aria-label="Szene 4">4</button><button class="alt" id="start5" aria-label="Szene 5">5</button><button class="alt" id="start6" aria-label="Szene 6">6</button><button class="alt" id="start7" aria-label="Szene 7">7</button></div>
-<small>Am schönsten mit Ton · Testfassung 19</small>
+<small>Am schönsten mit Ton · Testfassung 20</small>
 <div id="fusszeile"></div>
 </section>
 </main>
@@ -294,7 +294,9 @@ const nies=()=>laute('nies',.85),iah=k=>laute(k?'eselk':'esel',.7),klopp=()=>sch
 /* ---------- Grundgerüst ---------- */
 let timers=[];const later=(fn,ms)=>timers.push(setTimeout(fn,ms)),stopp=()=>{timers.forEach(clearTimeout);timers=[]};
 let spiel={p:{},f:{},r:{},n:{}};try{const a=JSON.parse(localStorage.getItem('kellersbild')||'{}');for(const k in spiel)Object.assign(spiel[k],a[k])}catch(e){}
-const sichern=()=>{try{localStorage.setItem('kellersbild',JSON.stringify(spiel))}catch(e){}},fund=k=>{spiel.f[k]=1;sichern();slots()};
+/* Für die Zahlen-Seite: meldet an /zaehler.js, wie weit gespielt wurde. Jedes Gerät zählt je Stufe einmal. Mit #alle wird nicht gezählt */
+const stufe=k=>{if(location.hash!='#alle')try{document.dispatchEvent(new CustomEvent('jj-stufe',{detail:k}))}catch(e){}};
+const sichern=()=>{try{localStorage.setItem('kellersbild',JSON.stringify(spiel))}catch(e){}for(let i=1;i<8;i++)spiel.p[i]!=null&&stufe('s'+i)},fund=k=>{spiel.f[k]=1;sichern();slots()};
 const say=t=>{$('say').innerHTML=t;$('say').hidden=!t},btn=(id,fn)=>$(id).addEventListener('click',fn),klasse=(id,k,an)=>$(id)&&$(id).classList.toggle(k,an),zeig=(id,an)=>klasse(id,'weg',!an);
 const mische=a=>{for(let i=a.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[a[i],a[k]]=[a[k],a[i]]}return a};
 const N={k:'Kastellan',d:'Du',f:'Flori',m:'Müller',z:'Zacharias, der Krämer',v:'Vogt',w:'Walli',b:'Nachtwächter'};
@@ -453,7 +455,7 @@ btn('hl',()=>S&&halte('l'));btn('hr',()=>S&&halte('r'));btn('knopf',()=>S&&S.kn&
 btn('snd',()=>{tonwahl=(tonwahl+1)%3;try{localStorage.setItem('kellersbild-ton',tonwahl)}catch(e){}if(!tonwahl)naechster=0;tonStellen()});tonStellen();
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const los=n=>()=>{audio();musikStart();SZENE[n]()};
-{let n=1;while(n<8&&spiel.p[n]!=null)n++;if(n>1&&n<8){$('weiter').textContent=n==7?'Weiterspielen beim Finale':'Weiterspielen bei Szene '+n;$('weiter').hidden=false;btn('weiter',los(n));$('start').className='alt';$('start').style.textAlign='center';$('start').textContent='Von vorne beginnen'}btn('start',()=>{spiel.p={};spiel.f={};sichern();los(1)()});for(let i=2;i<8;i++)btn('start'+i,los(i))}
+{let n=1;while(n<8&&spiel.p[n]!=null)n++;if(n>1&&n<8){$('weiter').textContent=n==7?'Weiterspielen beim Finale':'Weiterspielen bei Szene '+n;$('weiter').hidden=false;btn('weiter',los(n));$('start').className='alt';$('start').style.textAlign='center';$('start').textContent='Von vorne beginnen'}btn('start',()=>{stufe('start');spiel.p={};spiel.f={};sichern();los(1)()});for(let i=2;i<8;i++)btn('start'+i,los(i))}
 seed=2;$('bild').innerHTML=wald({seed:17,c:['#0e1228','#2c3c66','#5a6c8c'],f1:'#2a3c58',f2:'#1a2840',b:['#3a4436','#4a3428','#1c1210'],mx:290,my:90})+stamm(34,34,500)+fig('weisse',110,120,.5)+stamm(376,30,470)+eule(330,250);Object.assign(L,{r:0,tr:0,td:.12,dark:.5});lampen=[];fogK=1.1;requestAnimationFrame(frame);
 }
 </script>
