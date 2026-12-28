@@ -43,6 +43,7 @@ input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;
 .schalter{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
 .schalter button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer}
 .schalter button[aria-pressed=true]{background:var(--blue);color:#fff}
+.stufe{margin-top:10px}.stufe div{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-variant-numeric:tabular-nums}.stufe div span:first-child{font-weight:600}.stufe div span:last-child{white-space:nowrap;color:var(--soft)}.stufe b{color:var(--ink)}.stufe i{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:3px;overflow:hidden}.stufe i u{display:block;height:100%;background:var(--blue);border-radius:5px}.stufe.ziel i u{background:var(--ok)}#krL h3{font-size:16px;margin:18px 0 0}#krW button{padding:8px 11px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-size:15px}
 th{font-size:12px;color:var(--soft);border-top:0}
@@ -77,6 +78,12 @@ pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding
     <p class="note">„Besucher“ = verschiedene Geräte pro Tag. Über mehrere Tage werden sie zusammengezählt – wer jeden Tag kommt, zählt also jeden Tag einmal.</p>
   </div>
   <div class="card">
+    <h2>Krimis – wie weit gespielt?</h2>
+    <div class="schalter" role="group" aria-label="Welcher Krimi?" id="krW"></div>
+    <div id="krL"></div>
+    <p class="note">Jedes Gerät zählt pro Stufe einmal, auch wenn jemand mehrmals spielt. Prozent = Anteil an allen, die angefangen haben.</p>
+  </div>
+  <div class="card">
     <h2>Wort vum Daa – fertig gespielt</h2>
     <div class="kacheln" id="daaK" style="margin-top:0"></div>
   </div>
@@ -94,7 +101,7 @@ pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding
 {
 const $=s=>document.querySelector(s);
 const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
-const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere"};
+const NAMEN={index:"Quiz",_alle:"Ganze Seite","start-neu":"Neue Startseite",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere","kriminalfaelle-blaumutz":"Der Fall Blaumutz","kriminalfaelle-kellersbild":"Der Fall Kellers Bild","kriminalfaelle-rundweg":"Der Kopf des Merkur"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 let daten=null,modus="b",gewaehlt=null;
 
@@ -142,10 +149,29 @@ function zeichne(){
   c.setAttribute("aria-label","Besucher der letzten 30 Tage, höchster Wert "+mx);
   const ersterTag=T30[29].split("-");$("#achseL").textContent=ersterTag[2]+"."+ersterTag[1]+".";
   tabelle();
+  krimis();
   const dk=$("#daaK");dk.textContent="";
   kachel(dk,"Heute",summe("daa","g",T1));kachel(dk,"7 Tage",summe("daa","g",T7));kachel(dk,"30 Tage",summe("daa","g",T30));kachel(dk,"Gesamt",summe("daa","g",ALLE));
   $("#cSelbst").checked=LS("jj-nicht-zaehlen")==="1";
   $("#stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+}
+/* Krimis: Stufen in Spielreihenfolge. „!“ am Anfang = Ziel (grün) */
+const SZ=n=>[...Array(n)].map((_,i)=>["s"+(i+1),"Szene "+(i+1)+" geschafft"]);
+const KRIMI={
+  blaumutz:["Blaumutz",[["",[["start","Angefangen"],...SZ(6),["s7","!Zu Ende gespielt"]]],["Welche Enden gesehen?",[["e1","Die Wahrheit"],["e2","Die Sage"],["e3","Der dritte Weg"]]]]],
+  kellersbild:["Kellers Bild",[["",[["start","Angefangen"],...SZ(6),["s7","!Zu Ende gespielt"]]]]],
+  rundweg:["Rundweg",[["Angefangen",[["start","Insgesamt"],["e-wald","Etappe Wald"],["e-dorf","Etappe Dorf"],["e-tal","Etappe Eberbachtal"],["e-beides","Wald und Dorf"],["e-alles","Große Runde"]]],["Etappe geschafft",[["z-wald","!Etappe Wald"],["z-dorf","!Etappe Dorf"],["z-tal","!Etappe Eberbachtal"],["z-beides","!Wald und Dorf"],["z-alles","!Große Runde"]]],["Stationen geschafft",[["st-1","Nothausen"],["st-2","Schlössel"],["st-3","Schafstall"],["st-4","Klösterle"],["st-5","Melchers Grube"],["st-e1","Ochsenstall"],["st-e2","Steinbruch"],["st-e3","Quellen"],["st-e4","Hang über dem Dorf"],["st-6","Gasthaus"],["st-7","Alte Schule"],["st-8","Rathaus"],["st-9","Heimatmuseum"],["st-10","Kirche"],["st-11","Mühlrad"]]]]]};
+let krimi="blaumutz";
+function krimis(){
+  const w=$("#krW"),l=$("#krL"),ALLE=Object.keys(daten),z=k=>summe("kriminalfaelle-"+krimi+"--"+k,"g",ALLE),start=z("start");
+  w.textContent=l.textContent="";
+  for(const k in KRIMI){const b=document.createElement("button");b.textContent=KRIMI[k][0];b.setAttribute("aria-pressed",k===krimi);b.onclick=()=>{krimi=k;krimis()};w.appendChild(b)}
+  KRIMI[krimi][1].forEach(([titel,stufen])=>{
+    if(titel){const h=document.createElement("h3");h.textContent=titel;l.appendChild(h)}
+    stufen.forEach(([k,name])=>{
+      const n=z(k),p=start?Math.min(100,Math.round(n/start*100)):0,d=document.createElement("div"),kopf=document.createElement("div"),a=document.createElement("span"),c=document.createElement("span"),b=document.createElement("b"),bal=document.createElement("i"),u=document.createElement("u");
+      d.className="stufe"+(name[0]==="!"?" ziel":"");a.textContent=name.replace("!","");b.textContent=fmt(n);c.append(b,k==="start"?"":" · "+p+" %");u.style.width=(k==="start"?(start?100:0):p)+"%";
+      kopf.append(a,c);bal.appendChild(u);d.append(kopf,bal);l.appendChild(d)})});
 }
 function tabelle(){
   const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten),seiten=new Set();
