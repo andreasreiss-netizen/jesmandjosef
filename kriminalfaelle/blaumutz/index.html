@@ -377,7 +377,7 @@ details{border-top:1px solid #35524c;margin-top:14px}summary{min-height:46px;pad
 <p>Du bist der Amtsschreiber. Du sollst herausfinden, wer der Tote war.</p>
 <button class="go" id="weiter" hidden></button><button class="go" id="start">Laterne anzünden</button>
 <div class="sprung"><span>Szene</span><button class="alt" id="start2" aria-label="Szene 2">2</button><button class="alt" id="start3" aria-label="Szene 3">3</button><button class="alt" id="start4" aria-label="Szene 4">4</button><button class="alt" id="start7" aria-label="Szene 5">5</button><button class="alt" id="start6" aria-label="Szene 6">6</button><button class="alt" id="start5" aria-label="Szene 7">7</button></div>
-<small>Am schönsten mit Ton · Testfassung 37</small>
+<small>Am schönsten mit Ton · Testfassung 39</small>
 </section>
 </main>
 <script>
@@ -456,7 +456,9 @@ const noise=['Im Unterholz knackt es.','Hinter dem Stein schnauft etwas.','Das S
 let S,timers=[];
 /* Spielstand: Punkte je Szene, versteckte Spuren, gesehene Enden (nur auf diesem Gerät) */
 let vonvorn=false,spiel={p:{},f:{},e:{},r:{}};try{const a=JSON.parse(localStorage.getItem('blaumutz')||'{}');for(const k of['p','f','e','r'])Object.assign(spiel[k],a[k]);if(localStorage.getItem('blaumutz-holz')=='1')spiel.f.holz=1}catch(e){}
-const sichern=()=>{try{localStorage.setItem('blaumutz',JSON.stringify(spiel))}catch(e){}},fund=k=>{spiel.f[k]=1;sichern();slots()};requestAnimationFrame(frame);const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+/* Für die Zahlen-Seite: meldet an /zaehler.js, wie weit gespielt wurde. Jedes Gerät zählt je Stufe einmal. Mit #alle wird nicht gezählt */
+const stufe=k=>{if(location.hash!='#alle')try{document.dispatchEvent(new CustomEvent('jj-stufe',{detail:k}))}catch(e){}};
+const sichern=()=>{try{localStorage.setItem('blaumutz',JSON.stringify(spiel))}catch(e){}[1,2,3,4,7,6,5].forEach((k,i)=>spiel.p[k]!=null&&stufe('s'+(i+1)));for(const i of[1,2,3])spiel.e[i]&&stufe('e'+i)},fund=k=>{spiel.f[k]=1;sichern();slots()};requestAnimationFrame(frame);const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 const say=t=>{$('say').textContent=t;$('say').hidden=!t};
 /* Antwortmöglichkeiten bei jedem Aufruf mischen. Gemischt wird alles mit diesen Kennungen; Weiter-Knöpfe und die drei Enden bleiben stehen. */
 const mischen=()=>{const b=[...$('card').querySelectorAll('button')].filter(e=>/^(q\d|r\d|o\d|w_\w+|[abc]|w[bs])$/.test(e.id));if(b.length<2)return;const m=b.map(e=>{const p=document.createComment('');e.replaceWith(p);return p});for(let i=b.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[b[i],b[k]]=[b[k],b[i]]}m.forEach((p,i)=>p.replaceWith(b[i]))};
@@ -668,7 +670,7 @@ const leiser=an=>{if(ac&&musikG&&!tonwahl)musikG.gain.setTargetAtTime(an?.35:1.7
 const schleich=()=>{let grollt=false;ruhig8(.8);S.phase='schleich';$('welt').className='';let v=0,h=false,last=performance.now(),aus=false,schritt=0;card('<p id="tx"><strong>Halte den Knopf zum Schleichen.</strong> Wenn es grollt, lass los! Beim Blitz darfst du dich nicht bewegen.</p><div id="bar"><b style="width:0"></b></div><button class="go" id="halt">Schleichen</button>');
 const b=$('halt'),an=x=>{h=x;b.className=x?'go an':'go'};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}an(true)});for(const n of['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>an(false));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();an(true)}});b.addEventListener('keyup',()=>an(false));
 const wetter=()=>later(()=>{if(aus)return;ruhig8(.1);grollt=true;leiser(true);klang('grollen',1.5);L.dark=.84;$('tx').innerHTML='<strong>Es grollt … loslassen!</strong>';later(()=>{grollt=false;leiser(false);if(aus)return;ruhig8(.12);blitz(1.4);if(h){S.m1++;v=Math.max(0,v-.22);an(false);$('tx').textContent=['Er hält inne. Du spielst einen Baum. Einen schlechten.','Er lauscht. Du rufst leise „Schuhu“. Die Eule schaut dich verächtlich an.'][S.m1%2]}else $('tx').textContent='Nicht bemerkt. Weiter, solange es dunkel ist.';wetter()},1050)},2700+Math.random()*1700);wetter();
-const takt=()=>{if(aus)return;grollt||hau(.75);later(takt,900+Math.random()*500)};later(takt,600);
+const takt=()=>{if(aus)return;grollt||tock();later(takt,900+Math.random()*500)};later(takt,600);
 const tick=t=>{if(S.phase!='schleich'||aus)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(h){v+=dt/8.5;schritt+=dt;if(schritt>.5){schritt=0;tone('sine',110,60,.08,.25)}}gross(v);const q=$('bar');if(q)q.firstChild.style.width=v*100+'%';if(v>=1){aus=true;S.phase='film';gross(1);return begegnen()}requestAnimationFrame(tick)};requestAnimationFrame(tick)};
 const begegnen=()=>{shut();blitz();say('Das Klopfen hört auf. Der Kopflose dreht sich um.');thump();later(()=>{blitz();card('<h2>Er kommt auf dich zu.</h2><p>Aus dem leeren Kragen kommt eine dumpfe Stimme: <q>Isch do ebber?</q></p><button class="alt" id="a"><q>Halt! Im Namen des Amtmanns!</q></button><button class="alt" id="b"><q>Nein.</q></button><button class="alt" id="c">In Ohnmacht fallen</button>');
 const r=t=>()=>{shut();say(t);later(kopf,2900)};btn('a',r('„De Amtmann schloft um die Zeit“, sagt der Kragen.'));btn('b',r('Der Kragen denkt nach. „Do bin ich awwer froh“, sagt er.'));btn('c',r('Der Boden ist nass und kalt. Du stehst wieder auf.'))},2600)};
@@ -860,7 +862,7 @@ if(n)$('start').textContent=n<FOLGE.length?'Von vorne beginnen':'Den Fall noch e
 /* Szenen erscheinen auf dem Startbild erst, wenn die vorige geschafft ist. Mit #alle am Ende der Adresse sind alle offen. */
 {const alle=location.hash=='#alle';let n=0;FOLGE.forEach((k,i)=>{if(!i)return;const da=alle||spiel.p[FOLGE[i-1]]!=null||spiel.p[k]!=null;$('start'+k).hidden=!da;n+=da});$('start2').parentNode.hidden=!n}
 if(legal)$('intro').insertAdjacentHTML('beforeend',legal.replace('class="legal"','class="legal" style="text-align:center"'));
-$('start').addEventListener('click',()=>{audio();musikStart();vonvorn=true;reset();owl()});$('start2').addEventListener('click',()=>{audio();musikStart();szene2()});$('start3').addEventListener('click',()=>{audio();musikStart();szene3()});$('start4').addEventListener('click',()=>{audio();musikStart();szene4()});$('start5').addEventListener('click',()=>{audio();musikStart();szene5()});$('start6').addEventListener('click',()=>{audio();musikStart();szene6()});$('start7').addEventListener('click',()=>{audio();musikStart();szene7()});
+$('start').addEventListener('click',()=>{stufe('start');audio();musikStart();vonvorn=true;reset();owl()});$('start2').addEventListener('click',()=>{audio();musikStart();szene2()});$('start3').addEventListener('click',()=>{audio();musikStart();szene3()});$('start4').addEventListener('click',()=>{audio();musikStart();szene4()});$('start5').addEventListener('click',()=>{audio();musikStart();szene5()});$('start6').addEventListener('click',()=>{audio();musikStart();szene6()});$('start7').addEventListener('click',()=>{audio();musikStart();szene7()});
 }
 </script>
 <script src="/zaehler.js" defer></script>
