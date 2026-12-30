@@ -1,5 +1,5 @@
-// Automatisch erzeugt aus dialekt_woerterbuch_start_bereinigt_1.xlsx (Blatt „Wörterbuch“)
-// 1285 Einträge
+// Badisches Wörterbuch für die Quizspiele
+// 1668 Einträge
 const WOERTERBUCH = [
  {
   "dialekt": "Aawu-eschd",
@@ -7,10 +7,10 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "ab'glabbere",
-  "hochdeutsch": "von Ort zu Ort oder von Person zu Peron gehen"
+  "hochdeutsch": "von Ort zu Ort oder von Person zu Person gehen"
  },
  {
-  "dialekt": "ab'gmodld",
+  "dialekt": "ab'gmod'ld",
   "hochdeutsch": "zu eng anliegend gekleidet"
  },
  {
@@ -18,11 +18,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "etwas ergattern oder abnötigen"
  },
  {
-  "dialekt": "ab'murgse",
+  "dialekt": "ab'murxe",
   "hochdeutsch": "1. Motor abwürgen, 2. jemand töten"
  },
  {
-  "dialekt": "ab'pfätze",
+  "dialekt": "ab'pfätze, ab'pfetze",
   "hochdeutsch": "abzwicken"
  },
  {
@@ -30,8 +30,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "abmühen"
  },
  {
-  "dialekt": "abba",
-  "hochdeutsch": "Achwas, ohne mich"
+  "dialekt": "abba!",
+  "hochdeutsch": "Achwas!"
  },
  {
   "dialekt": "abdatsche",
@@ -51,7 +51,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Aff",
-  "hochdeutsch": "Rausch: „Der het hit in Aff im G'siicht.“"
+  "hochdeutsch": "Rausch: „Der hat hit in … im G'siicht.“"
  },
  {
   "dialekt": "Ahle",
@@ -59,7 +59,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Alderle",
-  "hochdeutsch": "Ausruf des Erstaunens, oder Drohung: „Alderle, bass mer bloß uff“"
+  "hochdeutsch": "Ausruf des Erstaunens, oder Drohung: „…, bass mer bloß uff“"
  },
  {
   "dialekt": "als-emol",
@@ -70,7 +70,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "immerfort"
  },
  {
-  "dialekt": "alsgmach",
+  "dialekt": "alsgmach'",
   "hochdeutsch": "allmählich"
  },
  {
@@ -78,7 +78,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "altes Brot oder altmodisch oder spießig"
  },
  {
-  "dialekt": "Ärm, d'Ärm",
+  "dialekt": "Ärm (d'Ärm)",
   "hochdeutsch": "Mehrzal von Arme"
  },
  {
@@ -90,7 +90,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Asche"
  },
  {
-  "dialekt": "Awueschd",
+  "dialekt": "Awueschd'l",
   "hochdeutsch": "1. wildes Kind 2. ein Mensch, der schnell arbeitet"
  },
  {
@@ -98,20 +98,16 @@ const WOERTERBUCH = [
   "hochdeutsch": "schlimmer"
  },
  {
-  "dialekt": "baafießi",
+  "dialekt": "baafiessi",
   "hochdeutsch": "barfüßig"
  },
  {
-  "dialekt": "Backsteikäs",
+  "dialekt": "Backsteikäs'",
   "hochdeutsch": "Limburger"
  },
  {
   "dialekt": "Backe",
   "hochdeutsch": "Wange"
- },
- {
-  "dialekt": "badde",
-  "hochdeutsch": "nütze, helfen"
  },
  {
   "dialekt": "bädde",
@@ -134,28 +130,24 @@ const WOERTERBUCH = [
   "hochdeutsch": "Kleinigkeit (frz.: bagatelle)"
  },
  {
-  "dialekt": "Bai-iz",
-  "hochdeutsch": "anrüchige Kneipe, Spelunke"
+  "dialekt": "Baiz",
+  "hochdeutsch": "anrüchige Spelunke"
  },
  {
-  "dialekt": "baldohwere",
+  "dialekt": "baldoowere",
   "hochdeutsch": "Radau machen"
  },
  {
   "dialekt": "Balle",
-  "hochdeutsch": "Ball oder Rausch"
+  "hochdeutsch": "Ball"
  },
  {
-  "dialekt": "balleschuckes",
+  "dialekt": "balles / balleschuckes",
   "hochdeutsch": "Ballspiel"
  },
  {
-  "dialekt": "Bäredräck",
-  "hochdeutsch": "Lakritze"
- },
- {
-  "dialekt": "barsch",
-  "hochdeutsch": "nicht gerade freundlich"
+  "dialekt": "Bäredreck",
+  "hochdeutsch": "Lakritz"
  },
  {
   "dialekt": "Bäschdler",
@@ -190,11 +182,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "Bäcker"
  },
  {
-  "dialekt": "bedide",
+  "dialekt": "bedidde",
   "hochdeutsch": "bedeuten"
  },
  {
-  "dialekt": "bedure",
+  "dialekt": "beduure",
   "hochdeutsch": "bedauern"
  },
  {
@@ -202,7 +194,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "bügeln"
  },
  {
-  "dialekt": "Biegliise",
+  "dialekt": "Bieg'l-iise",
   "hochdeutsch": "Bügeleisen"
  },
  {
@@ -210,23 +202,19 @@ const WOERTERBUCH = [
   "hochdeutsch": "Holz aufsetzen"
  },
  {
-  "dialekt": "Be-ll mache",
-  "hochdeutsch": "sich sputen, andere antreiben"
- },
- {
-  "dialekt": "Bä-im, Baim",
+  "dialekt": "Bä-im, Baim, Bääm",
   "hochdeutsch": "Bäume"
  },
  {
-  "dialekt": "Bengl",
+  "dialekt": "Beng'l",
   "hochdeutsch": "Stecken, Stock oder ein Lausejunge"
  },
  {
-  "dialekt": "Benglsupp",
+  "dialekt": "Beng'lsupp",
   "hochdeutsch": "Schläge (wenn'd nit horchsch, bekommsch Benglsupp)"
  },
  {
-  "dialekt": "Bettlad",
+  "dialekt": "Bettlad'",
   "hochdeutsch": "Bettgestell"
  },
  {
@@ -234,12 +222,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "Schimpfwort"
  },
  {
-  "dialekt": "Bettzieche",
+  "dialekt": "Bettzieche, Bettzeigs",
   "hochdeutsch": "Bettüberzug"
  },
  {
   "dialekt": "Bibbele",
-  "hochdeutsch": "junge Hühner, Küken"
+  "hochdeutsch": "junge Hühner, Küken, empfindliche Person"
  },
  {
   "dialekt": "Bibbeleskäs",
@@ -250,11 +238,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "sehr hart"
  },
  {
-  "dialekt": "bil-eje",
+  "dialekt": "bi-eje",
   "hochdeutsch": "biegen, Reben biegen (Bogen machen)"
  },
  {
-  "dialekt": "Büh",
+  "dialekt": "Büh, Bieh",
   "hochdeutsch": "Speicher"
  },
  {
@@ -267,22 +255,22 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Bißzong",
-  "hochdeutsch": "Beißzange, Kneifzange, keifendes ,veib"
+  "hochdeutsch": "Beißzange, Kneifzange, keifendes Weib"
  },
  {
   "dialekt": "Bitt",
-  "hochdeutsch": "Bütte"
+  "hochdeutsch": "die Bütt"
  },
  {
   "dialekt": "bläche",
-  "hochdeutsch": "bezahlen blärre"
+  "hochdeutsch": "bezahlen"
  },
  {
   "dialekt": "bläschdere",
-  "hochdeutsch": "schnaufen,ächzen"
+  "hochdeutsch": "schnaufen, ächzen"
  },
  {
-  "dialekt": "blii-eje",
+  "dialekt": "blii-eje, blii-ege",
   "hochdeutsch": "blühen"
  },
  {
@@ -298,12 +286,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "Blindschleiche"
  },
  {
-  "dialekt": "Blooda, Bloodare",
+  "dialekt": "Blood'r, Bloodare",
   "hochdeutsch": "Blase, Bläschen"
  },
  {
-  "dialekt": "Bloßarsch",
-  "hochdeutsch": "vorwitzige Person, neugierig, (man sagt dieses wort und bleibt die Antwort schuldig) „Der Bloßarsch vun Kuppene (Kuppenheim) wenns reint geht er ins Druckene!\""
+  "dialekt": "Bloßarsch'",
+  "hochdeutsch": "vorwitzige Person, neugierig, (man sagt dieses wort und bleibt die Antwort schuldig) „Der … vun Kuppene (Kuppenheim) wenns reint geht er ins Druckene!“"
  },
  {
   "dialekt": "blotze",
@@ -334,7 +322,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Angstzustände"
  },
  {
-  "dialekt": "bohne",
+  "dialekt": "boone",
   "hochdeutsch": "Schnee räumen"
  },
  {
@@ -354,11 +342,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "Gebrechen"
  },
  {
-  "dialekt": "Brätschl",
+  "dialekt": "Brätschl, Bradschl",
   "hochdeutsch": "Brezel"
  },
  {
-  "dialekt": "Brätschle",
+  "dialekt": "Brätschle, Bradschle",
   "hochdeutsch": "Brezeln"
  },
  {
@@ -370,15 +358,15 @@ const WOERTERBUCH = [
   "hochdeutsch": "Brühe"
  },
  {
-  "dialekt": "Brosle",
+  "dialekt": "Brosle, Bressele",
   "hochdeutsch": "Brosamen"
  },
  {
-  "dialekt": "bruche",
+  "dialekt": "bruche kinne",
   "hochdeutsch": "gebrauchen können"
  },
  {
-  "dialekt": "bruchsch",
+  "dialekt": "bruch'sch",
   "hochdeutsch": "brauchst du"
  },
  {
@@ -386,7 +374,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Geräusch oder Haftstrafe"
  },
  {
-  "dialekt": "Bruck",
+  "dialekt": "Bruck, Brigg",
   "hochdeutsch": "Brücke"
  },
  {
@@ -394,11 +382,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "urinieren, wasser lassen"
  },
  {
-  "dialekt": "Bschiß",
+  "dialekt": "B'schiß",
   "hochdeutsch": "Betrug"
  },
  {
-  "dialekt": "bschisse",
+  "dialekt": "b'schisse",
   "hochdeutsch": "betrügen, mogeln"
  },
  {
@@ -406,11 +394,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "Puppe"
  },
  {
-  "dialekt": "Buhneschääfe",
+  "dialekt": "Buuhneschääfe",
   "hochdeutsch": "Bohnenschote"
  },
  {
-  "dialekt": "Bulldog",
+  "dialekt": "Bulldogg",
   "hochdeutsch": "Traktor"
  },
  {
@@ -423,14 +411,14 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "buschber",
-  "hochdeutsch": "aufgeweckt, ein aufgewecktes Kind, das neugierig und wissensdurstlg ist"
+  "hochdeutsch": "ein aufgewecktes Kind"
  },
  {
   "dialekt": "Bussier'schdengl",
   "hochdeutsch": "Jemand, der heftig und oft flirtet (frz.: poussiere)"
  },
  {
-  "dialekt": "büssiere",
+  "dialekt": "büssiere, bussiere",
   "hochdeutsch": "flirten"
  },
  {
@@ -442,7 +430,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "schlagen"
  },
  {
-  "dialekt": "d'Lit",
+  "dialekt": "d'Lidd",
   "hochdeutsch": "die Leute"
  },
  {
@@ -456,10 +444,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "Auue",
   "hochdeutsch": "die Augen"
- },
- {
-  "dialekt": "daachdle",
-  "hochdeutsch": "schlagen"
  },
  {
   "dialekt": "Daag",
@@ -486,7 +470,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "kleine Tasche"
  },
  {
-  "dialekt": "dätsch",
+  "dialekt": "dädsch",
   "hochdeutsch": "tätest du"
  },
  {
@@ -495,7 +479,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "datsche",
-  "hochdeutsch": "etwas fest oder glatt schlagen oder: schwerer Gang, waten"
+  "hochdeutsch": "etwas fest oder glatt schlagen"
  },
  {
   "dialekt": "Datsche",
@@ -510,7 +494,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Türchen"
  },
  {
-  "dialekt": "Deifl",
+  "dialekt": "Deif'l",
   "hochdeutsch": "Teufel"
  },
  {
@@ -526,7 +510,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "der Tag"
  },
  {
-  "dialekt": "derfe, derfsch",
+  "dialekt": "derfe, derf'sch",
   "hochdeutsch": "darf, du darfst"
  },
  {
@@ -538,11 +522,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "dazwischen"
  },
  {
-  "dialekt": "des un säll",
-  "hochdeutsch": "dies und jenes"
+  "dialekt": "dess un säll",
+  "hochdeutsch": "dieses und jenes"
  },
  {
-  "dialekt": "desdrum",
+  "dialekt": "dessdrum",
   "hochdeutsch": "darum"
  },
  {
@@ -562,8 +546,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "Runkelrübe"
  },
  {
-  "dialekt": "die Gutsch",
-  "hochdeutsch": "deuten, zeigen"
+  "dialekt": "die Guutsch",
+  "hochdeutsch": "Schaukel"
  },
  {
   "dialekt": "ding Sach",
@@ -579,7 +563,11 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "dischberlächd",
-  "hochdeutsch": "Dämmerlicht, wenn es dunkel wird vom Abend zur Nacht"
+  "hochdeutsch": "Dämmerung"
+ },
+ {
+  "dialekt": "dischbidiere",
+  "hochdeutsch": "diskutieren, streiten"
  },
  {
   "dialekt": "dischgariere",
@@ -610,7 +598,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "dazu"
  },
  {
-  "dialekt": "Do'ris",
+  "dialekt": "Do'riß",
   "hochdeutsch": "Tannenreisig"
  },
  {
@@ -623,7 +611,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "deese",
-  "hochdeutsch": "Halbschlaf, gedankenlos vor sich hinbrüten"
+  "hochdeutsch": "Halbschlaf, vor sich hindösen"
  },
  {
   "dialekt": "Dräckschbatz",
@@ -634,19 +622,19 @@ const WOERTERBUCH = [
   "hochdeutsch": "treten, gegen etwas treten Draguner, Dragoner ein Mensch, der andere antreibt"
  },
  {
-  "dialekt": "Dratschwieb",
+  "dialekt": "Draatschwieb",
   "hochdeutsch": "Schwatzbase; Frau, die immer alles weiß und weitererzählt"
  },
  {
-  "dialekt": "dratsche",
+  "dialekt": "draatsche",
   "hochdeutsch": "über andere reden"
  },
  {
-  "dialekt": "drebble",
-  "hochdeutsch": "in die Pedale treten oder: ungeduldig auf der Stelle treten"
+  "dialekt": "drebble, drewwle",
+  "hochdeutsch": "1.in die Pedale treten 2.ungeduldig auf der Stelle treten"
  },
  {
-  "dialekt": "Driwweliere",
+  "dialekt": "driwweliere",
   "hochdeutsch": "Hektik machen"
  },
  {
@@ -699,7 +687,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "dupfe",
-  "hochdeutsch": "etwas abtupfen oder an etwas erinnern, was peinlich sein kann"
+  "hochdeutsch": "etwas abtupfen"
  },
  {
   "dialekt": "durchschlupfe",
@@ -708,10 +696,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "durkle",
   "hochdeutsch": "torkeln, schwanken"
- },
- {
-  "dialekt": "Durn",
-  "hochdeutsch": "Arrestzelle im Rathaus, Knast"
  },
  {
   "dialekt": "Durschdi",
@@ -734,19 +718,19 @@ const WOERTERBUCH = [
   "hochdeutsch": "Tabak"
  },
  {
-  "dialekt": "Düwe",
+  "dialekt": "Düwe, Duwe",
   "hochdeutsch": "Tauben"
  },
  {
-  "dialekt": "e'bissl",
+  "dialekt": "ä bissl",
   "hochdeutsch": "ein bisschen"
  },
  {
-  "dialekt": "e'Breggele",
+  "dialekt": "ä Breggele",
   "hochdeutsch": "kleiner Brocken"
  },
  {
-  "dialekt": "ebbes",
+  "dialekt": "ebbes, ewwes",
   "hochdeutsch": "etwas"
  },
  {
@@ -763,14 +747,14 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "ehnder",
-  "hochdeutsch": "früher, eher"
+  "hochdeutsch": "eher, früher (da sein)"
  },
  {
-  "dialekt": "Eichhernl",
+  "dialekt": "Eichhern'l",
   "hochdeutsch": "Eichhörnchen"
  },
  {
-  "dialekt": "ellai",
+  "dialekt": "ällai",
   "hochdeutsch": "alleine"
  },
  {
@@ -794,7 +778,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "fegen"
  },
  {
-  "dialekt": "fadegrad",
+  "dialekt": "faddegraad",
   "hochdeutsch": "schnurgerade oder. jemand, der seinen Prinzipien treu bleibt"
  },
  {
@@ -807,15 +791,15 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Fiierle",
-  "hochdeutsch": "Feuer"
+  "hochdeutsch": "kleines Feuer"
  },
  {
   "dialekt": "Firz",
-  "hochdeutsch": "dumme Sachen (mach kei Firz)"
+  "hochdeutsch": "dumme Sachen (mach kei …)"
  },
  {
   "dialekt": "Flätsch",
-  "hochdeutsch": "Mund, Grimasse (zieh kei so e Flätsch)"
+  "hochdeutsch": "Mund, Grimasse (zieh kei so ä …)"
  },
  {
   "dialekt": "Flättwisch",
@@ -826,7 +810,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Kuckucksnelke"
  },
  {
-  "dialekt": "flottere",
+  "dialekt": "floddere",
   "hochdeutsch": "stürzen"
  },
  {
@@ -844,10 +828,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "ferschle",
   "hochdeutsch": "ausfragen"
- },
- {
-  "dialekt": "Fresse",
-  "hochdeutsch": "grob für Mund"
  },
  {
   "dialekt": "Friddi",
@@ -911,7 +891,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "G'fräs",
-  "hochdeutsch": "Lumpenzeug,Plunder"
+  "hochdeutsch": "Lumpenzeug, Plunder"
  },
  {
   "dialekt": "g'heerig",
@@ -926,15 +906,15 @@ const WOERTERBUCH = [
   "hochdeutsch": "Gugelhupf"
  },
  {
-  "dialekt": "g'schdeigt",
+  "dialekt": "g'schdeigt, g'schdeid",
   "hochdeutsch": "ersteigert"
  },
  {
   "dialekt": "g'schirre",
-  "hochdeutsch": "Pferd oder Kuh das Riemenzeug anlegen oder: wie man mit anderen zusammen arbeitet"
+  "hochdeutsch": "Kuh das Riemenzeug anlegen / gut miteinander auskommen"
  },
  {
-  "dialekt": "g'schliche",
+  "dialekt": "komm'sch mer grad g'schliche!",
   "hochdeutsch": "Du kommst mir gerade recht!"
  },
  {
@@ -986,12 +966,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "etwas angestellt"
  },
  {
-  "dialekt": "Geddl",
+  "dialekt": "Gedd'l",
   "hochdeutsch": "Patentante"
  },
  {
-  "dialekt": "geesch?",
-  "hochdeutsch": "gehst du? „wu geesch no?“"
+  "dialekt": "geesch? geesch'schu?",
+  "hochdeutsch": "gehst du? gehst Du schon?"
  },
  {
   "dialekt": "Geis, Gais",
@@ -1018,23 +998,23 @@ const WOERTERBUCH = [
   "hochdeutsch": "gegen dich"
  },
  {
-  "dialekt": "Gemuddl",
+  "dialekt": "Gemudd'l",
   "hochdeutsch": "Durcheinander"
  },
  {
-  "dialekt": "genn",
+  "dialekt": "genn, gäbbe",
   "hochdeutsch": "geben"
  },
  {
-  "dialekt": "geplogt",
+  "dialekt": "gebloogt",
   "hochdeutsch": "geplagt"
  },
  {
-  "dialekt": "Gifthafe",
+  "dialekt": "Gifthaffe",
   "hochdeutsch": "zorniger, böser Mensch"
  },
  {
-  "dialekt": "Gigg'l",
+  "dialekt": "ä Gigg'l",
   "hochdeutsch": "kleine Tüte"
  },
  {
@@ -1042,7 +1022,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Hochmut"
  },
  {
-  "dialekt": "gigse",
+  "dialekt": "giegse",
   "hochdeutsch": "mit schlechtem Messer schneiden"
  },
  {
@@ -1058,7 +1038,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "zappeliger Mensch"
  },
  {
-  "dialekt": "glade",
+  "dialekt": "g'lade",
   "hochdeutsch": "geladen"
  },
  {
@@ -1086,7 +1066,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "gesät"
  },
  {
-  "dialekt": "Glump",
+  "dialekt": "Glumb",
   "hochdeutsch": "Lumpenzeug"
  },
  {
@@ -1122,15 +1102,15 @@ const WOERTERBUCH = [
   "hochdeutsch": "Stolz"
  },
  {
-  "dialekt": "Gucller",
+  "dialekt": "Guller",
   "hochdeutsch": "Hahn"
  },
  {
   "dialekt": "Gudderle",
-  "hochdeutsch": "große, bauchige Flasche mit Korbgeflecht"
+  "hochdeutsch": "kleiner Kanister"
  },
  {
-  "dialekt": "Gutsl",
+  "dialekt": "Guts'l",
   "hochdeutsch": "Bonbon"
  },
  {
@@ -1142,7 +1122,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Tüte"
  },
  {
-  "dialekt": "gügge",
+  "dialekt": "gügge, gugge",
   "hochdeutsch": "schauen"
  },
  {
@@ -1154,7 +1134,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Gurke"
  },
  {
-  "dialekt": "Gumpe",
+  "dialekt": "Gumbe",
   "hochdeutsch": "tiefe Stelle im Bach"
  },
  {
@@ -1162,11 +1142,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "gönnen"
  },
  {
-  "dialekt": "Gütsch",
+  "dialekt": "ä Güütsch, ä Guutsch",
   "hochdeutsch": "Hängeschaukel"
  },
  {
-  "dialekt": "gütsche",
+  "dialekt": "güütsche, guutsche",
   "hochdeutsch": "schaukeln"
  },
  {
@@ -1223,38 +1203,38 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "häckle",
-  "hochdeutsch": "mit einer kleinen Hacke fein durcharbei- ten („Ich mu-ess des mit dem Gardehe-ijele durchhäckle“)"
+  "hochdeutsch": "mit einer kleinen Hacke fein durcharbei- ten"
  },
  {
-  "dialekt": "Häcksel",
+  "dialekt": "Häcks'l",
   "hochdeutsch": "Kurzfutter (geschnittenes Heu)"
  },
  {
-  "dialekt": "Hafekäs",
+  "dialekt": "Hafekäs'",
   "hochdeutsch": "Kleinigkeit"
  },
  {
   "dialekt": "Hawware",
-  "hochdeutsch": "Hafer"
+  "hochdeutsch": "1.Hafer, 2.Rausch"
  },
  {
   "dialekt": "Hix",
   "hochdeutsch": "Schwips, leichter Rausch"
  },
  {
-  "dialekt": "Heb-ise",
+  "dialekt": "Heb-iise",
   "hochdeutsch": "Stemmeisen"
  },
  {
   "dialekt": "heewe",
-  "hochdeutsch": "hochheben und halten oder: Einen trinken"
+  "hochdeutsch": "1.hochheben und halten 2.Einen trinken"
  },
  {
   "dialekt": "Ha-imet",
   "hochdeutsch": "Heimat"
  },
  {
-  "dialekt": "hebt, s'hebt",
+  "dialekt": "hebd, s'hebd",
   "hochdeutsch": "das hält"
  },
  {
@@ -1274,7 +1254,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Hemd"
  },
  {
-  "dialekt": "Hendl / Hängl",
+  "dialekt": "Hend'l / Häng'l",
   "hochdeutsch": "Streit"
  },
  {
@@ -1294,7 +1274,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Tompinambur-Schnaps"
  },
  {
-  "dialekt": "Hew'omm",
+  "dialekt": "Hew'omm'",
   "hochdeutsch": "Hebamme"
  },
  {
@@ -1315,7 +1295,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "hinge'rumm",
-  "hochdeutsch": "um das Gebäude herum oder:"
+  "hochdeutsch": "1.um das Gebäude herum 2.hinterrücks"
  },
  {
   "dialekt": "hingerschi",
@@ -1346,12 +1326,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "Bräutigam"
  },
  {
-  "dialekt": "hocke, hock di no",
-  "hochdeutsch": "sitzen, setz dich hin"
+  "dialekt": "hocke, hock di do no",
+  "hochdeutsch": "sitzen, setz dich hier hin"
  },
  {
   "dialekt": "hoddlätz",
-  "hochdeutsch": "verkehrt"
+  "hochdeutsch": "verkehrt herum"
  },
  {
   "dialekt": "hogge",
@@ -1362,7 +1342,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Handkarren"
  },
  {
-  "dialekt": "Hondorgl",
+  "dialekt": "Hondorg'l",
   "hochdeutsch": "Akkordeon, Ziehharmonika"
  },
  {
@@ -1391,7 +1371,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Huddler",
-  "hochdeutsch": "ein Mensch, der nicht genau arbeitet"
+  "hochdeutsch": "hektisch arbeitende Person"
  },
  {
   "dialekt": "Hu-etsimbl, Hudsimbl",
@@ -1402,7 +1382,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "sehr müde"
  },
  {
-  "dialekt": "Hundsbrunzer",
+  "dialekt": "Hundsbrunser",
   "hochdeutsch": "Randstein, Schutzstein an Häuserecken"
  },
  {
@@ -1411,14 +1391,14 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "hunze",
-  "hochdeutsch": "schinde, schnell arbeiten oder: sch,ver arbeiten"
+  "hochdeutsch": "schwer arbeiten"
  },
  {
   "dialekt": "Hüs'erle",
   "hochdeutsch": "Hausgang, Hausflur"
  },
  {
-  "dialekt": "hüss",
+  "dialekt": "hüss, husse",
   "hochdeutsch": "hier draußen"
  },
  {
@@ -1426,12 +1406,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "gedörrtes Obst"
  },
  {
-  "dialekt": "Hüüs",
+  "dialekt": "Hüüs, Huus",
   "hochdeutsch": "Haus"
  },
  {
-  "dialekt": "ich sodd",
-  "hochdeutsch": "ich sollt"
+  "dialekt": "ich sodd'",
+  "hochdeutsch": "ich sollte"
  },
  {
   "dialekt": "Ihl",
@@ -1479,7 +1459,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Iwwargongsmondl",
-  "hochdeutsch": "Übergangsmantel (Kleidungsstück im Ftiihjahr oder Herbst)"
+  "hochdeutsch": "Übergangsmantel (Kleidungsstück im Frühjahr oder Herbst)"
  },
  {
   "dialekt": "iwwari",
@@ -1514,7 +1494,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "schnappen"
  },
  {
-  "dialekt": "jaunere, jöunere",
+  "dialekt": "jaunere, juumere",
   "hochdeutsch": "jammern"
  },
  {
@@ -1534,12 +1514,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "jucken"
  },
  {
-  "dialekt": "Jungfer",
-  "hochdeutsch": "unverheiratete Frau"
+  "dialekt": "Juggbulver",
+  "hochdeutsch": "Hagebuttenfrüchte"
  },
  {
-  "dialekt": "Jungsehbund",
-  "hochdeutsch": "Bursche, Jüngling"
+  "dialekt": "Jungfer",
+  "hochdeutsch": "unverheiratete Frau"
  },
  {
   "dialekt": "Kabbes",
@@ -1555,7 +1535,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Käpsele",
-  "hochdeutsch": "1. Flaschenverschluss 2.gescheiter Mensch"
+  "hochdeutsch": "1. Flaschenverschluss 2. gescheiter Mensch"
  },
  {
   "dialekt": "karonse",
@@ -1582,7 +1562,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "gemeiner Mensch"
  },
  {
-  "dialekt": "Kendl",
+  "dialekt": "Kend'l, Känn'l",
   "hochdeutsch": "Dachrinne"
  },
  {
@@ -1618,7 +1598,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "können"
  },
  {
-  "dialekt": "Kitzlbuhne",
+  "dialekt": "Gitz'lbuhne",
   "hochdeutsch": "Graupel, leichter Hagel"
  },
  {
@@ -1647,7 +1627,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Knorre",
-  "hochdeutsch": "1.verkrüppelter Ast  2.Knoblauch"
+  "hochdeutsch": "1. verkrüppelter Ast 2. Knoblauch"
  },
  {
   "dialekt": "Knupper",
@@ -1658,15 +1638,15 @@ const WOERTERBUCH = [
   "hochdeutsch": "Maßeinheit (gerade soviel, wie man Essen braucht)"
  },
  {
-  "dialekt": "Kommod",
+  "dialekt": "Kommod'",
   "hochdeutsch": "kleiner Schrank mit Schublade"
  },
  {
-  "dialekt": "knotsche",
+  "dialekt": "gnoodsche",
   "hochdeutsch": "langsam gehen"
  },
  {
-  "dialekt": "krottefalsrh",
+  "dialekt": "groddefaalsch",
   "hochdeutsch": "absolut falsch"
  },
  {
@@ -1687,7 +1667,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Kumpf",
-  "hochdeutsch": "ein am Hosenbrund getragener Behälter für Wasser und Wetzstein zum Schärfen der Sense (vielfach ein Kuhhorn)"
+  "hochdeutsch": "Behälter für Wasser und Wetzstein zum Schärfen der Sense"
  },
  {
   "dialekt": "kuraschiert",
@@ -1726,15 +1706,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "Pfütze"
  },
  {
-  "dialekt": "läche, verläche",
-  "hochdeutsch": "schwellen, undicht werden"
- },
- {
   "dialekt": "Lafeed",
   "hochdeutsch": "Gesicht"
  },
  {
-  "dialekt": "Laggl",
+  "dialekt": "Lagg'l",
   "hochdeutsch": "eingebildeter Mann"
  },
  {
@@ -1778,12 +1754,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "Heu rausziehen mit einem spitzen Haken (Höuulii-echer)"
  },
  {
-  "dialekt": "lii-ederli",
+  "dialekt": "lii-ederli, lidderli",
   "hochdeutsch": "liederlich, schlecht"
  },
  {
   "dialekt": "lii-ere",
-  "hochdeutsch": "drehen, leiern oder: etwas umschlingen"
+  "hochdeutsch": "1.drehen, leiern 2.etwas umschlingen"
  },
  {
   "dialekt": "liin",
@@ -1810,7 +1786,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "zureichen (long ma mol des Glas)"
  },
  {
-  "dialekt": "Lohmarsch",
+  "dialekt": "Lohm'arsch",
   "hochdeutsch": "langsamer Mensch"
  },
  {
@@ -1822,7 +1798,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "bestrafen"
  },
  {
-  "dialekt": "lüdder",
+  "dialekt": "lüdder, ludder",
   "hochdeutsch": "lauter"
  },
  {
@@ -1830,7 +1806,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Lende vom Schlachtvieh"
  },
  {
-  "dialekt": "lüt, lutt",
+  "dialekt": "lüt, ludd",
   "hochdeutsch": "laut"
  },
  {
@@ -1839,7 +1815,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Magge",
-  "hochdeutsch": "Fehler („der het siine Magge“) oder Schaden"
+  "hochdeutsch": "Fehler („der het siine …“) oder Schaden"
  },
  {
   "dialekt": "mädd",
@@ -1863,7 +1839,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Mählbab",
-  "hochdeutsch": "aus Mehl und Wasser hergestellter Kleister oder: verunglimpfend für eine pappige Speise"
+  "hochdeutsch": "1.aus Mehl und Wasser hergestellter Kleister 2.eine pappige Speise"
  },
  {
   "dialekt": "Maidl",
@@ -1874,7 +1850,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "mähen"
  },
  {
-  "dialekt": "mllde",
+  "dialekt": "mäkle",
   "hochdeutsch": "tadeln"
  },
  {
@@ -1883,11 +1859,11 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Maläschde",
-  "hochdeutsch": "leichte Krankheiten oder"
+  "hochdeutsch": "leichte Krankheiten"
  },
  {
   "dialekt": "Maleer",
-  "hochdeutsch": "Missgeschick (frz„ Malheur)"
+  "hochdeutsch": "Missgeschick (frz. Malheur)"
  },
  {
   "dialekt": "Mänscher",
@@ -1910,7 +1886,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "mehr"
  },
  {
-  "dialekt": "mäije",
+  "dialekt": "mäije, määge",
   "hochdeutsch": "mähen"
  },
  {
@@ -1932,6 +1908,10 @@ const WOERTERBUCH = [
  {
   "dialekt": "Middele",
   "hochdeutsch": "Arznei, Medikamente"
+ },
+ {
+  "dialekt": "Engelesdropfe",
+  "hochdeutsch": "\"Aechtes Wunderbalsam\" (brennt höllisch!)"
  },
  {
   "dialekt": "mi-eße",
@@ -1990,7 +1970,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "fehlen, entbehren"
  },
  {
-  "dialekt": "monnemorje",
+  "dialekt": "monnemorje, munnermorje",
   "hochdeutsch": "morgen früh"
  },
  {
@@ -2043,7 +2023,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Muggeschiß",
-  "hochdeutsch": "Mückenschiss oder. bildb Bezeichnung für eine Kleml"
+  "hochdeutsch": "Mückenschiss, kleiner Punkt auf einem Bild/Blatt"
  },
  {
   "dialekt": "Mumpfl",
@@ -2058,11 +2038,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "geheimnisvoll erzählen, Gerüchte verbreiten"
  },
  {
-  "dialekt": "Mür",
+  "dialekt": "Mür, Muur",
   "hochdeutsch": "Mauer"
  },
  {
-  "dialekt": "Mürer",
+  "dialekt": "Mürer, Muurer",
   "hochdeutsch": "Maurer"
  },
  {
@@ -2074,7 +2054,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Maus"
  },
  {
-  "dialekt": "müsare",
+  "dialekt": "müsare, muusare",
   "hochdeutsch": "mausern"
  },
  {
@@ -2126,15 +2106,11 @@ const WOERTERBUCH = [
   "hochdeutsch": "nähen"
  },
  {
-  "dialekt": "Nase,vasser",
+  "dialekt": "Nasewasser",
   "hochdeutsch": "Geringfügigkeit"
  },
  {
-  "dialekt": "natnve",
-  "hochdeutsch": "neben Nebel"
- },
- {
-  "dialekt": "uäwli",
+  "dialekt": "näwwli",
   "hochdeutsch": "neblig"
  },
  {
@@ -2174,7 +2150,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "niemand"
  },
  {
-  "dialekt": "ningglärt",
+  "dialekt": "ning'gläärd",
   "hochdeutsch": "hineingeschüttet"
  },
  {
@@ -2198,12 +2174,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "hinein"
  },
  {
-  "dialekt": "ning'le-je",
-  "hochdeutsch": "liegen (ins Bett)"
- },
- {
-  "dialekt": "Ding-lege",
-  "hochdeutsch": "1. einmischen, 2. sich engagieren, 3. betrügen"
+  "dialekt": "ning'le-je, ninglaie",
+  "hochdeutsch": "hinliegen (ins Bett)"
  },
  {
   "dialekt": "nit-darwerd",
@@ -2219,11 +2191,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Noch'barre",
-  "hochdeutsch": "Nachbarsfrau"
- },
- {
-  "dialekt": "noddle",
-  "hochdeutsch": "rütteln"
+  "hochdeutsch": "Nachbarin"
  },
  {
   "dialekt": "Noht",
@@ -2238,7 +2206,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "weinerlich, quängelig reagieren"
  },
  {
-  "dialekt": "Nongsgret",
+  "dialekt": "Nongsgret'",
   "hochdeutsch": "Heulsuse, Jammerlappen"
  },
  {
@@ -2259,7 +2227,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "noowäsche",
-  "hochdeutsch": "1.hinschlagen,verpügeln. 2. hinschlagen im Sinne von stürzen"
+  "hochdeutsch": "1. hinschlagen, verprügeln. 2. hinschlagen im Sinne von stürzen"
  },
  {
   "dialekt": "nuff",
@@ -2290,7 +2258,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "angesetzter Schnaps"
  },
  {
-  "dialekt": "o'menno",
+  "dialekt": "o menno!",
   "hochdeutsch": "bei leichter Verärgerung bei Kindern"
  },
  {
@@ -2302,7 +2270,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "anschieben"
  },
  {
-  "dialekt": "irnends",
+  "dialekt": "irnends, irnedz",
   "hochdeutsch": "an irgendeinem Ort"
  },
  {
@@ -2318,7 +2286,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "angeln"
  },
  {
-  "dialekt": "Öngschd",
+  "dialekt": "Öngschd, Ongschd",
   "hochdeutsch": "Angst"
  },
  {
@@ -2330,7 +2298,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Augenlid"
  },
  {
-  "dialekt": "öü",
+  "dialekt": "Öüe",
   "hochdeutsch": "Auge"
  },
  {
@@ -2338,7 +2306,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Abend"
  },
  {
-  "dialekt": "owend's",
+  "dialekt": "owend's, oweddz",
   "hochdeutsch": "abends"
  },
  {
@@ -2367,7 +2335,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Pfennifuchser",
-  "hochdeutsch": "geiziger Mensch"
+  "hochdeutsch": "geiziger Mensch, > Schwabe"
  },
  {
   "dialekt": "Pfiffedeggl",
@@ -2382,7 +2350,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Pfirsich"
  },
  {
-  "dialekt": "Pflatsch",
+  "dialekt": "Pflootsch",
   "hochdeutsch": "Schimpfwort für schlampige Frau"
  },
  {
@@ -2422,11 +2390,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Ginster"
  },
  {
-  "dialekt": "päp",
-  "hochdeutsch": "ganz dicht"
- },
- {
-  "dialekt": "puldc",
+  "dialekt": "palde",
   "hochdeutsch": "behalten"
  },
  {
@@ -2462,7 +2426,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "schinden, abmühen"
  },
  {
-  "dialekt": "Raddegigl",
+  "dialekt": "Raddegiggl",
   "hochdeutsch": "schlechter Schnaps"
  },
  {
@@ -2470,23 +2434,23 @@ const WOERTERBUCH = [
   "hochdeutsch": "Gerät zum Heidelbeeren sammeln"
  },
  {
-  "dialekt": "Riwe",
-  "hochdeutsch": "ne en,"
+  "dialekt": "Riffe",
+  "hochdeutsch": "Raureif"
  },
  {
   "dialekt": "rawose",
   "hochdeutsch": "toben, herumtollen"
  },
  {
-  "dialekt": "redur",
+  "dialekt": "reduur",
   "hochdeutsch": "zurück (retour)"
  },
  {
-  "dialekt": "raille",
-  "hochdeutsch": "ein Rad vor sich herrollen lassen oder: selbst schnell gehen, wenn man in Eile ist"
+  "dialekt": "ra-ille",
+  "hochdeutsch": "1.ein Rad vor sich herrollen lassen 2.selbst schnell gehen"
  },
  {
-  "dialekt": "Raije",
+  "dialekt": "Raije, Rägge",
   "hochdeutsch": "Regen"
  },
  {
@@ -2506,12 +2470,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "nach der Weinlese die noch hängen-gebliebenen Trauben suchen"
  },
  {
-  "dialekt": "Reviser",
-  "hochdeutsch": "Revisor (Buchprüfer)"
- },
- {
   "dialekt": "Ring",
-  "hochdeutsch": "Rhein, Ring"
+  "hochdeutsch": "Rhein"
  },
  {
   "dialekt": "Rhingschnog",
@@ -2534,10 +2494,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "reiben"
  },
  {
-  "dialekt": "Riffe",
-  "hochdeutsch": "Raureif"
- },
- {
   "dialekt": "rii-ere",
   "hochdeutsch": "hacken"
  },
@@ -2546,7 +2502,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "ein großes Stück"
  },
  {
-  "dialekt": "Ronzer",
+  "dialekt": "Ronze",
   "hochdeutsch": "Bauch"
  },
  {
@@ -2574,7 +2530,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "herum"
  },
  {
-  "dialekt": "rumm-dreble",
+  "dialekt": "rumm-drebble",
   "hochdeutsch": "ungeduldig sein, nicht still stehen können"
  },
  {
@@ -2582,7 +2538,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "arbeiten, suchen, ordnen"
  },
  {
-  "dialekt": "rumm-schääse",
+  "dialekt": "rumm-scheese",
   "hochdeutsch": "viel unterwegs sein mit dem Fahrzeug"
  },
  {
@@ -2595,7 +2551,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "rumrii-ere",
-  "hochdeutsch": "rültren mit dent Kochlöffel"
+  "hochdeutsch": "rühren mit dem Kochlöffel"
  },
  {
   "dialekt": "Ri-eb",
@@ -2606,7 +2562,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Rausch"
  },
  {
-  "dialekt": "Rutznas",
+  "dialekt": "Rutznoos'",
   "hochdeutsch": "Nasenschleim"
  },
  {
@@ -2642,16 +2598,16 @@ const WOERTERBUCH = [
   "hochdeutsch": "Taschentuch"
  },
  {
-  "dialekt": "Säich",
+  "dialekt": "Säich, Soaich",
   "hochdeutsch": "Gülle"
  },
  {
-  "dialekt": "Säichbrie",
-  "hochdeutsch": "1.Gülle 2.schlecht schmeckendes Getränk"
+  "dialekt": "Säichbrie, Soaichbriie",
+  "hochdeutsch": "1. Gülle 2. schlecht schmeckendes Getränk"
  },
  {
-  "dialekt": "säiche",
-  "hochdeutsch": "stark regnen oder: Wasser lassen (urinieren)"
+  "dialekt": "säiche, soaiche",
+  "hochdeutsch": "1. stark regnen 2.Wasser lassen (urinieren)"
  },
  {
   "dialekt": "sakramoschd",
@@ -2715,7 +2671,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "schnarmüle",
-  "hochdeutsch": "extrem sparen („Wenn man sich nur das Nötigste leisten kannn\")"
+  "hochdeutsch": "extrem sparen („Wenn man sich nur das Nötigste leisten kann“)"
  },
  {
   "dialekt": "schnipfle",
@@ -2787,7 +2743,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "schwong-ge",
-  "hochdeutsch": "spülen leichter Rausch"
+  "hochdeutsch": "leichter Rausch"
  },
  {
   "dialekt": "schwonze",
@@ -2910,7 +2866,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "traurig"
  },
  {
-  "dialekt": "ufenonder",
+  "dialekt": "uffenonder, uffenonner",
   "hochdeutsch": "aufeinander"
  },
  {
@@ -2922,7 +2878,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Öhmd, zweite Heuernte"
  },
  {
-  "dialekt": "ufrmüpfig",
+  "dialekt": "ufmüpfi",
   "hochdeutsch": "aufmüpfig"
  },
  {
@@ -2995,7 +2951,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "uuliedi",
-  "hochdeutsch": "lästig,unangenehm"
+  "hochdeutsch": "lästig, unangenehm"
  },
  {
   "dialekt": "verleid, verdleid",
@@ -3019,7 +2975,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "va'zehle",
-  "hochdeutsch": "1. erzählen 2, falsch zählen"
+  "hochdeutsch": "1. erzählen 2. falsch zählen"
  },
  {
   "dialekt": "verdrebblt",
@@ -3043,10 +2999,10 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "vorne-no",
-  "hochdeutsch": "vom dran"
+  "hochdeutsch": "vorne dran"
  },
  {
-  "dialekt": "Wöuu,v",
+  "dialekt": "Wöuuw",
   "hochdeutsch": "Waage"
  },
  {
@@ -3075,7 +3031,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "wissawie",
-  "hochdeutsch": "gegenüber (vis-a-,is)"
+  "hochdeutsch": "gegenüber (vis-a-vis)"
  },
  {
   "dialekt": "Wissbaam",
@@ -3259,7 +3215,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "zwazli",
-  "hochdeutsch": "unruhig,zappelig"
+  "hochdeutsch": "unruhig, zappelig"
  },
  {
   "dialekt": "verschachere",
@@ -3298,7 +3254,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "nicht wahr, erfunden und erlogen"
  },
  {
-  "dialekt": "versaichd",
+  "dialekt": "versaichd, versoaicht",
   "hochdeutsch": "die Hosen voll mit Dickes (Urin + Stuhl)"
  },
  {
@@ -3314,7 +3270,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "zerzaust"
  },
  {
-  "dialekt": "hereno",
+  "dialekt": "herre-noh",
   "hochdeutsch": "hin und her"
  },
  {
@@ -3367,11 +3323,11 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Hagotzack",
-  "hochdeutsch": "Herrgott,Sakrament,Nochemol"
+  "hochdeutsch": "Herrgott, Sakrament, Nochemol"
  },
  {
   "dialekt": "dipfelesglich",
-  "hochdeutsch": "identisch"
+  "hochdeutsch": "identisch, koinzident"
  },
  {
   "dialekt": "nebbeznu's gonge",
@@ -3399,7 +3355,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "mudere (er mudert ä bissel)",
-  "hochdeutsch": "erkältet sein / er laboriert an einer leichten Erkältung"
+  "hochdeutsch": "erkältet sein / er laboriert an einer leichten Erkältung (Männergrippe)"
  },
  {
   "dialekt": "ebbes onners",
@@ -3475,7 +3431,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Hondhebetz",
-  "hochdeutsch": "1.Griff  2.Handlauf am Geländer"
+  "hochdeutsch": "1. Griff 2. Handlauf am Geländer"
  },
  {
   "dialekt": "allefurzlong",
@@ -3495,7 +3451,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Awwa!",
-  "hochdeutsch": "1. Achwas, hör bloß auf! Das gibt es doch nicht!  2.Natürlich nicht!"
+  "hochdeutsch": "1. Achwas, hör bloß auf! Das gibt es doch nicht! 2. Natürlich nicht!"
  },
  {
   "dialekt": "Ibbergongsjäggel",
@@ -3694,10 +3650,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "Beule"
  },
  {
-  "dialekt": "Gluggser",
-  "hochdeutsch": "Schluckauf"
- },
- {
   "dialekt": "Homme",
   "hochdeutsch": "Hügel"
  },
@@ -3750,7 +3702,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Gehweg (frz.: Trottoir)"
  },
  {
-  "dialekt": "Tschoobe",
+  "dialekt": "Tschoobes",
   "hochdeutsch": "Jacke, Kittel, Mantel"
  },
  {
@@ -3862,10 +3814,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "letztes Jahr"
  },
  {
-  "dialekt": "hogge",
-  "hochdeutsch": "sitzen"
- },
- {
   "dialekt": "Kusseng",
   "hochdeutsch": "Cousin"
  },
@@ -3880,10 +3828,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "Muggedatscher",
   "hochdeutsch": "Fliegenklatsche"
- },
- {
-  "dialekt": "malaad",
-  "hochdeutsch": "krank"
  },
  {
   "dialekt": "Noobett!",
@@ -4015,7 +3959,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Streffer",
-  "hochdeutsch": "1. Streif-Kratzer  2. Strafzettel"
+  "hochdeutsch": "1. Streif-Kratzer 2. Strafzettel"
  },
  {
   "dialekt": "Schnoogeloch",
@@ -4040,10 +3984,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "Brotesoß'",
   "hochdeutsch": "wichtigste Essenszutat"
- },
- {
-  "dialekt": "Hunni",
-  "hochdeutsch": "Honig"
  },
  {
   "dialekt": "Hunnimugge",
@@ -4262,7 +4202,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "1. herunterpurzeln 2. Baumobst ernten"
  },
  {
-  "dialekt": "Suuribbel , Süüriwwel",
+  "dialekt": "Suuribbel, Süüriwwel",
   "hochdeutsch": "säuerlicher Most, qualitativ nicht ganz aus dem oberen Regalfach"
  },
  {
@@ -4306,7 +4246,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "1. sich ärgern („dess fuchst mi jetz doch!“) 2. Münzspiel an der Hasuwand & Boden"
  },
  {
-  "dialekt": "uhuuses, do worz pfuuse",
+  "dialekt": "ujuuses, do worz pfuuse",
   "hochdeutsch": "Eieiei, das wird noch Ärger geben"
  },
  {
@@ -4406,7 +4346,7 @@ const WOERTERBUCH = [
   "hochdeutsch": "Milchsammelstelle"
  },
  {
-  "dialekt": "wie ä g'senkte Sau",
+  "dialekt": "wie ä g'sengte Sau",
   "hochdeutsch": "sehr schnell, Raser"
  },
  {
@@ -4423,7 +4363,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Noog'schwischderkuhkälbl",
-  "hochdeutsch": "Umschreibung einer Person mit sehr komplexen Verwandschaftsverhältnisse"
+  "hochdeutsch": "Umschreibung einer Person mit sehr komplexen Verwandtschaftsverhältnisse"
  },
  {
   "dialekt": "leggmi om hemm",
@@ -4470,20 +4410,12 @@ const WOERTERBUCH = [
   "hochdeutsch": "andauernd, jeden Tag"
  },
  {
-  "dialekt": "ebber",
-  "hochdeutsch": "jemand"
- },
- {
   "dialekt": "nirnedz",
   "hochdeutsch": "nirgendwo"
  },
  {
   "dialekt": "wungerfitzi, wunnerfitzi",
   "hochdeutsch": "neugierig"
- },
- {
-  "dialekt": "Muggedatscher",
-  "hochdeutsch": "Fliegenklatsche"
  },
  {
   "dialekt": "Hosseschisser",
@@ -4562,10 +4494,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "genieren"
  },
  {
-  "dialekt": "Gudderle",
-  "hochdeutsch": "kleiner Kanister"
- },
- {
   "dialekt": "Mädelschmegger",
   "hochdeutsch": "Mädchenschwärmer"
  },
@@ -4614,8 +4542,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "Arroganz"
  },
  {
-  "dialekt": "Acherenemer",
-  "hochdeutsch": "Einwohner von Achern"
+  "dialekt": "Acherenermerer",
+  "hochdeutsch": "Einwohner von Achern (verhaspelt)"
  },
  {
   "dialekt": "Balles",
@@ -4803,7 +4731,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "schlenze",
-  "hochdeutsch": "1.etwas aufreißen 2.schlendern"
+  "hochdeutsch": "1. etwas aufreißen 2. schlendern"
  },
  {
   "dialekt": "schlengere",
@@ -4875,11 +4803,7 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Brodmehlkuche",
-  "hochdeutsch": "Artverwanter vom Flammkuchen, oft mit Kümmel"
- },
- {
-  "dialekt": "Pläsier",
-  "hochdeutsch": "Freude"
+  "hochdeutsch": "Artverwandter vom Flammkuchen, oft mit Kümmel"
  },
  {
   "dialekt": "Pfloodsch",
@@ -4918,12 +4842,8 @@ const WOERTERBUCH = [
   "hochdeutsch": "hüpfen"
  },
  {
-  "dialekt": "g'scheit, g'steigt",
-  "hochdeutsch": "ersteigert, 321... meins!"
- },
- {
-  "dialekt": "Dissl",
-  "hochdeutsch": "Deichsel"
+  "dialekt": "g'schdeit",
+  "hochdeutsch": "ersteigert > 321... meins!"
  },
  {
   "dialekt": "drille",
@@ -4962,10 +4882,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "Tannenreißig"
  },
  {
-  "dialekt": "dichsle",
-  "hochdeutsch": "steuern, lenken"
- },
- {
   "dialekt": "Bubbescheeß",
   "hochdeutsch": "Puppenwagen"
  },
@@ -4988,10 +4904,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "ich brichd",
   "hochdeutsch": "ich bräuchte"
- },
- {
-  "dialekt": "Bosse mache",
-  "hochdeutsch": "Dummheiten machen"
  },
  {
   "dialekt": "Bogsgichder",
@@ -5026,10 +4938,6 @@ const WOERTERBUCH = [
   "hochdeutsch": "pflügen"
  },
  {
-  "dialekt": "zemble",
-  "hochdeutsch": "streiten"
- },
- {
   "dialekt": "Wackes",
   "hochdeutsch": "großer Stein"
  },
@@ -5040,10 +4948,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "Wochedelbl",
   "hochdeutsch": "Mumps"
- },
- {
-  "dialekt": "Wurb",
-  "hochdeutsch": "Sensegriff"
  },
  {
   "dialekt": "Wißwing",
@@ -5068,10 +4972,6 @@ const WOERTERBUCH = [
  {
   "dialekt": "verblembere",
   "hochdeutsch": "vergeuden"
- },
- {
-  "dialekt": "verhutzlt",
-  "hochdeutsch": "ausgetrocknet"
  },
  {
   "dialekt": "verläbbere",
@@ -5135,10 +5035,1642 @@ const WOERTERBUCH = [
  },
  {
   "dialekt": "Hau hunge",
-  "hochdeutsch": "Ermahnung zum still sein"
+  "hochdeutsch": "Ermahnung zum still sein (nott isch d'Hau hunge!)"
  },
  {
   "dialekt": "gebrennte Mehlsupp'",
   "hochdeutsch": "Armenessen (wirklich arm)"
+ },
+ {
+  "dialekt": "heggerisch",
+  "hochdeutsch": "genervt, ärgerlich, ungeduldig (kommt von Friedrich Hecker, Anführer in der Badischen Revolution)"
+ },
+ {
+  "dialekt": "machmol s'groß' Licht o'",
+  "hochdeutsch": "Die Deckenbeleuchtung einschalten"
+ },
+ {
+  "dialekt": "Buurekirwe",
+  "hochdeutsch": "Stilistisch „wilde“, nicht passende Kombination (Deko, Kleidung,…)"
+ },
+ {
+  "dialekt": "Matthä om Ledschde",
+  "hochdeutsch": "aussichtslose wirtschaftliche Situation"
+ },
+ {
+  "dialekt": "s'Grimme",
+  "hochdeutsch": "Bauchschmerzen"
+ },
+ {
+  "dialekt": "in da Sailer häng'ge",
+  "hochdeutsch": "Traurigkeit empfinden"
+ },
+ {
+  "dialekt": "d'Schwermut",
+  "hochdeutsch": "heute: Depression"
+ },
+ {
+  "dialekt": "d'Schwindsuucht",
+  "hochdeutsch": "1. Tuberkulose 2. antriebsloser & apathischer Zustand"
+ },
+ {
+  "dialekt": "Irus / Schilling",
+  "hochdeutsch": "Einachser, landwirtschaftliches Fahrzeug"
+ },
+ {
+  "dialekt": "ins Schnurre gieh'",
+  "hochdeutsch": "An Fastnacht zum Schnurren gehen"
+ },
+ {
+  "dialekt": "wie s'Kätzl om Buch",
+  "hochdeutsch": "„als ob man das Kätzchen am Bauch krault“: etwas Wohltuendes, Angenehmes (Gutes Essen, Kompliment, nach langem Arbeitstag…)"
+ },
+ {
+  "dialekt": "raubauzi",
+  "hochdeutsch": "harter, mühsam zu kauender (Endivie-)Salat"
+ },
+ {
+  "dialekt": "do stimmt's doch daheim schu nimm'",
+  "hochdeutsch": "da fehlt komplett die „gute Kunderstube“ (Erziehung, gutes Betragen)"
+ },
+ {
+  "dialekt": "konsch' mol d'Gosch halde jetzerd?",
+  "hochdeutsch": "Kannst Du bitte endlich mal still sein?"
+ },
+ {
+  "dialekt": "Salli!",
+  "hochdeutsch": "Hallo, schön Dich zu sehen, wie geht es Dir?"
+ },
+ {
+  "dialekt": "Taak!",
+  "hochdeutsch": "Schönen guten Tag!"
+ },
+ {
+  "dialekt": "Moorje!",
+  "hochdeutsch": "Gott zum Grusse und einen guten Morgen!"
+ },
+ {
+  "dialekt": "(nott abber) Adjee Hut!",
+  "hochdeutsch": "abwinkend: dann kannst Du es vergessen"
+ },
+ {
+  "dialekt": "Gudnaacht",
+  "hochdeutsch": "Gute Nacht!"
+ },
+ {
+  "dialekt": "nodd hald nitt!",
+  "hochdeutsch": "Dann eben nicht"
+ },
+ {
+  "dialekt": "Leggmi'omKabbg'schisse",
+  "hochdeutsch": "ördinäre Version für: Heieiei..!"
+ },
+ {
+  "dialekt": "In d'Schissgass' komme",
+  "hochdeutsch": "Schwierigkeiten bekommen"
+ },
+ {
+  "dialekt": "uusg'riichd werre",
+  "hochdeutsch": "Kannst ihm/ihr ausrichten, dass…"
+ },
+ {
+  "dialekt": "uff'm Schnäpperle hocke",
+  "hochdeutsch": "ganz knapp, am vorderen Ende der Sitzfläche sitzen"
+ },
+ {
+  "dialekt": "Der hat anoch kei Besse' kabbudd'g'fegt",
+  "hochdeutsch": "Ein Mann, der sich vor der Arbeit drückt"
+ },
+ {
+  "dialekt": "ä gnizz' Mensch",
+  "hochdeutsch": "Frau, Mädchen, entweder faul oder durchtrieben"
+ },
+ {
+  "dialekt": "i kennd' grad Lumbe kozze",
+  "hochdeutsch": "enttäuscht und wütend sein"
+ },
+ {
+  "dialekt": "fahre wie ä g'sengte Sau",
+  "hochdeutsch": "rasen"
+ },
+ {
+  "dialekt": "nodd abber ab ins Guschee!",
+  "hochdeutsch": "dann aber schnell ab ins Bett!"
+ },
+ {
+  "dialekt": "onnfirsich",
+  "hochdeutsch": "an und für sich"
+ },
+ {
+  "dialekt": "desledschd",
+  "hochdeutsch": "vor kurzem"
+ },
+ {
+  "dialekt": "woischwie'i'mein",
+  "hochdeutsch": "unnötges Füllwort ohne Sinn und Verstand"
+ },
+ {
+  "dialekt": "wemm g'heersch Du?",
+  "hochdeutsch": "Wer sind deine Eltern?"
+ },
+ {
+  "dialekt": "ingbreche",
+  "hochdeutsch": "einbrechen"
+ },
+ {
+  "dialekt": "ä g'mähgde Madd",
+  "hochdeutsch": "eine sog. „gemähte Wiese“ (>> Heimspiel, mit links)"
+ },
+ {
+  "dialekt": "Schwoobeseggl",
+  "hochdeutsch": "ganz schlimme Beleidigung - wünscht man wirklich Niemandem"
+ },
+ {
+  "dialekt": "Trottwarmaidel",
+  "hochdeutsch": "Dirne"
+ },
+ {
+  "dialekt": "Haagsaicher",
+  "hochdeutsch": "Schimpfwort, tendenziell für Lehrer"
+ },
+ {
+  "dialekt": "o'ziege, o'zieje",
+  "hochdeutsch": "anziehen"
+ },
+ {
+  "dialekt": "Schruuwezieger, Schruuweziejer",
+  "hochdeutsch": "Schraubendreher"
+ },
+ {
+  "dialekt": "uusschlenkere",
+  "hochdeutsch": "ausschütteln"
+ },
+ {
+  "dialekt": "Buurehooge",
+  "hochdeutsch": "Anhängerkupplung am PKW"
+ },
+ {
+  "dialekt": "Krutzebibbelefasenacht",
+  "hochdeutsch": "halb verniedlichender Fluch"
+ },
+ {
+  "dialekt": "wißle",
+  "hochdeutsch": "weißeln, weiß anstreichen"
+ },
+ {
+  "dialekt": "glichli",
+  "hochdeutsch": "identisch"
+ },
+ {
+  "dialekt": "ebbs Klaans kriege / krieje",
+  "hochdeutsch": "schwanger sein"
+ },
+ {
+  "dialekt": "Zuggerwadd'",
+  "hochdeutsch": "Zuckerwatte"
+ },
+ {
+  "dialekt": "wadde",
+  "hochdeutsch": "waten, gehen"
+ },
+ {
+  "dialekt": "d'r Homme na'wadde",
+  "hochdeutsch": "den Hügel hinunterlaufen"
+ },
+ {
+  "dialekt": "d'r Baam nuff'kraddle",
+  "hochdeutsch": "den Baum hochklettern"
+ },
+ {
+  "dialekt": "dabbe",
+  "hochdeutsch": "gehen"
+ },
+ {
+  "dialekt": "d'Zitt dodschla'",
+  "hochdeutsch": "die Zeit totschlagen"
+ },
+ {
+  "dialekt": "Gäleriewe",
+  "hochdeutsch": "Karotten, Möhren"
+ },
+ {
+  "dialekt": "Kirschdeplotzer, Griessplotz",
+  "hochdeutsch": "Kirschkuchen"
+ },
+ {
+  "dialekt": "Luffballoo",
+  "hochdeutsch": "Luftballon"
+ },
+ {
+  "dialekt": "Klinglbiddl",
+  "hochdeutsch": "Klingelbeutel"
+ },
+ {
+  "dialekt": "Häxebässe Offeloch",
+  "hochdeutsch": "Auszählreim"
+ },
+ {
+  "dialekt": "Saläädl",
+  "hochdeutsch": "kleine Portion Salat"
+ },
+ {
+  "dialekt": "Kardeiserklees",
+  "hochdeutsch": "Kartheußerklöße, Armer Ritter"
+ },
+ {
+  "dialekt": "Räppskischd",
+  "hochdeutsch": "altes kleppriges Auto"
+ },
+ {
+  "dialekt": "plotzelosse",
+  "hochdeutsch": "fallen lassen"
+ },
+ {
+  "dialekt": "Spächele",
+  "hochdeutsch": "1. Anfeuerholz 2. dürrer Mensch"
+ },
+ {
+  "dialekt": "Nommesdaa",
+  "hochdeutsch": "Namenstag"
+ },
+ {
+  "dialekt": "do schdaibt's bees'",
+  "hochdeutsch": "da liegt vieles im Argen"
+ },
+ {
+  "dialekt": "Zoahraffl",
+  "hochdeutsch": "Person mit einer Zahnlücke"
+ },
+ {
+  "dialekt": "hi'ene Gwäxhuus'schieb",
+  "hochdeutsch": "kaputte Gewächshausfensterscheibe"
+ },
+ {
+  "dialekt": "roaidle, durchg'roaidlt",
+  "hochdeutsch": "schütteln, durchschütteln"
+ },
+ {
+  "dialekt": "im Sepp sing Sogge",
+  "hochdeutsch": "Josef's Socken"
+ },
+ {
+  "dialekt": "hiie",
+  "hochdeutsch": "kaputt"
+ },
+ {
+  "dialekt": "Huugeduubl",
+  "hochdeutsch": "Volldepp"
+ },
+ {
+  "dialekt": "hän se g'iehbt",
+  "hochdeutsch": "haben sie geübt"
+ },
+ {
+  "dialekt": "s'isch schu schiie",
+  "hochdeutsch": "es ist schon schön"
+ },
+ {
+  "dialekt": "zommezehle",
+  "hochdeutsch": "addieren"
+ },
+ {
+  "dialekt": "abziege, abziehje",
+  "hochdeutsch": "subtrahieren"
+ },
+ {
+  "dialekt": "Furzwurzel",
+  "hochdeutsch": "ständig umtriebiger Mensch"
+ },
+ {
+  "dialekt": "Hondorgler",
+  "hochdeutsch": "Handharmonikaspieler"
+ },
+ {
+  "dialekt": "Schwitzer",
+  "hochdeutsch": "Schweizer Eidgenosse"
+ },
+ {
+  "dialekt": "s' Äckerle zackere",
+  "hochdeutsch": "den Acker pflügen"
+ },
+ {
+  "dialekt": "Haschee",
+  "hochdeutsch": "Hackfleischsauce zu Grumbeere, Nudle oder Spargeddi"
+ },
+ {
+  "dialekt": "Gaißhäddele",
+  "hochdeutsch": "Ziegennachwuchs"
+ },
+ {
+  "dialekt": "rätzle",
+  "hochdeutsch": "beobachten, das wachsame Auge des Feldhüters"
+ },
+ {
+  "dialekt": "schdrimmfi",
+  "hochdeutsch": "nicht barfuß, sondern mit Socken an"
+ },
+ {
+  "dialekt": "bäffzge",
+  "hochdeutsch": "granteln"
+ },
+ {
+  "dialekt": "Schisshuffe",
+  "hochdeutsch": "zum Beispiel Hundekot"
+ },
+ {
+  "dialekt": "verblämbere",
+  "hochdeutsch": "unnötig Zeit verlieren, unbedarft Geld ausgeben"
+ },
+ {
+  "dialekt": "mansche",
+  "hochdeutsch": "matschen"
+ },
+ {
+  "dialekt": "Kluftemichl",
+  "hochdeutsch": "fader Zeitgenosse ohne Courage"
+ },
+ {
+  "dialekt": "King unn Keggl",
+  "hochdeutsch": "Kind und Kegel"
+ },
+ {
+  "dialekt": "Knäckes",
+  "hochdeutsch": "kleine Junge"
+ },
+ {
+  "dialekt": "Duddele",
+  "hochdeutsch": "leichter Schwips"
+ },
+ {
+  "dialekt": "ebbes",
+  "hochdeutsch": "Universalwort für etwa und jedes"
+ },
+ {
+  "dialekt": "middelning",
+  "hochdeutsch": "mitten hinein"
+ },
+ {
+  "dialekt": "Bludde",
+  "hochdeutsch": "nicht bedecktes Hinterteil"
+ },
+ {
+  "dialekt": "Selle",
+  "hochdeutsch": "badisches Universalpronomen, abwertend für Frau"
+ },
+ {
+  "dialekt": "Schiebiddel",
+  "hochdeutsch": "schüchterner Zeitgenosse ohne Selbstbewusstsein"
+ },
+ {
+  "dialekt": "zobble",
+  "hochdeutsch": "rabiat an den Haaren ziehen"
+ },
+ {
+  "dialekt": "wussle",
+  "hochdeutsch": "wuseln"
+ },
+ {
+  "dialekt": "Baddscher",
+  "hochdeutsch": "(Teppich)-Klopfer"
+ },
+ {
+  "dialekt": "Hiffele",
+  "hochdeutsch": "kleines Häufchen"
+ },
+ {
+  "dialekt": "Miggle",
+  "hochdeutsch": "sehr kleine Fliegen"
+ },
+ {
+  "dialekt": "Häddele",
+  "hochdeutsch": "kleiner, süßer, unbeholfener Tiernachwuchs"
+ },
+ {
+  "dialekt": "binnond",
+  "hochdeutsch": "beieinander, der ist gut beieinander"
+ },
+ {
+  "dialekt": "hirnwiedi",
+  "hochdeutsch": "emotional unguter Mentalzustand"
+ },
+ {
+  "dialekt": "omusche",
+  "hochdeutsch": "anziehen"
+ },
+ {
+  "dialekt": "schäpps",
+  "hochdeutsch": "schief"
+ },
+ {
+  "dialekt": "Schbennzer",
+  "hochdeutsch": "Mode: Spencer"
+ },
+ {
+  "dialekt": "schinnond",
+  "hochdeutsch": "schüchtern"
+ },
+ {
+  "dialekt": "winsch",
+  "hochdeutsch": "schief, in sich verdreht"
+ },
+ {
+  "dialekt": "doohrgle",
+  "hochdeutsch": "torkeln"
+ },
+ {
+  "dialekt": "Gluckser",
+  "hochdeutsch": "Schluckauf"
+ },
+ {
+  "dialekt": "Gohgelles",
+  "hochdeutsch": "Blödsinn (machen)"
+ },
+ {
+  "dialekt": "Heri",
+  "hochdeutsch": "Hering"
+ },
+ {
+  "dialekt": "hoori",
+  "hochdeutsch": "haarig"
+ },
+ {
+  "dialekt": "wunnerfizzi",
+  "hochdeutsch": "neugierig"
+ },
+ {
+  "dialekt": "z'stroaich",
+  "hochdeutsch": "gut miteinander auskommen"
+ },
+ {
+  "dialekt": "Zwu",
+  "hochdeutsch": "Zwei, bei weiblichen Begriffen"
+ },
+ {
+  "dialekt": "Zwie",
+  "hochdeutsch": "Zwei, bei männlichen Begriffen"
+ },
+ {
+  "dialekt": "Firlefonz",
+  "hochdeutsch": "Blödsinn"
+ },
+ {
+  "dialekt": "gruuschdle",
+  "hochdeutsch": "suchen"
+ },
+ {
+  "dialekt": "Knipfer",
+  "hochdeutsch": "Knoten"
+ },
+ {
+  "dialekt": "wie d'ald Fasenacht",
+  "hochdeutsch": "grobe Zeitangabe für zu spät kommen"
+ },
+ {
+  "dialekt": "onn-dem",
+  "hochdeutsch": "beinahe, fast"
+ },
+ {
+  "dialekt": "schdrähle",
+  "hochdeutsch": "kämmen, bürsten"
+ },
+ {
+  "dialekt": "Schnilli",
+  "hochdeutsch": "Schal"
+ },
+ {
+  "dialekt": "Londschlämb",
+  "hochdeutsch": "ungebildete weibliche Person"
+ },
+ {
+  "dialekt": "Laitlskuh",
+  "hochdeutsch": "Leit-Kuh"
+ },
+ {
+  "dialekt": "verhebe",
+  "hochdeutsch": "halten, (zum Beispiel: Uringang, Wasserlassen)"
+ },
+ {
+  "dialekt": "uffgluuble",
+  "hochdeutsch": "Knoten auseinanderpfrimeln"
+ },
+ {
+  "dialekt": "luschort",
+  "hochdeutsch": "lauert"
+ },
+ {
+  "dialekt": "Boo-Schliddi",
+  "hochdeutsch": "Schneeräumer"
+ },
+ {
+  "dialekt": "Bluddkepf",
+  "hochdeutsch": "Dampfnudeln"
+ },
+ {
+  "dialekt": "Sackbifferle",
+  "hochdeutsch": "Schreckschußpistole"
+ },
+ {
+  "dialekt": "gralle",
+  "hochdeutsch": "perlen (Bierschaum)"
+ },
+ {
+  "dialekt": "Saichhaffe",
+  "hochdeutsch": "Nachttopf"
+ },
+ {
+  "dialekt": "verglebbert's Ei",
+  "hochdeutsch": "Rührei"
+ },
+ {
+  "dialekt": "Schnuudebutzer",
+  "hochdeutsch": "Frisör, Barbier"
+ },
+ {
+  "dialekt": "dumml di!",
+  "hochdeutsch": "beeil Dich!"
+ },
+ {
+  "dialekt": "Iss",
+  "hochdeutsch": "Eis"
+ },
+ {
+  "dialekt": "ing'g'schnappd",
+  "hochdeutsch": "1. beleidigt sein, eingeschnappt 2. Türschloß eingschnappt"
+ },
+ {
+  "dialekt": "uff'omsle",
+  "hochdeutsch": "den Geist aufgeben"
+ },
+ {
+  "dialekt": "d'r Nischl",
+  "hochdeutsch": "Kopf"
+ },
+ {
+  "dialekt": "zipfelsinni",
+  "hochdeutsch": "verzweifeln"
+ },
+ {
+  "dialekt": "Schäppsidität",
+  "hochdeutsch": "Neigungsgrad"
+ },
+ {
+  "dialekt": "hirnnussi",
+  "hochdeutsch": "sehr ambitioniert neugierig, \"journalistisch talentiert\""
+ },
+ {
+  "dialekt": "ziehge",
+  "hochdeutsch": "ziehen"
+ },
+ {
+  "dialekt": "o'ziehge",
+  "hochdeutsch": "anziehen"
+ },
+ {
+  "dialekt": "uusziehge",
+  "hochdeutsch": "ausziehen"
+ },
+ {
+  "dialekt": "ingziehge",
+  "hochdeutsch": "einziehen"
+ },
+ {
+  "dialekt": "ibberkondiddld",
+  "hochdeutsch": "arrogant"
+ },
+ {
+  "dialekt": "zitter",
+  "hochdeutsch": "seit, seither"
+ },
+ {
+  "dialekt": "u'gschiggd",
+  "hochdeutsch": "ungeschickt"
+ },
+ {
+  "dialekt": "Nei'gschmeggd(e)",
+  "hochdeutsch": "Zugezogene Person, nicht ortsansässig eingeboren"
+ },
+ {
+  "dialekt": "ibberzwerch",
+  "hochdeutsch": "zu \"drüber\", zuviel des Guten"
+ },
+ {
+  "dialekt": "Uffschnitt",
+  "hochdeutsch": "(Wurst-)Aufschnitt"
+ },
+ {
+  "dialekt": "Särwelah",
+  "hochdeutsch": "Cervelat-Wurst"
+ },
+ {
+  "dialekt": "Xundheid!",
+  "hochdeutsch": "Gesundheit!"
+ },
+ {
+  "dialekt": "giehmer fort!",
+  "hochdeutsch": "ist nicht wahr - geh von dannen!"
+ },
+ {
+  "dialekt": "Gschirr'ab'driggle",
+  "hochdeutsch": "den Abwasch abtrocknen (manuell)"
+ },
+ {
+  "dialekt": "Gwädschkuche",
+  "hochdeutsch": "Zwetschgenkuchen"
+ },
+ {
+  "dialekt": "Friehmess",
+  "hochdeutsch": "katholisch: die Frühmesse, noch vor dem Hochamt"
+ },
+ {
+  "dialekt": "Ing'dinschd'ring",
+  "hochdeutsch": "Gummiring zum Einkochen/Einmachen/Einwecken"
+ },
+ {
+  "dialekt": "ing'mache",
+  "hochdeutsch": "einwecken, einkochen"
+ },
+ {
+  "dialekt": "widd'du'd'Hudd?",
+  "hochdeutsch": "Willst Du die Haut? (beim heißen Kakao, oder Geflügel)"
+ },
+ {
+  "dialekt": "wie'd widd!",
+  "hochdeutsch": "wie Du willst!"
+ },
+ {
+  "dialekt": "Briehladschi",
+  "hochdeutsch": "Schreihals"
+ },
+ {
+  "dialekt": "Feschdladschi",
+  "hochdeutsch": "Festgänger > Original, das auf keinem Fest fehlen darf"
+ },
+ {
+  "dialekt": "Schdongebuhne",
+  "hochdeutsch": "Grüne Bohnen"
+ },
+ {
+  "dialekt": "nebezznoh",
+  "hochdeutsch": "nebendran, daneben"
+ },
+ {
+  "dialekt": "Neschdel",
+  "hochdeutsch": "Schnürsenkel"
+ },
+ {
+  "dialekt": "Saichbliehmel",
+  "hochdeutsch": "Löwenzahn"
+ },
+ {
+  "dialekt": "Mischlachbumb",
+  "hochdeutsch": "Jauchepumpe"
+ },
+ {
+  "dialekt": "Duhneddguud",
+  "hochdeutsch": "Tunichtgut"
+ },
+ {
+  "dialekt": "Schierhooge",
+  "hochdeutsch": "Schürhaken (Feuerstelle)"
+ },
+ {
+  "dialekt": "Blaschdig'gugg",
+  "hochdeutsch": "Plastiktüte"
+ },
+ {
+  "dialekt": "zommelähse",
+  "hochdeutsch": "einsammeln"
+ },
+ {
+  "dialekt": "z'lidderli",
+  "hochdeutsch": "unfähig, faul"
+ },
+ {
+  "dialekt": "sodde dädi",
+  "hochdeutsch": "ich sollte mal"
+ },
+ {
+  "dialekt": "ringeri",
+  "hochdeutsch": "wenn die Kuh \"läufig\" ist"
+ },
+ {
+  "dialekt": "Nägere",
+  "hochdeutsch": "Näherin"
+ },
+ {
+  "dialekt": "Schluri",
+  "hochdeutsch": "durchtriebener Zeitgenosse"
+ },
+ {
+  "dialekt": "g'sodde",
+  "hochdeutsch": "gesotten, gekocht (aber auch: \"Du bisch jo nitt gonz g'sodde!\")"
+ },
+ {
+  "dialekt": "Suhrkrudd",
+  "hochdeutsch": "Sauerkraut"
+ },
+ {
+  "dialekt": "Suhrkruttstompfer",
+  "hochdeutsch": "Sauerkrautpresse"
+ },
+ {
+  "dialekt": "Nochg'schwischderking",
+  "hochdeutsch": "Kinder der Cousine, des Cousins"
+ },
+ {
+  "dialekt": "Häffeles'wing",
+  "hochdeutsch": "Faßwein"
+ },
+ {
+  "dialekt": "Hossesaicher",
+  "hochdeutsch": "In die Hosenpinkler"
+ },
+ {
+  "dialekt": "Wasserresärwa",
+  "hochdeutsch": "Wasserreservoir der örtlichen Wasserversorgung"
+ },
+ {
+  "dialekt": "Duubestall, Duuwestall",
+  "hochdeutsch": "Taubenschlag, Hosenladen"
+ },
+ {
+  "dialekt": "Farrewaddel",
+  "hochdeutsch": "Geschlechtsteil eines Stiers"
+ },
+ {
+  "dialekt": "Däfelesbuh'",
+  "hochdeutsch": "Schilderjunge beim Festumzug"
+ },
+ {
+  "dialekt": "Schwoobeseggl",
+  "hochdeutsch": "Schimpfwort für Schwaben (\"Ostbadener\")"
+ },
+ {
+  "dialekt": "Grommboohler",
+  "hochdeutsch": "Rabauke, Unfried"
+ },
+ {
+  "dialekt": "Dagdieb",
+  "hochdeutsch": "Tagdieb, Schmalspurverbrecher, Unnützer"
+ },
+ {
+  "dialekt": "d'guud Schdubb",
+  "hochdeutsch": "Wohnzimmer"
+ },
+ {
+  "dialekt": "d'Grohsel",
+  "hochdeutsch": "Großmutter, Oma"
+ },
+ {
+  "dialekt": "spiggle",
+  "hochdeutsch": "abschreiben, abspicken, spionieren"
+ },
+ {
+  "dialekt": "Wasser'schdai",
+  "hochdeutsch": "Waschbecken, Spülbecken"
+ },
+ {
+  "dialekt": "Haffekäs'",
+  "hochdeutsch": "Rahmkäse"
+ },
+ {
+  "dialekt": "Wiebl",
+  "hochdeutsch": "Weibchen"
+ },
+ {
+  "dialekt": "Gudsel",
+  "hochdeutsch": "Bonbon"
+ },
+ {
+  "dialekt": "Rellele",
+  "hochdeutsch": "rundes Stück Holz"
+ },
+ {
+  "dialekt": "grinsi",
+  "hochdeutsch": "schlechte Ware, nicht ausreichend gebackene Weck"
+ },
+ {
+  "dialekt": "Bubbel",
+  "hochdeutsch": "Beule"
+ },
+ {
+  "dialekt": "Zohweh",
+  "hochdeutsch": "Zahnweh"
+ },
+ {
+  "dialekt": "pfupfere",
+  "hochdeutsch": "neugierig sein, sich ärgern"
+ },
+ {
+  "dialekt": "Ehdje",
+  "hochdeutsch": "Ötigheim"
+ },
+ {
+  "dialekt": "Läbberle",
+  "hochdeutsch": "Kinderspiel in Höfen gespielt"
+ },
+ {
+  "dialekt": "k'schisse'guud",
+  "hochdeutsch": "noch in einem Top-Zustand!"
+ },
+ {
+  "dialekt": "Feldhieder",
+  "hochdeutsch": "Feldhüter, \"Polizist\" der Äcker und Felder"
+ },
+ {
+  "dialekt": "Buhnestägge",
+  "hochdeutsch": "Bohnenstange"
+ },
+ {
+  "dialekt": "Diesejähger",
+  "hochdeutsch": "Düsenjäger, Kampfjet"
+ },
+ {
+  "dialekt": "Schiehle",
+  "hochdeutsch": "kleiner Schuh"
+ },
+ {
+  "dialekt": "Uukrudd",
+  "hochdeutsch": "Unkraut"
+ },
+ {
+  "dialekt": "Simeerle",
+  "hochdeutsch": "Pantoffelheld"
+ },
+ {
+  "dialekt": "Drieble, Driewwle",
+  "hochdeutsch": "Trauben"
+ },
+ {
+  "dialekt": "Muhlwerferhuffe",
+  "hochdeutsch": "Maulswurfshügel"
+ },
+ {
+  "dialekt": "Sunnischuh",
+  "hochdeutsch": "schicke Sonntagsschuhe"
+ },
+ {
+  "dialekt": "zinsle, zingsle",
+  "hochdeutsch": "zündeln"
+ },
+ {
+  "dialekt": "fladiere",
+  "hochdeutsch": "schmeicheln"
+ },
+ {
+  "dialekt": "Grumbierschnitz",
+  "hochdeutsch": "Kartoffelecke, Kartoffelstäbchen"
+ },
+ {
+  "dialekt": "Loddel",
+  "hochdeutsch": "Vagabund, Säufer, Dorfbenziner"
+ },
+ {
+  "dialekt": "Ihrle",
+  "hochdeutsch": "kleiner Zeitmesser, Ührlein"
+ },
+ {
+  "dialekt": "Zoohraffel",
+  "hochdeutsch": "Zahnlücke"
+ },
+ {
+  "dialekt": "Brodmählkuche",
+  "hochdeutsch": "Brotteig mit Schmand, artverwandt mit Flammkuchen"
+ },
+ {
+  "dialekt": "Lackschiehle",
+  "hochdeutsch": "schicke Lackschuhe"
+ },
+ {
+  "dialekt": "nixmäh!",
+  "hochdeutsch": "Ich bin jetzt satt, ich möchte keinen Nachschlag!"
+ },
+ {
+  "dialekt": "Donde",
+  "hochdeutsch": "Tante"
+ },
+ {
+  "dialekt": "Ung'gel",
+  "hochdeutsch": "Onkel"
+ },
+ {
+  "dialekt": "ä Boussage ho'",
+  "hochdeutsch": "ein Verhältnis/Geliebte(r) haben (Poussage)"
+ },
+ {
+  "dialekt": "do konsch s'Vadderunser durchbedde",
+  "hochdeutsch": "minderwertiger, äußerst dünner Stoff"
+ },
+ {
+  "dialekt": "uff d'Carresse gieh'",
+  "hochdeutsch": "Ausgehen, um jemanden kennenzulernen (prä-Tinder)"
+ },
+ {
+  "dialekt": "uff d'Rassl gieh",
+  "hochdeutsch": "Ausgehen, um es krachen zu lassen"
+ },
+ {
+  "dialekt": "Suure Riebe, Riewe",
+  "hochdeutsch": "Saure Rüben"
+ },
+ {
+  "dialekt": "Wurschdsubb",
+  "hochdeutsch": "Wurstsuppe"
+ },
+ {
+  "dialekt": "Läbberspätzle",
+  "hochdeutsch": "Leberspatzen"
+ },
+ {
+  "dialekt": "suure Nierle",
+  "hochdeutsch": "saure Nierchen"
+ },
+ {
+  "dialekt": "Schwardemaage",
+  "hochdeutsch": "Schwartenmagen"
+ },
+ {
+  "dialekt": "Suurribbel",
+  "hochdeutsch": "ziemlich saurer Apfel oder Most"
+ },
+ {
+  "dialekt": "ohewetz, ohebetz",
+  "hochdeutsch": "mittlerweile, \"man müsste langsam mal\""
+ },
+ {
+  "dialekt": "Schnupfnuudle",
+  "hochdeutsch": "Schupfnudle (aber mit \"sch-n\"!)"
+ },
+ {
+  "dialekt": "verschdruwwelt, verschdrubbelt",
+  "hochdeutsch": "zerzaust (z.B. Haare)"
+ },
+ {
+  "dialekt": "guck'sch hald…!",
+  "hochdeutsch": "sieh zu, wie Du damit klar kommst"
+ },
+ {
+  "dialekt": "o varreck!",
+  "hochdeutsch": "heieiei, zum Teufel noch eins!"
+ },
+ {
+  "dialekt": "varreck'sch doch grad im Schadde",
+  "hochdeutsch": "Achwas, glaubst Du nicht…!"
+ },
+ {
+  "dialekt": "ewwene/ebbene siwezich",
+  "hochdeutsch": "ungefähr siebzig"
+ },
+ {
+  "dialekt": "alle Fürzlong",
+  "hochdeutsch": "andauernd"
+ },
+ {
+  "dialekt": "in der Sunn gebagge/gebache",
+  "hochdeutsch": "nicht ausreichend gebackene Weck/Senmel"
+ },
+ {
+  "dialekt": "dunnerweddel",
+  "hochdeutsch": "Donnerwetter!"
+ },
+ {
+  "dialekt": "giehn in d'hö!",
+  "hochdeutsch": "steht auf!"
+ },
+ {
+  "dialekt": "gloffe",
+  "hochdeutsch": "gelaufen"
+ },
+ {
+  "dialekt": "lehnmer ä Mark!",
+  "hochdeutsch": "Donnerwetter, das schlägt dem Fass den Boden aus!"
+ },
+ {
+  "dialekt": "Summerzitt",
+  "hochdeutsch": "Sommerszeit, Sommer"
+ },
+ {
+  "dialekt": "dess nemmd mi wunger/wunner",
+  "hochdeutsch": "das wundert mich jetzt aber schon"
+ },
+ {
+  "dialekt": "Vegg'l",
+  "hochdeutsch": "Vögel"
+ },
+ {
+  "dialekt": "Ärwet, Ärbet",
+  "hochdeutsch": "Arbeit"
+ },
+ {
+  "dialekt": "in d'r Gruune",
+  "hochdeutsch": "im Gasthaus zur Krone"
+ },
+ {
+  "dialekt": "Verdailerle",
+  "hochdeutsch": "Schnaps aller Art"
+ },
+ {
+  "dialekt": "Wiikrug",
+  "hochdeutsch": "Weinkrug"
+ },
+ {
+  "dialekt": "zwische finschder un sieh'sch mi nidd",
+  "hochdeutsch": "stockdunkel"
+ },
+ {
+  "dialekt": "nidd vum zwölfe bis's litt",
+  "hochdeutsch": "sehr kurzer (!) Zeitabstand zwischen 12 Uhr bis zum Mittagsläuten"
+ },
+ {
+  "dialekt": "Donk'schie",
+  "hochdeutsch": "Dankeschön"
+ },
+ {
+  "dialekt": "omme schiene Da",
+  "hochdeutsch": "eines Tages"
+ },
+ {
+  "dialekt": "wenni dess gwisst hädd",
+  "hochdeutsch": "wenn ich das gewusst hätte"
+ },
+ {
+  "dialekt": "Joo, om Arsch hinge!",
+  "hochdeutsch": "Ja, von wegen!"
+ },
+ {
+  "dialekt": "g'hobbst wie g'schbrunge",
+  "hochdeutsch": "grad völlig egal"
+ },
+ {
+  "dialekt": "do geht mer s'Mässer im Sagg uff",
+  "hochdeutsch": "das bringt mich aus der Fassung"
+ },
+ {
+  "dialekt": "schwätz oder schiss' Buschtabe",
+  "hochdeutsch": "Rede mit mir oder schreibe es in Worten, (per körperlichen Ausscheidungen)"
+ },
+ {
+  "dialekt": "der hoggd mä ford",
+  "hochdeutsch": "er ist immer irgendwo unterwegs"
+ },
+ {
+  "dialekt": "hänn di kei Neschd?",
+  "hochdeutsch": "haben die kein Zuhause?"
+ },
+ {
+  "dialekt": "sibzee",
+  "hochdeutsch": "siebzehn"
+ },
+ {
+  "dialekt": "achzee",
+  "hochdeutsch": "achtzehn"
+ },
+ {
+  "dialekt": "wulewuu der Ronze voll?",
+  "hochdeutsch": "Willst Du Ärger?!"
+ },
+ {
+  "dialekt": "Iseboo",
+  "hochdeutsch": "Zug, Eisenbahn"
+ },
+ {
+  "dialekt": "wenn d'Katz ä Ross wär kindsch der Baam nuffritte",
+  "hochdeutsch": "wenn das Wörtchen \"wenn\" nicht wär"
+ },
+ {
+  "dialekt": "lieber ä Wonn voll Flee hiede wie ä Härd Maidle",
+  "hochdeutsch": "lieber Flöhe hüten als auf ein paar wilde Mädchen aufpassen"
+ },
+ {
+  "dialekt": "in d'r Not esstmer d'Wursch au uhne Brot",
+  "hochdeutsch": "In der Not isst man Wurst auch ohne Brot"
+ },
+ {
+  "dialekt": "doderfir ischmer's z'schaad",
+  "hochdeutsch": "Dafür ist es mir zu schade"
+ },
+ {
+  "dialekt": "Grieene Dunschdi(g)",
+  "hochdeutsch": "Gründonnerstag"
+ },
+ {
+  "dialekt": "ä fuule Uusred",
+  "hochdeutsch": "eine faule Ausrede"
+ },
+ {
+  "dialekt": "ane Dubag",
+  "hochdeutsch": "Anno Dazumals"
+ },
+ {
+  "dialekt": "än rächter Kerl hat ä Mässer im Sagg",
+  "hochdeutsch": "Ein richtiger Kerl hat immer ein Taschenmesser dabei"
+ },
+ {
+  "dialekt": "bliibe losse / bliibe luu",
+  "hochdeutsch": "bleiben lassen"
+ },
+ {
+  "dialekt": "ehnder än Furz verhebe wie s'Muul halde",
+  "hochdeutsch": "Er/Sie kann nichts für sich behalten"
+ },
+ {
+  "dialekt": "bisch om Kalender mache?",
+  "hochdeutsch": "Sitzt Du noch lange auf dem Klo?"
+ },
+ {
+  "dialekt": "wodde dädi schu, aber derfe du i nidd!",
+  "hochdeutsch": "Wollen tu ich, darf aber nicht!"
+ },
+ {
+  "dialekt": "i kinnd grad blärre",
+  "hochdeutsch": "mir ist zum Heulen zumute"
+ },
+ {
+  "dialekt": "Ning'g'schmeggde(r)",
+  "hochdeutsch": "Zugezogene(r), Einheimische(r)"
+ },
+ {
+  "dialekt": "blärr nidd rum…!",
+  "hochdeutsch": "heul nicht!"
+ },
+ {
+  "dialekt": "fuffzee, fuchzee",
+  "hochdeutsch": "fünfzehn"
+ },
+ {
+  "dialekt": "uff d'Hee nuff",
+  "hochdeutsch": "auf die Schwarzwaldhostrasse pilgern"
+ },
+ {
+  "dialekt": "gieh mol näger noo",
+  "hochdeutsch": "geh mal näher ran"
+ },
+ {
+  "dialekt": "d'Labb verbrennd",
+  "hochdeutsch": "den Mund verbrennen"
+ },
+ {
+  "dialekt": "drissig",
+  "hochdeutsch": "dreißig"
+ },
+ {
+  "dialekt": "iwwerdrissi",
+  "hochdeutsch": "überdrüssig"
+ },
+ {
+  "dialekt": "s'ledschd Mool",
+  "hochdeutsch": "das letzte Mal"
+ },
+ {
+  "dialekt": "abbuzze",
+  "hochdeutsch": "abwischen"
+ },
+ {
+  "dialekt": "wenn d'r Buggel än Buch wär",
+  "hochdeutsch": "wenn der Rücken auch noch Platz fürs gute Essen hätte"
+ },
+ {
+  "dialekt": "kommt d'Brie diierer wie d'Brogge",
+  "hochdeutsch": "wenn das Drumrum teurer ist als das Wesentliche"
+ },
+ {
+  "dialekt": "komm'sch widder heim, wie'd fortgonge bisch",
+  "hochdeutsch": "werd mir ja nicht schwanger"
+ },
+ {
+  "dialekt": "bliebd nidd im Kiddel häng'ge",
+  "hochdeutsch": "geht einem doch sehr nah"
+ },
+ {
+  "dialekt": "Unn wie? - Halwer hie!",
+  "hochdeutsch": "gegenseitige Begrüßung"
+ },
+ {
+  "dialekt": "ränne davu wie'd Säu vum Trog",
+  "hochdeutsch": "etwas vergessen, aufzuräumen"
+ },
+ {
+  "dialekt": "Die blärrt wegge jedem Haffekäs",
+  "hochdeutsch": "so eine Heulsuse"
+ },
+ {
+  "dialekt": "die Biiere sinn gschiddelt…",
+  "hochdeutsch": "jetzt ist es zu spät (die Birnen sind schon geerntet (geschüttelt))"
+ },
+ {
+  "dialekt": "der Miies gepfiffe",
+  "hochdeutsch": "das ist nicht der Rede wert"
+ },
+ {
+  "dialekt": "do bisst kei Muus kei Faade nidd ab",
+  "hochdeutsch": "da beißt die Maus keinen Faden ab"
+ },
+ {
+  "dialekt": "d'r Katz on'd Schelle g'longd",
+  "hochdeutsch": "mir ist was Dummes passiert"
+ },
+ {
+  "dialekt": "mäh wie gnuu!",
+  "hochdeutsch": "mehr als genug"
+ },
+ {
+  "dialekt": "dess isch vorne hinge wi heecher",
+  "hochdeutsch": "das passt doch nicht! (\"vorne hinten wie höher\")"
+ },
+ {
+  "dialekt": "Lumbegrodd",
+  "hochdeutsch": "ungepflegtes, geschwätziges Mädchen"
+ },
+ {
+  "dialekt": "lieber Schieber!",
+  "hochdeutsch": "Achherrjeminee!"
+ },
+ {
+  "dialekt": "Hakulanum!",
+  "hochdeutsch": "anderes Wirt für: Fixe-nochemol!"
+ },
+ {
+  "dialekt": "dätschmer grad g'schwind…?",
+  "hochdeutsch": "harmlose Einforderung eines meist ausufernden Gefallens"
+ },
+ {
+  "dialekt": "ing'gebildter Deig-Aff",
+  "hochdeutsch": "eingebildeter Fatzke"
+ },
+ {
+  "dialekt": "dess isch noch g'schisse gut!",
+  "hochdeutsch": "das ist noch in einem sehr gutem Zustand - zu schade zum wegwerfen"
+ },
+ {
+  "dialekt": "om Buckel kusse",
+  "hochdeutsch": "weniger wüste Variante von \"am Arsch lecken\""
+ },
+ {
+  "dialekt": "hingedrin (\"des laid hingedrin\")",
+  "hochdeutsch": "\"das liegt wohl im hinteren Zimmer\", tiefer im Haus, kann zwischen mehreren variieren"
+ },
+ {
+  "dialekt": "Schuhneschdl",
+  "hochdeutsch": "Schnürsenkel"
+ },
+ {
+  "dialekt": "ebbs Kleins",
+  "hochdeutsch": "ein Kind, Baby"
+ },
+ {
+  "dialekt": "ebber",
+  "hochdeutsch": "Jemand > iehmes"
+ },
+ {
+  "dialekt": "hatz ebbs?",
+  "hochdeutsch": "Ist das Kind krank?"
+ },
+ {
+  "dialekt": "Was hatz?",
+  "hochdeutsch": "Welche Krankheit hat das Kind?"
+ },
+ {
+  "dialekt": "der isch ebbes!",
+  "hochdeutsch": "Der hat es zu etwas gebracht"
+ },
+ {
+  "dialekt": "ding Gruuschd",
+  "hochdeutsch": "Dein Zeug"
+ },
+ {
+  "dialekt": "Wiihnaachtsbräädle",
+  "hochdeutsch": "Weihnachtsgebäck"
+ },
+ {
+  "dialekt": "Karrussellbremsere",
+  "hochdeutsch": "sehr (!) unordentlich gekleidete Frau"
+ },
+ {
+  "dialekt": "Bräädle",
+  "hochdeutsch": "Plätzchen"
+ },
+ {
+  "dialekt": "Fingerdoobse",
+  "hochdeutsch": "Fingerabdrücke (am Fenster, Glas)"
+ },
+ {
+  "dialekt": "hännse Äcker/Reebe?",
+  "hochdeutsch": "Sind sie vermögend? Haben sie Grundbesitz (Latifundien)?"
+ },
+ {
+  "dialekt": "konse melge/melige?",
+  "hochdeutsch": "Ist sie praktisch veranlagt? Kann sie melken?"
+ },
+ {
+  "dialekt": "s'wär nidd needi gwä/gsi",
+  "hochdeutsch": "das wär doch nicht nötig gewesen.."
+ },
+ {
+  "dialekt": "dess war z'liicht",
+  "hochdeutsch": "das war jetzt zu leicht (beim Rechnen z.B.)"
+ },
+ {
+  "dialekt": "Gwadraadladsche",
+  "hochdeutsch": "großes Schuhwerk"
+ },
+ {
+  "dialekt": "Friseer",
+  "hochdeutsch": "Friseur"
+ },
+ {
+  "dialekt": "Friseese",
+  "hochdeutsch": "Friseurin"
+ },
+ {
+  "dialekt": "saichts dusse?",
+  "hochdeutsch": "regnet es draußen?"
+ },
+ {
+  "dialekt": "muusch frisch mischle",
+  "hochdeutsch": "Du musst die Karten neu durchmischen"
+ },
+ {
+  "dialekt": "mach kei Firz",
+  "hochdeutsch": "red keinen Unsinn"
+ },
+ {
+  "dialekt": "ä Drägdier",
+  "hochdeutsch": "eine Drehtür"
+ },
+ {
+  "dialekt": "Lumbelieder",
+  "hochdeutsch": "nicht ganz salonfähiger Lästergesang"
+ },
+ {
+  "dialekt": "Werrschikrudd",
+  "hochdeutsch": "Wirsingkraut"
+ },
+ {
+  "dialekt": "do wäri jo scheebleed!",
+  "hochdeutsch": "Ja, bin ich denn bescheuert?"
+ },
+ {
+  "dialekt": "Epflkischd",
+  "hochdeutsch": "leichte Holzkiste"
+ },
+ {
+  "dialekt": "Grumbiersagg",
+  "hochdeutsch": "Kartoffelsack"
+ },
+ {
+  "dialekt": "Budzlumbe",
+  "hochdeutsch": "Putzlappen"
+ },
+ {
+  "dialekt": "Lugebiddel",
+  "hochdeutsch": "Lügner"
+ },
+ {
+  "dialekt": "Feetz",
+  "hochdeutsch": "ausgelassener Spaß"
+ },
+ {
+  "dialekt": "Bindel",
+  "hochdeutsch": "Paket, Bündel"
+ },
+ {
+  "dialekt": "Babbe",
+  "hochdeutsch": "Papa, Vater"
+ },
+ {
+  "dialekt": "Momme",
+  "hochdeutsch": "Mama, Mutter"
+ },
+ {
+  "dialekt": "Uugrudd jädde/ri-iehre",
+  "hochdeutsch": "Unkraut jäten"
+ },
+ {
+  "dialekt": "d'Noochrichde",
+  "hochdeutsch": "die Tagesschau"
+ },
+ {
+  "dialekt": "Konradzbläddl",
+  "hochdeutsch": "kath. Zeitschrift (Konradsblatt)"
+ },
+ {
+  "dialekt": "Rahmbläddle",
+  "hochdeutsch": "Kartoffelscheiben (&Lyoner) in Rahmsauce"
+ },
+ {
+  "dialekt": "Dombedei",
+  "hochdeutsch": "Weckmann"
+ },
+ {
+  "dialekt": "Weggle",
+  "hochdeutsch": "Brötchen, Semmeln"
+ },
+ {
+  "dialekt": "Weggmähl",
+  "hochdeutsch": "Paniermehl"
+ },
+ {
+  "dialekt": "fier zeh' Pfenni Hef'",
+  "hochdeutsch": "kleiner (Back-) Hefewürfel"
+ },
+ {
+  "dialekt": "Veschbergugg'",
+  "hochdeutsch": "Pausenbrotbeutel"
+ },
+ {
+  "dialekt": "bisch'schu g'ri-icht?",
+  "hochdeutsch": "Bist Du schon zum Fest(-Gottesdienst) angezogen?"
+ },
+ {
+  "dialekt": "uff Bische",
+  "hochdeutsch": "nach/in Rheinbischofsheim"
+ },
+ {
+  "dialekt": "Biehl",
+  "hochdeutsch": "Bühl"
+ },
+ {
+  "dialekt": "Erbse, Buhne, Linse",
+  "hochdeutsch": "bloß kei Fraa vun Sinse ;-)"
+ },
+ {
+  "dialekt": "Eberschder/e",
+  "hochdeutsch": "Hauenebersteiner Bürger/in"
+ },
+ {
+  "dialekt": "d'bugglige G'sippschaft",
+  "hochdeutsch": "die \"gerngesehene und gütige\" Verwandschaft"
+ },
+ {
+  "dialekt": "Fohne",
+  "hochdeutsch": "Alkoholgeruch"
+ },
+ {
+  "dialekt": "s'Fischdl",
+  "hochdeutsch": "kleiner Hammer (Fäustling)"
+ },
+ {
+  "dialekt": "Fierdi",
+  "hochdeutsch": "Feiertag"
+ },
+ {
+  "dialekt": "fiecht",
+  "hochdeutsch": "feucht"
+ },
+ {
+  "dialekt": "Huusgong",
+  "hochdeutsch": "Hausflur"
+ },
+ {
+  "dialekt": "Dachziggl",
+  "hochdeutsch": "Dachziegel"
+ },
+ {
+  "dialekt": "Ingfahrt",
+  "hochdeutsch": "Hofeinfahrt"
+ },
+ {
+  "dialekt": "Bässestägge",
+  "hochdeutsch": "Besenstiel"
+ },
+ {
+  "dialekt": "Dreggschuufl",
+  "hochdeutsch": "Kehrschaufel"
+ },
+ {
+  "dialekt": "käärdle",
+  "hochdeutsch": "Karten spielen"
+ },
+ {
+  "dialekt": "Jaha, nu' ebbs g'macht, ihr Kerl!",
+  "hochdeutsch": "Jawoll, immer proaktiv bleiben!"
+ },
+ {
+  "dialekt": "uff d'r fuule Hudd rumlaie",
+  "hochdeutsch": "auf der faulen Haut liegen"
+ },
+ {
+  "dialekt": "so isch reecht!",
+  "hochdeutsch": "jawoll"
+ },
+ {
+  "dialekt": "dess meini schulong!",
+  "hochdeutsch": "sag ich doch die ganze Zeit!"
+ },
+ {
+  "dialekt": "Duubenaatz",
+  "hochdeutsch": "richtiger Volldepp"
+ },
+ {
+  "dialekt": "Ingsatzkarch",
+  "hochdeutsch": "Einsatzfahrzeug (Feuerwehr, Polizei)"
+ },
+ {
+  "dialekt": "Gaardederle",
+  "hochdeutsch": "Gartentor"
+ },
+ {
+  "dialekt": "s'gidd immerä Holz zu'rer Pfiff",
+  "hochdeutsch": "die Hoffnung stirbt zuletzt"
+ },
+ {
+  "dialekt": "Poosée",
+  "hochdeutsch": "Stiefmütterchen (Zierpflanze)"
+ },
+ {
+  "dialekt": "Kabbeobett",
+  "hochdeutsch": "Prunksitzung (Fastnacht)"
+ },
+ {
+  "dialekt": "laie lu",
+  "hochdeutsch": "liegen lassen"
+ },
+ {
+  "dialekt": "herwommse",
+  "hochdeutsch": "heftig verprügeln"
+ },
+ {
+  "dialekt": "ussder Hudd fahre",
+  "hochdeutsch": "aus der Haut fahren"
+ },
+ {
+  "dialekt": "denn raid'lz bees",
+  "hochdeutsch": "den schüttelt es aber kräftig durch"
+ },
+ {
+  "dialekt": "ingverstonne",
+  "hochdeutsch": "okay / einverstanden"
+ },
+ {
+  "dialekt": "Hildabräädle",
+  "hochdeutsch": "Hildaplätzchen"
+ },
+ {
+  "dialekt": "fuxe",
+  "hochdeutsch": "Geschicklichkeitsspiel mit Münzen an der Hauswand"
+ },
+ {
+  "dialekt": "Lass d'r Geischd ruge",
+  "hochdeutsch": "Lass es gut sein"
+ },
+ {
+  "dialekt": "jetz abber ab ins Guschée!",
+  "hochdeutsch": "Nun aber flott ins Bett!"
+ },
+ {
+  "dialekt": "Mach kei Schagrille jetz!",
+  "hochdeutsch": "Stell' Dich jetzt bitte nicht so an!"
+ },
+ {
+  "dialekt": "unn i riefe ne noch hingenooch…",
+  "hochdeutsch": "und ich rufe ihnen noch hinterher…"
+ },
+ {
+  "dialekt": "Ingdinschdring",
+  "hochdeutsch": "Einweck-Dichtring"
+ },
+ {
+  "dialekt": "mach kei Läbdaa jetz!",
+  "hochdeutsch": "veranstalte jetzt aber bitte kein Theater"
+ },
+ {
+  "dialekt": "hän die än Läbdaa im Gaarde",
+  "hochdeutsch": "die haben ihren Garten aber mal böse verunstaltet"
+ },
+ {
+  "dialekt": "uss'm Lameng rus'",
+  "hochdeutsch": "aus der Hüfte geschossen"
+ },
+ {
+  "dialekt": "dess gonze Lameng",
+  "hochdeutsch": "das ganze Drumherum"
+ },
+ {
+  "dialekt": "Dambedei",
+  "hochdeutsch": "Weckmann"
+ },
+ {
+  "dialekt": "Schalamagei",
+  "hochdeutsch": "\"Kronjuwelen\" des Mannes"
+ },
+ {
+  "dialekt": "no g'hersch d'r Katz!",
+  "hochdeutsch": "dann bist Du aber sowas von erledigt, mein Freund!"
+ },
+ {
+  "dialekt": "Gwäxhuus",
+  "hochdeutsch": "Treibhaus"
+ },
+ {
+  "dialekt": "Sakramoschder",
+  "hochdeutsch": "Durchtriebener Mensch"
+ },
+ {
+  "dialekt": "vergelt's Gott",
+  "hochdeutsch": "Gott möge es Dir lohnen"
+ },
+ {
+  "dialekt": "so \"Göttersprich\"",
+  "hochdeutsch": "anders ausgedrückt"
  }
 ];
