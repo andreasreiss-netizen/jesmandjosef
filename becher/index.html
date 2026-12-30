@@ -70,6 +70,8 @@
   #ende .btn{border-color:#fff}
   #ende .btn.voll{background:var(--gelb);border-color:var(--gelb);color:var(--tinte)}
   #ende .einladung{margin-top:16px;font-weight:600}
+  .status>*{white-space:nowrap;flex:none}
+  @media(max-width:430px){.status{font-size:14px;gap:4px} .leben{gap:3px} .leben i{width:16px;height:16px} .leben b{font-size:13px;padding:1px 6px;margin-left:2px} #ton{font-size:13px;padding:0 2px}}
   [hidden]{display:none!important}
   footer{text-align:center;font-size:14px;padding:6px;color:#f3ead6} footer a{color:#f3ead6}
 </style>
@@ -84,7 +86,7 @@
 <main>
   <div id="duell" hidden></div>
   <div id="spiel">
-    <div class="status"><span id="runde">Rund 1</span><span class="leben" id="leben" role="img"></span><span id="stand">0 Punkt</span><button id="ton" aria-pressed="true">Ton aa</button></div>
+    <div class="status"><span id="runde">Rund 1</span><span class="leben" id="leben" role="img"></span><span id="stand">0 Punkte</span><button id="ton" aria-pressed="true">Ton aa</button></div>
     <p id="ansage" aria-live="polite">Lass de Josef nitt uss der Aue!</p>
     <div id="tisch">
       <div id="nebel"></div>
@@ -250,7 +252,7 @@ function starte(s){
   runde();
 }
 function zeigeStand(){
-  $("runde").textContent="Rund "+l; $("stand").textContent=punkte+" Punkt";
+  $("runde").textContent="Rund "+l; $("stand").textContent=punkte+" Punkte";
   $("leben").innerHTML=Array.from({length:LEBEN},(_,i)=>`<i class="${i<leben?"":"weg"}"></i>`).join("")+`<b class="${rett?"":"weg"}">${rett}× ?</b>`;
   $("leben").setAttribute("aria-label",`Noch ${leben} Leben und ${rett} Quiz-Rettungen`);
 }
@@ -408,7 +410,7 @@ function knopf(text,tun){
 function angebot(){
   phase="angebot"; zeigeStand(); $("ansage").textContent="Halt! Jetz musch dich entscheide.";
   const voll=rett>=RETTUNGEN, extra=level(l).n*3;
-  const b=blatt(`<h2>Sicher oder zocke?</h2><p>Die nägschd Rund hat ${level(l).n} Becher.</p><div class="wahl"><button type="button"><b>Sicher</b><br>${voll?`${extra} Punkt gschenkt`:"Eine Quiz-Rettung dezu"}</button><button type="button"><b>Zocke</b><br>Doppelte Punkt. Aber wenn's denebbe geht, hilft dir kei Quiz.</button></div>`);
+  const b=blatt(`<h2>Sicher oder zocke?</h2><p>Die nägschd Rund hat ${level(l).n} Becher.</p><div class="wahl"><button type="button"><b>Sicher</b><br>${voll?`${extra} Punkte gschenkt`:"Eine Quiz-Rettung dezu"}</button><button type="button"><b>Zocke</b><br>Doppelte Punkte. Aber wenn's denebbe geht, hilft dir kei Quiz.</button></div>`);
   const [s,z]=b.querySelectorAll("button");
   s.onclick=()=>{ if(voll) punkte+=extra; else rett++; runde() }; z.onclick=()=>{ zock=true; runde() };
 }
@@ -436,7 +438,7 @@ function rettung(halb){      // halb = Punkte, wenn nur eins von beiden gefunden
     const ok=wahl[i]===w; kn.forEach((x,j)=>{x.disabled=true; if(wahl[j]===w) x.classList.add("ok")}); if(!ok&&i>=0) kn[i].classList.add("nok");
     if(!ok) return verloren();
     klang.wort(); punkte+=halb; zeigeStand();
-    $("ansage").textContent = halb ? `Grettet! Un fer des ein gibt's +${halb}.` : "Grettet! Weiter geht's, aber ohni Punkt.";
+    $("ansage").textContent = halb ? `Grettet! Un fer des ein gibt's +${halb}.` : "Grettet! Weiter geht's, aber ohni Punkte.";
     knopf("Weiter",naechste);
   };
   kn.forEach((k,i)=>k.onclick=()=>antwort(i));
@@ -447,9 +449,9 @@ function ende(){
   lauf++; phase="ende"; still(); gegner!==null&&punkte>gegner ? klang.sieg() : klang.ende();
    let best=0; try{best=+localStorage.getItem("jj-becher-best")||0; if(punkte>best) localStorage.setItem("jj-becher-best",punkte)}catch(e){}
   const urteil = l>=16?"Dich kann keiner b'schisse!":l>=11?"Saustark! Dir entgeht fascht nix.":l>=6?"Nitt schlecht! Do goht noch ebbes.":"Oje, de Josef hat dich ganz schee veräppelt.";
-  const duell = gegner===null?"":`<p><b>${punkte>gegner?`Gwonne! ${punkte} gege ${gegner} Punkt.`:punkte===gegner?`Unentschiede! Beide ${punkte} Punkt.`:`Verlore! ${punkte} gege ${gegner} Punkt.`}</b></p>`;
+  const duell = gegner===null?"":`<p><b>${punkte>gegner?`Gwonne! ${punkte} gege ${gegner} Punkte.`:punkte===gegner?`Unentschiede! Beide ${punkte} Punkte.`:`Verlore! ${punkte} gege ${gegner} Punkte.`}</b></p>`;
   $("spiel").hidden=true; $("duell").hidden=true; const E=$("ende"); E.hidden=false;
-  E.innerHTML=`<h2>${punkte} Punkt</h2>${duell}<p>Bis Rund ${l} kumme. ${urteil}</p>${best?`<p>Dei Rekord: ${Math.max(best,punkte)} Punkt</p>`:""}
+  E.innerHTML=`<h2>${punkte} Punkte</h2>${duell}<p>Bis Rund ${l} kumme. ${urteil}</p>${best?`<p>Dei Rekord: ${Math.max(best,punkte)} Punkte</p>`:""}
    <div class="reihe"><button class="btn voll" id="nochmol">Nomol</button><button class="btn" id="teilen">Zum Duell ruusfordre</button></div><p id="kopiert" aria-live="polite"></p>
    <img src="${JOSEF}" alt="Jesmand-Josef"><p class="einladung">Bei Jesmand-Josef gibt's noch mehr Badisches zum Lachen.</p>
    <div class="reihe"><a class="btn" href="https://www.instagram.com/jesmandjosef/" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://www.facebook.com/share/1CY9HGi3wn/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a></div>`;
@@ -457,7 +459,7 @@ function ende(){
 }
 async function teile(){
   const basis=/badischquiz\.de$|github\.io$/.test(location.hostname)?location.origin+location.pathname:"https://badischquiz.de/becher/";
-  const url=`${basis}?r=${seed.toString(36)}&p=${punkte}`, text=`Wo steckt de Josef? Ich häb ${punkte} Punkt gschafft – schaffsch du mehr?`;
+  const url=`${basis}?r=${seed.toString(36)}&p=${punkte}`, text=`Wo steckt de Josef? Ich häb ${punkte} Punkte gschafft – schaffsch du mehr?`;
   try{ if(navigator.share) return await navigator.share({title:"Wo steckt de Josef?",text,url}) }catch(e){ if(e.name==="AbortError") return }
   location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url);      // kein Teilen-Menü: direkt WhatsApp öffnen
 }
@@ -466,7 +468,7 @@ $("ton").onclick=()=>{tonAn=!tonAn; if(!tonAn) still(); if(raus) raus.gain.value
 /* ---- Startbild ---- */
 {
   const p=new URLSearchParams(location.search), r=parseInt(p.get("r")||"",36), g=parseInt(p.get("p"),10);
-  const s=Number.isFinite(r)&&r>=0?r:undefined; if(s!==undefined&&Number.isFinite(g)){ gegner=g; $("duell").textContent=`Duell! ${g} Punkt musch schlage.`; $("duell").hidden=false }
+  const s=Number.isFinite(r)&&r>=0?r:undefined; if(s!==undefined&&Number.isFinite(g)){ gegner=g; $("duell").textContent=`Duell! ${g} Punkte musch schlage.`; $("duell").hidden=false }
   l=1; leben=LEBEN; rett=RETTUNGEN; punkte=0; lv={n:9}; zeigeStand(); aufbauen();
   $("tafel").innerHTML=`<div class="blatt"><img src="${JOSEF}" alt="Jesmand-Josef"><h2>Lass mi nitt uss der Aue!</h2><p>Ich versteckel mich, dann wird durch gmischelt. Tipp druff, wo ich steck. Du hasch 3 Lebe, un 2 Mol kann dich ä Quizfrog rette.</p><button class="btn voll" id="los">Los geht's!</button></div>`;
   $("los").onclick=()=>{ try{ac=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); ladeToene()}catch(e){} starte(s) };
