@@ -53,6 +53,23 @@ tfoot th,tfoot td{border:0;font-weight:700}
 #spielen{display:flex;align-items:center;justify-content:center;min-height:52px;background:#e2001a;color:#fff;font-weight:700;font-size:17px;border-radius:12px;margin-top:12px;padding:8px 12px;text-align:center;text-decoration:none}
 .amende[hidden]{display:none!important}#ende img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
 .note{font-size:13px;color:#6b5c48;margin-top:20px}
+
+/* Edles Dunkelrot mit Gold */
+body{background:#74090d;color:#fff4df}
+h1,h2{font-family:Copperplate,"Copperplate Gothic Bold",Georgia,serif;color:#f0bb50}h1{font-size:30px}h2{font-size:23px;border-left-color:#f0bb50}
+a.back{color:#f0bb50}.sub,.note{color:#f1cfae}
+#cities button{background:#570508;border-color:#570508;color:#fff4df}#cities small{color:#f1cfae}
+#cities [aria-pressed=true]{background:#f0bb50;border-color:#f0bb50;color:#3b0305}#cities [aria-pressed=true] small{color:#3b0305}
+#stage{background:#570508}
+#cap{background:none;padding-inline:0}#land{font-family:Copperplate,"Copperplate Gothic Bold",Georgia,serif;font-size:30px;color:#fff4df}#sub{color:#f1cfae}
+#play{background:#f0bb50;color:#3b0305}#fast{background:#570508;border-color:#f0bb50;color:#fff4df}
+#seg{background:#3f0305}#seg i{background:#c98a3a}
+#list button{background:#570508;border-color:#570508;color:#f1cfae}#list .on{background:#f0bb50;border-color:#f0bb50;color:#3b0305}
+#spielen{background:#fff4df;color:#74090d}
+.card{background:#f0bb50;border:0;color:#3b0305}th,td{border-bottom-color:#c98f2c}td b{background:#a81014}
+.tip{background:#570508;border-color:#f0bb50;color:#fff4df}.tip b{color:#f0bb50}
+#ende{background:#f0bb50}
+:focus-visible{outline-color:#fff}
 </style>
 </head>
 <body>
@@ -78,7 +95,7 @@ tfoot th,tfoot td{border:0;font-weight:700}
 <script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="welt.js"></script>
 <script>
 window.TEXT={
-  col:{sea:'#e4f1fa',land:'#c9b89c',seen:'#ffd400'},
+  col:{sea:'#fbf3e4',land:'#cdb291',seen:'#f3c566'},
   start:l=>`ligt uff ${l}° Nord. Vun do geht's immer uff de gleiche Höh nach Oschde.`,
   home:'Widder dehom!', end:(km,n,c)=>`${km} km un ${n} Länder uff'm Breitegrad vun ${c}.`,
   near:(n,d,nord,c)=>d<2?`${n} ligt fascht genau uff de Linie vun ${c}.`:`${n} ligt nur ${d} km ${nord?'nördlich':'südlich'} vun de Linie vun ${c}.`,
