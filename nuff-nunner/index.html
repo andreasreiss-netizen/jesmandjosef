@@ -1,1 +1,112 @@
-
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nuff oder nunner? – badischquiz.de</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Liegt Montréal nördlicher oder südlicher als Karlsruhe? Das Schätzspiel mit der Badenkarte auf dem Globus – mit Bonusrunde Bade-Lotto und Duell.">
+<link rel="apple-touch-icon" href="/badischquiz-v2-180.png">
+<style>
+:root{--rot:#c8102e;--gelb:#f7d117;--gelb-hell:#fff6cc;--text:#1f1f1f;--grau:#625e55;--hg:#faf7ef;--gruen:#2e7d32;--gruen-hell:#e8f5e9;--rot-hell:#fdecea;--rand:#e6dfcc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--hg);color:var(--text);min-height:100vh;line-height:1.45;overflow-x:hidden}
+header{background:linear-gradient(180deg,var(--gelb) 0 33%,var(--rot) 33% 67%,var(--gelb) 67%);padding:4px 0}
+header div{background:var(--hg);max-width:560px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:84px 1fr 84px;align-items:center}
+header a{color:var(--rot);text-decoration:none;font-weight:600;font-size:14px}
+h1{margin:0;font-size:18px;text-align:center}
+main{max-width:560px;margin:0 auto;padding:12px 16px}
+.screen{display:none}.aktiv{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f1f1f;outline-offset:2px}
+h2{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.staedte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.staedte button{min-height:44px;border:2px solid var(--rand);background:#fff;border-radius:12px;font-size:15px;font-weight:600;padding:4px 2px}
+.staedte button:nth-child(2){grid-column:span 2}
+.staedte .an{background:var(--rot);border-color:var(--rot);color:#fff}
+.stufen{display:grid;gap:8px}
+.stufe{border:2px solid var(--rand);background:#fff;border-radius:14px;padding:11px 16px;text-align:left}
+.stufe b{display:block;font-size:17px}.stufe span{color:var(--grau);font-size:14px}.stufe small{float:right;color:var(--rot);font-weight:600;font-size:13px}
+#banner{background:var(--gelb-hell);border:2px solid var(--gelb);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+[hidden]{display:none!important}
+.gross{font-size:17px;font-weight:700;border:0;border-radius:14px;padding:14px 10px;color:#fff;background:var(--rot);width:100%;margin-top:10px;min-height:52px}
+a.gross{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}.gross.dunkel{background:#333}.gross.leer{background:#fff;color:var(--text);border:2px solid var(--rand)}
+.leiste{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--grau);margin-bottom:8px;min-height:27px}
+.leiste b{color:var(--text);font-size:18px}
+#buehne{position:relative;height:min(84vw,42vh,420px);min-height:270px;background:#7a0a12;border-radius:16px;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+#huscher{position:absolute;bottom:-6px;left:-70px;height:84px;pointer-events:none}
+#huscher.lauf{animation:husch 2.1s linear}
+@keyframes husch{0%{transform:translateX(0) rotate(4deg)}25%{transform:translateX(24vw) translateY(-6px) rotate(-3deg)}50%{transform:translateX(48vw) rotate(4deg)}75%{transform:translateX(72vw) translateY(-6px) rotate(-3deg)}100%{transform:translateX(calc(100vw + 90px)) rotate(4deg)}}
+#karte{background:#fff;border:2px solid var(--rand);border-radius:16px;padding:10px 14px;margin-top:10px;text-align:center;min-height:102px}
+#karte.ok{background:var(--gruen-hell);border-color:var(--gruen)}#karte.nix{background:var(--rot-hell);border-color:var(--rot)}
+#karte strong{display:block;font-size:23px;line-height:1.2}
+#karte span{color:var(--grau);font-size:15px;display:block;margin-top:3px}
+#karte.ok span,#karte.nix span{color:#333}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wahl .gross{line-height:1.15}.wahl small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+#stopp{font-size:22px;letter-spacing:.02em}
+#kompass{position:absolute;left:4px;top:6px;width:134px;height:auto;pointer-events:none;transition:opacity .3s}
+#nadel{transform-origin:150px 115px;transform:rotate(90deg);transition:transform 1.5s cubic-bezier(.3,1.6,.5,1)}
+.kopf{text-align:center}.kopf .pkt{font-size:58px;font-weight:800;color:var(--rot);line-height:1.05}.kopf .pkt small{font-size:23px;color:var(--grau)}
+.abz{display:inline-block;background:var(--gelb);border-radius:20px;padding:6px 14px;font-weight:800;margin:6px 0}
+#duellErg{font-weight:700;font-size:17px}
+#leiter{margin-top:6px;position:relative;padding-left:26px}
+#leiter::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:4px;border-radius:2px;background:linear-gradient(#9cc8ec,var(--gelb),#e88b2d)}
+#leiter div{position:relative;display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--rand);font-size:15px}
+#leiter div::before{content:"";position:absolute;left:-21px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--gruen);border:2px solid var(--hg)}
+#leiter .f::before{background:var(--rot)}
+#leiter .h{background:var(--rot);color:#fff;font-weight:700;border-radius:8px;padding:8px 10px;margin:4px 0;border:0}#leiter .h::before{background:#fff;border:4px solid var(--rot);left:-23px}
+#leiter span:last-child{white-space:nowrap;color:var(--grau)}#leiter .h span:last-child{color:#fff}
+#einladung{display:flex;gap:14px;align-items:center;background:var(--gelb);border-radius:14px;padding:12px 14px;margin-top:20px}
+#einladung img{height:96px;flex:none}#einladung a{display:inline-block;color:#1f1f1f;font-weight:700;padding:8px 12px 8px 0}
+.klein{font-size:13px;color:var(--grau)}
+@media (prefers-reduced-motion:reduce){#huscher.lauf{animation:none}#nadel{transition:none}}
+</style>
+</head>
+<body>
+<header><div><a href="../">‹ Startseite</a><h1>Nuff oder nunner?</h1><span></span></div></header>
+<main>
+<section id="start" class="screen aktiv">
+  <div id="banner" hidden></div>
+  <p><b>Wo ligt'n des – nuff oder nunner vun uns?</b><br>Du siehst eine Stadt und schätzt: Liegt sie nördlicher oder südlicher als deine Heimat? 10 Städte, 3 Leben. Danach kommt das <b>Bade-Lotto</b>.</p>
+  <h2>Vun wo gucksch?</h2>
+  <div class="staedte" id="heim"></div>
+  <h2>Wie schwer?</h2>
+  <div class="stufen" id="stufen"></div>
+</section>
+<section id="spiel" class="screen">
+  <div class="leiste"><span id="lLinks"></span><span id="herzen"></span><span>Punkte <b id="punkte">0</b></span></div>
+  <div id="buehne"><canvas id="c" role="img" aria-label="Globus mit der Badenkarte"></canvas><svg id="kompass" viewBox="-32 6 324 218" role="img" aria-label="Badischer Kompass: Nuff ist Norden, Nunner ist Süden, Nibber ist Westen, Num ist Osten">
+    <circle cx="150" cy="115" r="66" fill="#fff" stroke="#c8102e" stroke-width="5"/><circle cx="150" cy="115" r="58" fill="none" stroke="#f7d117" stroke-width="4"/>
+    <g stroke="#1f1f1f" stroke-width="1.5" stroke-linejoin="round">
+      <g id="kKlein"><path d="M150 115l0-34 7 27z" fill="#e6dfcc"/><path d="M150 115l0-34-7 27z" fill="#fff"/></g>
+      <use href="#kKlein" transform="rotate(45 150 115)"/><use href="#kKlein" transform="rotate(135 150 115)"/><use href="#kKlein" transform="rotate(225 150 115)"/><use href="#kKlein" transform="rotate(315 150 115)"/>
+      <g id="kGross"><path d="M150 115l0-52 11 41z" fill="#f7d117"/><path d="M150 115l0-52-11 41z" fill="#fff6cc"/></g>
+      <use href="#kGross" transform="rotate(90 150 115)"/><use href="#kGross" transform="rotate(180 150 115)"/><use href="#kGross" transform="rotate(270 150 115)"/>
+    </g>
+    <g id="nadel"><path d="M150 67l8 48h-16z" fill="#c8102e"/><path d="M150 163l8-48h-16z" fill="#333"/><circle cx="150" cy="115" r="7" fill="#fff" stroke="#333" stroke-width="3"/></g>
+    <g font-size="31" font-weight="800" fill="#1f1f1f" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"><text x="150" y="38" text-anchor="middle">Nuff</text><text x="150" y="214" text-anchor="middle">Nunner</text><text x="86" y="126" text-anchor="end">Nibber</text><text x="214" y="126">Num</text></g>
+  </svg><img id="huscher" src="josef.webp" alt=""></div>
+  <div id="karte" aria-live="polite"></div>
+  <div class="wahl" id="wahl"><button class="gross dunkel" id="nuff">⬆ Nuff<small>nördlicher</small></button><button class="gross" id="nunner">⬇ Nunner<small>südlicher</small></button></div>
+  <button class="gross" id="stopp" hidden>Stopp!</button>
+  <button class="gross dunkel" id="weiter" hidden>Weiter</button>
+</section>
+<section id="ende" class="screen">
+  <div class="kopf"><h2 id="eTitel"></h2><div class="pkt" id="ePkt"></div><p id="eUnter"></p><div id="eAbz"></div><p id="duellErg"></p><p class="klein" id="eRek"></p></div>
+  <button class="gross" id="duell">⚔️ Zum Duell herausfordern</button>
+  <button class="gross dunkel" id="nochmal">Nommol</button>
+  <button class="gross leer" id="auswahl">Andere Stadt oder Stufe</button>
+  <a class="gross leer" id="zurReise" href="../weltreise/">🌍 Zur Weltreis: Wer ligt uff unserer Höh?</a>
+  <h2>So lige dei Städt</h2><div id="leiter"></div>
+  <div id="einladung"><img src="josef.webp" alt="Jesmand-Josef"><div><b>Hat's Spaß g'macht?</b> Meh vum Jesmand-Josef gibt's do:<br><a href="https://www.instagram.com/jesmandjosef/">Instagram ›</a> <a href="https://www.facebook.com/share/1CY9HGi3wn/?mibextid=wwXIfr">Facebook ›</a></div></div>
+  <p class="klein">Verglichen werden die Stadtmitten. Karten: Natural Earth. Städte: Natural Earth und GeoNames (CC BY 4.0).</p>
+</section>
+</main>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="welt.js"></script><script src="staedte.js"></script>
+<script src="spiel.js"></script>
+<script src="/zaehler.js" defer></script>
+<script src="/impressum-footer.js" defer></script>
+</body>
+</html>
