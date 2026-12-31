@@ -89,7 +89,7 @@ a.back{color:#f0bb50}.sub,.note{color:#f1cfae}
 <h2>Acht Städt, acht Runde</h2>
 <p class="sub">Zwische Wertheim un Konstanz lige gut zwei Breitegrad. Des langt, dass jede Stadt annere Nochbere uff de Welt hat.</p>
 <div class="card"><table id="tab"></table></div>
-<a class="tip" href="../dialekte/"><b>Widder dehom?</b> Guck, wie mr in Bade iwwerall schwätzt: D'Dialekte vum Badnerland ›</a>
+<a class="tip" href="../dialekte/"><b>Widder daheim?</b> Guck, wie mr in Bade iwwerall schwätzt: D'Dialekte vum Badnerland ›</a>
 <p class="note">Baden ist auf dem Globus stark vergrößert; die Nadel der gewählten Stadt sitzt genau auf der roten Linie. Die Länder sind für die Ortsmitte jeder Stadt aus genauen Umrissen berechnet (Natural Earth, 1:10 Mio.), auch wenn die Linie ein Land nur wenige Kilometer streift. Guernsey ist kein eigener Staat, sondern britischer Kronbesitz. Vergleichsstädte liegen höchstens etwa 25 km neben der Linie.</p>
 </main>
 <script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="welt.js"></script>
@@ -97,7 +97,7 @@ a.back{color:#f0bb50}.sub,.note{color:#f1cfae}
 window.TEXT={
   col:{sea:'#fbf3e4',land:'#cdb291',seen:'#f3c566'},
   start:l=>`ligt uff ${l}° Nord. Vun do geht's immer uff de gleiche Höh nach Oschde.`,
-  home:'Widder dehom!', end:(km,n,c)=>`${km} km un ${n} Länder uff'm Breitegrad vun ${c}.`,
+  home:'Widder daheim!', end:(km,n,c)=>`${km} km un ${n} Länder uff'm Breitegrad vun ${c}.`,
   near:(n,d,nord,c)=>d<2?`${n} ligt fascht genau uff de Linie vun ${c}.`:`${n} ligt nur ${d} km ${nord?'nördlich':'südlich'} vun de Linie vun ${c}.`,
   sea:'Nix wie Wasser uff dere Höh.', same:c=>`ligt uff'm gleiche Breitegrad wie ${c}.`,
   pause:'Pause', go:'Weiter', again:'Nommol', sum:'Länder gsamt', err:"De Globus hat nitt g'lade. Lad d'Seit bitte nommol neu."
