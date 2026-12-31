@@ -1,1 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mit Bade um d'Welt – badischquiz.de</title>
+<meta name="description" content="Die Badenkarte reist um den Globus: Welche Länder und Städte liegen auf dem gleichen Breitengrad wie Wertheim, Tauberbischofsheim, Mannheim, Karlsruhe, Baden-Baden, Offenburg, Freiburg oder Konstanz?">
+<link rel="apple-touch-icon" href="/badischquiz-v2-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffaf0;color:#2a2116;line-height:1.55;overflow-x:hidden}
+.flag{height:8px;background:linear-gradient(#ffd400 0 33%,#e2001a 33% 67%,#ffd400 67%)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 30px}
+a.back{display:inline-block;color:#e2001a;text-decoration:none;font-size:15px;margin-bottom:6px}
+h1{font-size:24px;margin:4px 0;line-height:1.2}
+h2{font-size:19px;margin:28px 0 10px;border-left:5px solid #e2001a;padding-left:10px}
+.sub{color:#6b5c48;margin:0 0 12px;font-size:15px}
+button{font:inherit;cursor:pointer;min-height:44px;color:inherit}
+:focus-visible{outline:3px solid #2a2116;outline-offset:2px}
+#cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#cities button{background:#fff;border:2px solid #e2001a;color:#c00017;border-radius:12px;padding:4px 2px;line-height:1.2;font-weight:600;font-size:15px}
+#cities button:nth-child(2){grid-column:span 2}
+#cities small{display:block;font-weight:400;font-size:13px;color:#6b5c48}
+#cities [aria-pressed=true]{background:#e2001a;color:#fff}#cities [aria-pressed=true] small{color:#fff}
+#stage{position:relative;height:min(108vw,54vh,560px);min-height:320px;background:#7a0a12;border-radius:14px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 16px;text-align:center;color:#fff}
+#cap{background:#fff6d6;border-radius:12px;padding:10px 12px;margin-top:10px;min-height:104px;text-align:center}
+#land{font-size:24px;font-weight:700;line-height:1.15}
+#sub{margin:4px 0 0;font-size:15px;color:#5a4c3a}
+#ctl{display:flex;gap:10px;align-items:center;margin-top:10px}
+#play,#fast{flex:none;border:0;border-radius:10px;background:#2a2116;color:#fff;font-weight:600;padding:0 14px;min-width:92px}
+#fast{background:#fff;border:2px solid #2a2116;color:#2a2116;min-width:50px;padding:0 8px}
+#tl{position:relative;flex:1;min-width:0;height:44px}
+#seg{position:absolute;inset:18px 0;background:#bcd9ee;border-radius:4px;overflow:hidden}
+#seg i{position:absolute;top:0;bottom:0;background:#dba945}
+#pos{position:absolute;inset:0;width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+#pos::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #e2001a}
+#pos::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:5px solid #e2001a}
+#list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#list button{border:1px solid #eadfcb;border-radius:20px;background:#fff;color:#6b5c48;font-size:14px;padding:0 12px}
+#list .on{background:#ffd400;border-color:#ffd400;color:#2a2116;font-weight:600}
+.card{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}
+th,td{padding:6px 1px;text-align:center;border-bottom:1px solid #eadfcb}
+th:first-child{text-align:left;width:29%;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
+thead th{font-size:11px;letter-spacing:-.02em}
+td b{display:inline-block;width:16px;height:16px;border-radius:50%;background:#e2001a;vertical-align:middle}
+tfoot th,tfoot td{border:0;font-weight:700}
+.tip{display:block;background:#fff;border:2px solid #e2001a;border-radius:12px;padding:12px;text-decoration:none;color:#2a2116;margin-top:14px}
+.tip b{color:#e2001a}
+#ende{display:flex;gap:12px;align-items:center;background:#ffd400;border-radius:12px;padding:12px;margin-top:12px;text-decoration:none;color:#2a2116}
+#spielen{display:flex;align-items:center;justify-content:center;min-height:52px;background:#e2001a;color:#fff;font-weight:700;font-size:17px;border-radius:12px;margin-top:12px;padding:8px 12px;text-align:center;text-decoration:none}
+.amende[hidden]{display:none!important}#ende img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.note{font-size:13px;color:#6b5c48;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main>
+<a class="back" href="../">‹ Zrugg zur Startseit</a>
+<h1>Mit Bade um d'Welt</h1>
+<p class="sub">Such dir e Stadt raus un reis uff ihrem Breitegrad eimol um de Globus. Wer ligt uff de gleiche Höh wie mir?</p>
+<div id="cities" role="group" aria-label="Startstadt"></div>
+<div id="stage"><canvas id="c" role="img" aria-label="Globus, auf dem die Badenkarte am Breitengrad entlangreist"></canvas><div id="msg" role="status">De Globus werd g'lade …</div></div>
+<div id="cap"><div id="land">&nbsp;</div><p id="sub"></p></div>
+<div id="ctl"><button id="play">Pause</button><div id="tl"><div id="seg"></div><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position der Reise"></div><button id="fast" aria-label="Tempo">1×</button></div>
+<a id="spielen" href="../nuff-nunner/">🎯 Jetz spiele: Nuff oder nunner?</a>
+<a id="ende" class="amende" hidden href="https://www.instagram.com/jesmandjosef/"><img src="/assets/josef.jpg" alt=""><span><b>Schee, dass d' mitg'reist bisch!</b><br>Meh vum Jesmand-Josef gibt's uff Instagram ›</span></a>
+<div id="list" aria-label="Länder auf dieser Runde"></div>
 
+<h2>Acht Städt, acht Runde</h2>
+<p class="sub">Zwische Wertheim un Konstanz lige gut zwei Breitegrad. Des langt, dass jede Stadt annere Nochbere uff de Welt hat.</p>
+<div class="card"><table id="tab"></table></div>
+<a class="tip" href="../dialekte/"><b>Widder dehom?</b> Guck, wie mr in Bade iwwerall schwätzt: D'Dialekte vum Badnerland ›</a>
+<p class="note">Baden ist auf dem Globus stark vergrößert; die Nadel der gewählten Stadt sitzt genau auf der roten Linie. Die Länder sind für die Ortsmitte jeder Stadt aus genauen Umrissen berechnet (Natural Earth, 1:10 Mio.), auch wenn die Linie ein Land nur wenige Kilometer streift. Guernsey ist kein eigener Staat, sondern britischer Kronbesitz. Vergleichsstädte liegen höchstens etwa 25 km neben der Linie.</p>
+</main>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="welt.js"></script>
+<script>
+window.TEXT={
+  col:{sea:'#e4f1fa',land:'#c9b89c',seen:'#ffd400'},
+  start:l=>`ligt uff ${l}° Nord. Vun do geht's immer uff de gleiche Höh nach Oschde.`,
+  home:'Widder dehom!', end:(km,n,c)=>`${km} km un ${n} Länder uff'm Breitegrad vun ${c}.`,
+  near:(n,d,nord,c)=>d<2?`${n} ligt fascht genau uff de Linie vun ${c}.`:`${n} ligt nur ${d} km ${nord?'nördlich':'südlich'} vun de Linie vun ${c}.`,
+  sea:'Nix wie Wasser uff dere Höh.', same:c=>`ligt uff'm gleiche Breitegrad wie ${c}.`,
+  pause:'Pause', go:'Weiter', again:'Nommol', sum:'Länder gsamt', err:"De Globus hat nitt g'lade. Lad d'Seit bitte nommol neu."
+};
+</script>
+<script src="reise.js"></script>
+<script src="geschichte.js"></script>
+<script src="einladung.js"></script>
+<script src="/zaehler.js" defer></script>
+<script src="/impressum-footer.js" defer></script>
+</body>
+</html>
