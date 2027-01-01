@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zahlen – badischquiz.de</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/badischquiz-v2-192.png">
+<meta name="theme-color" content="#2B3A9E">
+<style>
+:root{--bg:#FFF8DC;--ink:#1B1F4B;--soft:#5A5F8A;--card:#FFFFFF;--line:#EBDDA3;--blue:#2B3A9E;--red:#D83A2B;--gold:#F6D845;--ok:#1F8A4C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12163A;--ink:#FFF3C4;--soft:#AEB4E6;--card:#1D2352;--line:#343C7A;--blue:#8F9CFF;--red:#FF7A6B;--ok:#5FD08C;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top img{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff}
+.top h1{flex:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:4px}
+.btn{display:inline-block;font:inherit;font-weight:700;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:12px;padding:11px 16px;margin-top:14px;cursor:pointer;min-height:48px}
+.btn.zwei{background:transparent;color:var(--blue)}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.fehler{color:var(--red);font-weight:700;margin:10px 0 0;min-height:1px}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (min-width:560px){.kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kachel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.kachel small{display:block;color:var(--soft);font-weight:700;font-size:13px}
+.kachel b{display:block;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kachel span{font-size:13px;color:var(--soft)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:6px;border-bottom:2px solid var(--line)}
+.chart i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart i.heute{background:var(--gold);outline:2px solid var(--ink);outline-offset:-2px}
+.chart i{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chart i::before{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:140px}
+.chart i.sel{outline:3px solid var(--red);outline-offset:-3px}
+.tagbox{margin-top:12px}
+.tagbox h3{font-size:16px;margin:0}
+.achse{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+.schalter{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.schalter button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer}
+.schalter button[aria-pressed=true]{background:var(--blue);color:#fff}
+.stufe{margin-top:10px}.stufe div{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-variant-numeric:tabular-nums}.stufe div span:first-child{font-weight:600}.stufe div span:last-child{white-space:nowrap;color:var(--soft)}.stufe b{color:var(--ink)}.stufe i{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:3px;overflow:hidden}.stufe i u{display:block;height:100%;background:var(--blue);border-radius:5px}.stufe.ziel i u{background:var(--ok)}#krL h3{font-size:16px;margin:18px 0 0}#krW button{padding:8px 11px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-size:15px}
+th{font-size:12px;color:var(--soft);border-top:0}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600;overflow-wrap:break-word;hyphens:auto}
+pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre}
+.zeile{display:flex;align-items:center;gap:10px;margin-top:10px}
+.zeile input{width:22px;height:22px;flex:none}
+th .sp{font:inherit;color:inherit;background:none;border:0;padding:10px 0 10px 4px;cursor:pointer;white-space:nowrap}th[aria-sort] .sp{color:var(--ink);font-weight:800}th[aria-sort] .sp::after{content:" ▼";color:var(--blue)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img alt="" src="/assets/josef-icon.png"><h1>Zahlen</h1></div>
+<p class="note" style="margin-top:0">Nur für dich. Diese Seite ist nirgends verlinkt.</p>
+
+<!-- 4. Statistik -->
+<section id="vStat">
+  <div class="kacheln" id="kacheln"></div>
+  <div class="card">
+    <h2>Besucher pro Tag (30 Tage)</h2>
+    <div class="chart" id="chart" role="img"></div>
+    <div class="achse"><span id="achseL"></span><span>heute</span></div>
+    <div class="tagbox note" id="tagBox">Tippe auf einen Balken, um die Zahlen dieses Tages zu sehen.</div>
+  </div>
+  <div class="card">
+    <h2>Nach Seiten</h2>
+    <div class="schalter" role="group" aria-label="Was zeigen?">
+      <button id="sB" aria-pressed="true">Besucher</button><button id="sA" aria-pressed="false">Aufrufe</button>
+    </div>
+    <table><thead><tr><th>Seite</th><th><button class="sp" data-s="1">Heute</button></th><th><button class="sp" data-s="2">7 Tage</button></th><th><button class="sp" data-s="3">30 Tage</button></th><th><button class="sp" data-s="4">Gesamt</button></th></tr></thead><tbody id="tab"></tbody></table>
+    <p class="note">Sortiert von viel nach wenig. Tippe auf „Heute“, „7 Tage“, „30 Tage“ oder „Gesamt“, um danach zu sortieren.</p>
+    <p class="note">„Besucher“ = verschiedene Geräte pro Tag. Über mehrere Tage werden sie zusammengezählt – wer jeden Tag kommt, zählt also jeden Tag einmal.</p>
+  </div>
+  <div class="card">
+    <h2>Krimis – wie weit gespielt?</h2>
+    <div class="schalter" role="group" aria-label="Welcher Krimi?" id="krW"></div>
+    <div id="krL"></div>
+    <p class="note">Jedes Gerät zählt pro Stufe einmal, auch wenn jemand mehrmals spielt. Prozent = Anteil an allen, die angefangen haben.</p>
+  </div>
+  <div class="card">
+    <h2>Wort vum Daa – fertig gespielt</h2>
+    <div class="kacheln" id="daaK" style="margin-top:0"></div>
+  </div>
+  <div class="card">
+    <div class="zeile"><input type="checkbox" id="cSelbst"><label for="cSelbst" style="margin:0">Dieses Gerät nicht mitzählen</label></div>
+    <p class="note">Gilt nur für diesen Browser. Auf dem iPhone hat jedes Home-Bildschirm-Icon einen eigenen Speicher – dort einmal diese Seite öffnen, falls du auch die nicht mitzählen willst.</p>
+    <button class="btn zwei" id="bNeu">Aktualisieren</button>
+    <p class="note" id="stand"></p>
+  </div>
+</section>
+<p class="fehler" id="fAll" role="status"></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const DB="https://duellieren-mit-schnitzeljagd-default-rtdb.europe-west1.firebasedatabase.app";
+const NAMEN={index:"Startseite",quiz:"Quiz",maexel:"Badisch Mäxle",becher:"Wo steckt de Josef?","wer-wars":"Wer war's?","vorher-nachher":"Vorher oder nachher?",sprachgrenze:"Sprachgrenze",dialekte:"Dialekte Badens",tabu:"Badisch Tabu",weltreise:"Mit Bade um d'Welt","nuff-nunner":"Nuff oder nunner?",shop:"Shop",impressum:"Impressum",datenschutz:"Datenschutz",_alle:"Ganze Seite","start-neu":"Startseite (Testversion)",daa:"Wort vum Daa",wuerfle:"Badisch würfle",wettrennen:"Quiz-Wettrennen",erfunge:"Badisch oder erfunge?",memory:"Memory",puzzle:"Puzzle","puzzle-bilder":"Puzzle (Bilder)",schnitzeljagd:"Schnitzeljagd",woisch:"Wo isch'n des?",wortsuche:"Wortsuche",andere:"Andere","kriminalfaelle-blaumutz":"Der Fall Blaumutz","kriminalfaelle-kellersbild":"Der Fall Kellers Bild","kriminalfaelle-rundweg":"Der Kopf des Merkur"};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+let daten=null,modus="b",gewaehlt=null,spalte=1;
+
+async function laden(){
+  const r=await fetch(DB+"/zaehler.json");
+  if(r.status===401||r.status===403){$("#fAll").textContent="Die Datenbank erlaubt das Lesen noch nicht. In Firebase unter Realtime Database → Regeln muss bei „zaehler“ stehen: \".read\": true";return}
+  if(!r.ok){$("#fAll").textContent="Die Datenbank antwortet nicht ("+r.status+"). Später nochmal probieren.";return}
+  daten=(await r.json())||{};
+  $("#fAll").textContent="";
+  zeichne();
+}
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function tage(n){const out=[],d=new Date();for(let k=0;k<n;k++){out.push(iso(d));d.setDate(d.getDate()-1)}return out}
+const fmt=n=>n.toLocaleString("de-DE");
+function summe(seite,feld,liste){let s=0;for(const t of liste){const v=daten[t]&&daten[t][seite]&&daten[t][seite][feld];if(typeof v==="number")s+=v}return s}
+
+function kachel(box,titel,wert,unter){const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("b"),u=document.createElement("span");d.className="kachel";s.textContent=titel;b.textContent=fmt(wert);u.textContent=unter||"";d.append(s,b,u);box.appendChild(d)}
+
+function datumLang(t){const [y,m,d]=t.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function waehle(t){gewaehlt=(gewaehlt===t)?null:t;tagAnzeige()}
+function tagAnzeige(){
+  const box=$("#tagBox");
+  [...$("#chart").children].forEach(x=>x.classList.toggle("sel",x.dataset.tag===gewaehlt));
+  box.textContent="";
+  if(!gewaehlt||!daten){box.className="tagbox note";box.textContent="Tippe auf einen Balken, um die Zahlen dieses Tages zu sehen.";return}
+  box.className="tagbox";
+  const h=document.createElement("h3"),g=document.createElement("div");
+  h.textContent=datumLang(gewaehlt);g.className="kacheln";g.style.marginTop="8px";
+  kachel(g,"Besucher",summe("_alle","b",[gewaehlt]));
+  kachel(g,"Aufrufe",summe("_alle","a",[gewaehlt]));
+  box.append(h,g);
+}
+
+function zeichne(){
+  const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten);
+  const k=$("#kacheln");k.textContent="";
+  kachel(k,"Heute",summe("_alle","b",T1),fmt(summe("_alle","a",T1))+" Aufrufe");
+  kachel(k,"Gestern",summe("_alle","b",tage(2).slice(1)),fmt(summe("_alle","a",tage(2).slice(1)))+" Aufrufe");
+  kachel(k,"7 Tage",summe("_alle","b",T7),fmt(summe("_alle","a",T7))+" Aufrufe");
+  kachel(k,"Gesamt",summe("_alle","b",ALLE),fmt(summe("_alle","a",ALLE))+" Aufrufe");
+  const werte=T30.slice().reverse().map(t=>summe("_alle","b",[t])),mx=Math.max(1,...werte),c=$("#chart");c.textContent="";
+  werte.forEach((v,i)=>{const t=T30[29-i],b=document.createElement("i");b.style.height=(v/mx*100)+"%";b.title=t+": "+v;b.dataset.tag=t;b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label",datumLang(t)+": Tageszahlen anzeigen");if(i===29)b.className="heute";b.onclick=()=>waehle(t);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();waehle(t)}};c.appendChild(b)});
+  tagAnzeige();
+  c.setAttribute("aria-label","Besucher der letzten 30 Tage, höchster Wert "+mx);
+  const ersterTag=T30[29].split("-");$("#achseL").textContent=ersterTag[2]+"."+ersterTag[1]+".";
+  tabelle();
+  krimis();
+  const dk=$("#daaK");dk.textContent="";
+  kachel(dk,"Heute",summe("daa","g",T1));kachel(dk,"7 Tage",summe("daa","g",T7));kachel(dk,"30 Tage",summe("daa","g",T30));kachel(dk,"Gesamt",summe("daa","g",ALLE));
+  $("#cSelbst").checked=LS("jj-nicht-zaehlen")==="1";
+  $("#stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+}
+/* Krimis: Stufen in Spielreihenfolge. „!“ am Anfang = Ziel (grün) */
+const SZ=n=>[...Array(n)].map((_,i)=>["s"+(i+1),"Szene "+(i+1)+" geschafft"]);
+const KRIMI={
+  blaumutz:["Blaumutz",[["",[["start","Angefangen"],...SZ(6),["s7","!Zu Ende gespielt"]]],["Welche Enden gesehen?",[["e1","Die Wahrheit"],["e2","Die Sage"],["e3","Der dritte Weg"]]]]],
+  kellersbild:["Kellers Bild",[["",[["start","Angefangen"],...SZ(6),["s7","!Zu Ende gespielt"]]]]],
+  rundweg:["Rundweg",[["Angefangen",[["start","Insgesamt"],["e-wald","Etappe Wald"],["e-dorf","Etappe Dorf"],["e-tal","Etappe Eberbachtal"],["e-beides","Wald und Dorf"],["e-alles","Große Runde"]]],["Etappe geschafft",[["z-wald","!Etappe Wald"],["z-dorf","!Etappe Dorf"],["z-tal","!Etappe Eberbachtal"],["z-beides","!Wald und Dorf"],["z-alles","!Große Runde"]]],["Stationen geschafft",[["st-1","Nothausen"],["st-2","Schlössel"],["st-3","Schafstall"],["st-4","Klösterle"],["st-5","Melchers Grube"],["st-e1","Ochsenstall"],["st-e2","Steinbruch"],["st-e3","Quellen"],["st-e4","Hang über dem Dorf"],["st-6","Gasthaus"],["st-7","Alte Schule"],["st-8","Rathaus"],["st-9","Heimatmuseum"],["st-10","Kirche"],["st-11","Mühlrad"]]]]]};
+let krimi="blaumutz";
+function krimis(){
+  const w=$("#krW"),l=$("#krL"),ALLE=Object.keys(daten),z=k=>summe("kriminalfaelle-"+krimi+"--"+k,"g",ALLE),start=z("start");
+  w.textContent=l.textContent="";
+  for(const k in KRIMI){const b=document.createElement("button");b.textContent=KRIMI[k][0];b.setAttribute("aria-pressed",k===krimi);b.onclick=()=>{krimi=k;krimis()};w.appendChild(b)}
+  KRIMI[krimi][1].forEach(([titel,stufen])=>{
+    if(titel){const h=document.createElement("h3");h.textContent=titel;l.appendChild(h)}
+    stufen.forEach(([k,name])=>{
+      const n=z(k),p=start?Math.min(100,Math.round(n/start*100)):0,d=document.createElement("div"),kopf=document.createElement("div"),a=document.createElement("span"),c=document.createElement("span"),b=document.createElement("b"),bal=document.createElement("i"),u=document.createElement("u");
+      d.className="stufe"+(name[0]==="!"?" ziel":"");a.textContent=name.replace("!","");b.textContent=fmt(n);c.append(b,k==="start"?"":" · "+p+" %");u.style.width=(k==="start"?(start?100:0):p)+"%";
+      kopf.append(a,c);bal.appendChild(u);d.append(kopf,bal);l.appendChild(d)})});
+}
+function tabelle(){
+  const T1=tage(1),T7=tage(7),T30=tage(30),ALLE=Object.keys(daten),seiten=new Set();
+  ALLE.forEach(t=>Object.keys(daten[t]||{}).forEach(s=>{if(s!=="_alle")seiten.add(s)}));
+  const reihen=[...seiten].map(s=>[s,summe(s,modus,T1),summe(s,modus,T7),summe(s,modus,T30),summe(s,modus,ALLE)]).filter(r=>r[4]>0).sort((a,b)=>b[spalte]-a[spalte]||b[4]-a[4]);
+  document.querySelectorAll(".sp").forEach(x=>{const th=x.parentNode;if(+x.dataset.s===spalte)th.setAttribute("aria-sort","descending");else th.removeAttribute("aria-sort")});
+  const tb=$("#tab");tb.textContent="";
+  if(!reihen.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="Noch keine Besuche gezählt.";td.style.textAlign="left";tr.appendChild(td);tb.appendChild(tr);return}
+  reihen.forEach(r=>{const tr=document.createElement("tr");r.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i?fmt(v):(NAMEN[v]||v);tr.appendChild(td)});tb.appendChild(tr)});
+}
+
+document.querySelectorAll(".sp").forEach(x=>x.onclick=()=>{spalte=+x.dataset.s;if(daten)tabelle()});
+$("#bNeu").onclick=()=>laden();
+$("#cSelbst").onchange=e=>LS("jj-nicht-zaehlen",e.target.checked?"1":null);
+$("#sB").onclick=()=>{modus="b";$("#sB").setAttribute("aria-pressed","true");$("#sA").setAttribute("aria-pressed","false");tabelle()};
+$("#sA").onclick=()=>{modus="a";$("#sA").setAttribute("aria-pressed","true");$("#sB").setAttribute("aria-pressed","false");tabelle()};
+
+laden().catch(e=>{$("#fAll").textContent="Hoppla: "+(e.message||e)});
+}
+</script>
+</body>
+</html>
